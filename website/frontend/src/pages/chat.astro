@@ -1,0 +1,43 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { getSessionToken, backendHistory } from '../lib/backend';
+import { renderAnswer, esc } from '../lib/render';
+
+const token = getSessionToken(Astro);
+if (!token) return Astro.redirect('/login');
+
+const history = await backendHistory(token).catch(() => ({ enabled: false, conversations: [] }));
+const email = token ? undefined : undefined;
+---
+<MainLayout title="Чат" email={undefined}>
+  <div class="container chat-wrap">
+    <aside class="sidebar">
+      <h4>Розділи</h4>
+      <a href="/">🏠 Головна</a>
+      <a href="/privacy">🔒 Приватність</a>
+      <a href="/api/logout" onclick="event.preventDefault(); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">🚪 Вийти</a>
+      <h4 style="margin-top:16px">Історія</h4>
+      {history?.enabled
+        ? (history.conversations?.length
+            ? history.conversations.map((c: any) => <a href={`/chat?id=${c.id}`}>{esc(c.title || 'Розмова')}</a>)
+            : <span style="font-size:13px;color:var(--muted)">Поки порожньо</span>)
+        : <span style="font-size:13px;color:var(--muted)">Вимкнено (приватність). Увімкнути — в налаштуваннях.</span>}
+    </aside>
+
+    <section class="chat-main">
+      <div id="messages">
+        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — помічник студентів ЛПНУ. Питай про розклад, вибіркові дисципліни, гуртожиток, стипендію, Erasmus+, сесію… Відповідаю з посиланнями на офіційні джерела.</div>
+      </div>
+      <form class="chat-form"
+            hx-post="/api/chat"
+            hx-target="#messages"
+            hx-swap="beforeend scroll:#messages:bottom"
+            hx-indicator="#spinner"
+            hx-on::after-request="this.reset()">
+        <textarea name="message" placeholder="Запитання українською або англійською…" required autofocus></textarea>
+        <button class="btn" type="submit">➤</button>
+      </form>
+      <div id="spinner" class="htmx-indicator" style="padding:0 14px 10px"><span class="typing">Polytech AI думає…</span></div>
+    </section>
+  </div>
+</MainLayout>

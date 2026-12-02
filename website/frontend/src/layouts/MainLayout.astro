@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  email?: string;
+}
+const { title, email } = Astro.props;
+---
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Polytech AI</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      import 'htmx.org';
+      // keep HTMX from caching chat responses
+      document.body?.addEventListener('htmx:configRequest', (e: any) => {
+        e.detail.headers['Cache-Control'] = 'no-store';
+      });
+    </script>
+  </head>
+  <body>
+    <header class="site">
+      <div class="container">
+        <a class="logo" href="/"><span class="dot">⚡</span> Polytech AI</a>
+        <nav class="top">
+          <a href="/">Головна</a>
+          <a href="/chat">Чат</a>
+          <a href="/privacy">Приватність</a>
+          {email
+            ? <span style="font-size:13px;color:var(--muted)">{email}</span>
+            : <a class="btn small" href="/login">Увійти (@lpnu.ua)</a>}
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="container">
+        <span>Polytech AI — асистент студента НУ «Львівська політехніка»</span>
+        <span>Доступ лише для акаунтів @lpnu.ua · розмови не зберігаються · <a href="/privacy">приватність</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

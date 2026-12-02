@@ -1,0 +1,39 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { getSessionToken, BACKEND_URL } from '../lib/backend';
+const email = getSessionToken(Astro);
+let posture: any = null;
+try {
+  posture = await fetch(`${BACKEND_URL}/privacy`).then((r) => r.json());
+} catch { /* backend offline */ }
+---
+<MainLayout title="Приватність" email={email}>
+  <div class="panel prose">
+    <h1>🔒 Приватність і захист даних</h1>
+    <p>
+      Polytech AI спроєктовано за принципом <b>privacy by design</b> відповідно до GDPR (ЄС)
+      та Закону України «Про захист персональних даних»: мінімум даних, нульове зберігання розмов,
+      анонімність як цінність.
+    </p>
+    <h2>Що ми збираємо</h2>
+    <table>
+      <tr><th>Дані</th><th>Навіщо</th><th>Де зберігаються</th><th>Строк</th></tr>
+      <tr><td>@lpnu.ua email</td><td>Контроль доступу (лише власники акаунтів ЛПНУ)</td><td>PostgreSQL, таблиця users</td><td>До видалення акаунта</td></tr>
+      <tr><td>Сесійний токен (хеш SHA-256)</td><td>Аутентифікація запитів</td><td>PostgreSQL, таблиця sessions</td><td>TTL 1 год (config)</td></tr>
+      <tr><td>Розмови / повідомлення</td><td>Лише якщо ТИ увімкнув «зберігати історію»</td><td>PostgreSQL — лише за явною згодою</td><td>За замовчуванням: <b>не зберігаються</b></td></tr>
+      <tr><td>Аудит-лог</td><td>Безпека</td><td>Лише route/status/latency — без вмісту</td><td>retention_days = 0</td></tr>
+    </table>
+    <h2>Твої права (GDPR Art. 15–17)</h2>
+    <ul>
+      <li><b>Доступ/виправлення/обмеження</b> — через DPO університету (розділ «Інформація, що підлягає оприлюдненню» на lpnu.ua).</li>
+      <li><b>Право на видалення</b> — <code>DELETE /auth/me</code>: акаунт, сесії та всі дані видаляються повністю.</li>
+      <li><b>Анонімність</b> — ми не намагаємося деанонімізувати користувачів і ніколи не розкриваємо дані одного користувача іншому.</li>
+    </ul>
+    <h2>Поточна конфігурація цього розгортання</h2>
+    {posture
+      ? <pre style="background:var(--ai-bubble);padding:14px;border-radius:10px;overflow:auto;font-size:13px">{JSON.stringify(posture, null, 2)}</pre>
+      : <p>Бекенд зараз офлайн — запустіть <code>website/backend</code>.</p>}
+    <h2>Доступ</h2>
+    <p>Лише акаунти <b>@lpnu.ua</b> (OIDC IdP у продакшні; dev-режим — лише на localhost).</p>
+  </div>
+</MainLayout>

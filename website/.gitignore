@@ -1,0 +1,9 @@
+# Node
+node_modules/
+dist/
+*.log
+.env
+.env.local
+
+# Nest build
+website/backend/dist

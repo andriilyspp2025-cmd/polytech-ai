@@ -1,0 +1,25 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { getSessionToken } from '../lib/backend';
+
+const token = getSessionToken(Astro);
+if (token) return Astro.redirect('/chat');
+const error = Astro.url.searchParams.get('error');
+---
+<MainLayout title="Вхід">
+  <div class="panel login-wrap">
+    <h1>Вхід у Polytech AI</h1>
+    <p class="sub">Доступ мають лише власники корпоративних акаунтів <b>@lpnu.ua</b>.</p>
+    {error && <div class="alert">{error}</div>}
+    <form method="POST" action="/api/login">
+      <label for="email">Корпоративний email</label>
+      <input id="email" name="email" type="email" placeholder="you@lpnu.ua" required autocomplete="username" />
+      <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Увійти</button></div>
+    </form>
+    <p class="hint">
+      У продакшні вхід — через OIDC IdP ЛПНУ (кнопка «Увійти через ЛПНУ»).<br/>
+      Dev-режим (email + перевірка домену) вмикається лише на localhost і вимкнений у production.<br/>
+      Ми не зберігаємо ваш пароль — лише факт володіння акаунтом @lpnu.ua.
+    </p>
+  </div>
+</MainLayout>
