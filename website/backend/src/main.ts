@@ -5,10 +5,12 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { config } from './config';
+import { SecurityHeadersMiddleware } from './common/security-headers.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.use(cookieParser());
+  app.use(new SecurityHeadersMiddleware().use.bind(new SecurityHeadersMiddleware()));
   app.enableCors({ origin: config.frontendOrigin, credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }));
   await app.listen(config.port);

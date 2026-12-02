@@ -13,7 +13,7 @@ export default defineConfig({
       { hostname: 'localhost', port: '4321' },
       { hostname: '127.0.0.1', port: '4321' },
       { hostname: 'localhost' },   // default ports
-      { hostname: '**.polytech-ai.lpnu.ua' }, // production domain (example)
+      { hostname: 'polytech-ai.lpnu.ua' },   // production domain (exact host only, no wildcard)
     ],
   },
   vite: {

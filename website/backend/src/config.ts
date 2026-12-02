@@ -12,7 +12,8 @@ export const config = {
     username: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'polytech_ai',
-    synchronize: process.env.DB_SYNCHRONIZE !== 'false',
+    // safe default: schema auto-sync ONLY in explicit dev, never in production
+    synchronize: process.env.DB_SYNCHRONIZE === 'true' || (process.env.DB_SYNCHRONIZE !== 'false' && (process.env.NODE_ENV || 'development') !== 'production'),
   },
 
   auth: {
@@ -21,8 +22,16 @@ export const config = {
     allowedDomains: (process.env.ALLOWED_DOMAINS || 'lpnu.ua').split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')),
     oidcIssuer: process.env.OIDC_ISSUER || '',
     oidcJwksUrl: process.env.OIDC_JWKS_URL || '',
+    oidcAudience: process.env.OIDC_AUDIENCE || '', // client_id — checked when set
     devModeAllowEmail: process.env.AUTH_DEV_MODE === 'true',
     sessionTtlSec: parseInt(process.env.SESSION_TTL_SEC || '3600', 10),
+    loginRateLimit: parseInt(process.env.LOGIN_RATE_LIMIT || '10', 10), // per min per IP
+    chatRateLimit: parseInt(process.env.CHAT_RATE_LIMIT || '60', 10),   // per min per IP
+  },
+
+  e2e: {
+    /** When true, /chat rejects plaintext messages — only encrypted prompts accepted. */
+    enforce: process.env.E2E_ENFORCE === 'true',
   },
 
   llm: {

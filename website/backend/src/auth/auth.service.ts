@@ -26,6 +26,10 @@ function hashToken(token: string): string {
 
 interface Jwk { kid?: string; kty?: string; n?: string; e?: string; [k: string]: unknown }
 
+/** Cached JWKS to avoid an unauthenticated remote fetch per login (rate-limit friendly). */
+let jwksCache: { keys: Jwk[]; fetchedAt: number } | null = null;
+const JWKS_TTL_MS = 5 * 60 * 1000;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -33,11 +37,13 @@ export class AuthService {
     @InjectRepository(Session) private sessions: Repository<Session>,
   ) {}
 
-  /** Dev mode (AUTH_DEV_MODE=true, never in production): email + domain check only. */
-  async loginWithEmail(email: string) {
-    if (!config.auth.devModeAllowEmail || config.nodeEnv === 'production') {
+  /** Dev mode (AUTH_DEV_MODE=true AND non-production AND loopback client): email + domain check only. */
+  async loginWithEmail(email: string, clientIp?: string) {
+    const loopback = !clientIp || clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === '::ffff:127.0.0.1';
+    if (!config.auth.devModeAllowEmail || config.nodeEnv === 'production' || !loopback) {
       throw new UnauthorizedException('Dev email login is disabled. Use OIDC id_token.');
     }
+    console.warn('[auth] DEV email login used — never enable in production');
     const valid = checkLpnuEmail(email);
     return this.createSessionFor(valid);
   }
@@ -52,13 +58,20 @@ export class AuthService {
     const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf-8'));
     const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf-8'));
     if (payload.iss !== config.auth.oidcIssuer) throw new UnauthorizedException('Invalid issuer');
+    if (config.auth.oidcAudience && payload.aud !== config.auth.oidcAudience) {
+      throw new UnauthorizedException('Invalid audience');
+    }
     if (typeof payload.exp !== 'number' || payload.exp * 1000 < Date.now()) {
       throw new UnauthorizedException('Token expired');
     }
     if (payload.email_verified !== true) throw new UnauthorizedException('Email not verified by IdP');
 
-    const jwks: any = await fetch(config.auth.oidcJwksUrl).then((r) => r.json());
-    const jwk: Jwk | undefined = (jwks.keys as Jwk[]).find((k) => k.kid === header.kid);
+    const now = Date.now();
+    if (!jwksCache || now - jwksCache.fetchedAt > JWKS_TTL_MS) {
+      const jwks: any = await fetch(config.auth.oidcJwksUrl).then((r) => r.json());
+      jwksCache = { keys: jwks.keys as Jwk[], fetchedAt: now };
+    }
+    const jwk: Jwk | undefined = jwksCache.keys.find((k) => k.kid === header.kid);
     if (!jwk || !jwk.n || !jwk.e) throw new UnauthorizedException('Unknown signing key');
     const key = createPublicKey({ key: jwk as unknown as import('crypto').JsonWebKey, format: 'jwk' });
     const ok = cryptoVerify(

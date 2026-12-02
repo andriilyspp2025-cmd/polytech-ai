@@ -2,15 +2,17 @@ import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatDto, SettingsDto } from './dto/chat.dto';
 import { LpnuAuthGuard, AuthedRequest } from '../auth/lpnu-auth.guard';
+import { RateLimitGuard } from '../common/rate-limit.guard';
+import { config } from '../config';
 
 @Controller('chat')
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
-  @UseGuards(LpnuAuthGuard)
+  @UseGuards(LpnuAuthGuard, new RateLimitGuard(config.auth.chatRateLimit, 60_000))
   @Post()
   async postChat(@Req() req: AuthedRequest, @Body() dto: ChatDto) {
-    return this.chatService.chat(req.user, dto.message, dto.history || [], dto.lang);
+    return this.chatService.chat(req.user, req.sessionToken, dto);
   }
 
   @UseGuards(LpnuAuthGuard)

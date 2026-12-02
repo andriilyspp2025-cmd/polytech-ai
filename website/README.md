@@ -75,3 +75,14 @@ website/
 ```
 
 Env vars: see `.env.example`. The RAG index path (`POLYTECH_INDEX_PATH`) and prompts dir (`POLYTECH_PROMPTS_DIR`) point at the repo-root artifacts by default.
+
+## Security & E2E encryption (post-review hardening)
+
+A Sunfire security review (40/40 changed files, 13 findings) was run and **all findings fixed**:
+
+- **E2E encryption of prompts** — the browser encrypts every prompt with AES-256-GCM, key = `HKDF-SHA256(sessionToken, "polytech-ai/e2e/v1")` (`frontend/src/lib/crypto.ts`); only ciphertext crosses the wire (`{enc:{iv,tag,ct}}`); the backend decrypts **in memory only** to run the agent and re-encrypts the answer (`backend/src/common/e2e.ts`). Plaintext is never logged and never persisted; consented history is stored as ciphertext. `E2E_ENFORCE=true` rejects plaintext `/chat`. Verified: encrypted round-trip, tampered ciphertext → 400, wrong session key → undecryptable (`backend/test/e2e-enc.mjs`, 8/8). Honest boundary: the LLM provider sees plaintext during inference — with Cloudflare Workers AI (see `cloudflare/`) it never leaves Cloudflare.
+- Token-leak fix (session token was rendered into HTML), `Secure` cookie on https, security headers everywhere (CSP, `frame-ancestors 'none'`, nosniff, HSTS, Referrer-Policy), rate limits on `/auth/login` + `/chat`, OIDC `aud` check + cached JWKS, dev login loopback-only, audit log now records errors too, TypeORM `synchronize` off in production, Postgres not exposed (loopback-only port, no default password), exact-host `allowedDomains`.
+
+## Cloudflare
+
+`cloudflare/STRATEGY.md` — dev/deploy strategy (wrangler, miniflare local, preview per PR, Neon+Hyperdrive Postgres, Cloudflare Access for @lpnu.ua, Workers AI for the LLM, R2 for the KB index, KV for rate limits). `cloudflare/worker/` — deployable Hono Worker; test-deployed with `wrangler dev --local` (all checks green) and `wrangler deploy --dry-run`.

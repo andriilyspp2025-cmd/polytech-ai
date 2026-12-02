@@ -1,9 +1,9 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { getSessionToken } from '../lib/backend';
-const email = getSessionToken(Astro);
+const loggedIn = !!getSessionToken(Astro);
 ---
-<MainLayout title="Головна" email={email}>
+<MainLayout title="Головна" loggedIn={loggedIn}>
   <section class="hero container">
     <span class="badge">Лише для студентів ЛПНУ · @lpnu.ua</span>
     <h1>Polytech AI — твій помічник<br/>у Львівській політехніці</h1>
@@ -12,7 +12,7 @@ const email = getSessionToken(Astro);
       сесія та іспити — з достовірних джерел lpnu.ua. Без академічної недоброчесності
       і з повною приватністю.
     </p>
-    <a class="btn" href={email ? '/chat' : '/login'}>{email ? 'Перейти до чату →' : 'Увійти через @lpnu.ua'}</a>
+    <a class="btn" href={loggedIn ? '/chat' : '/login'}>{loggedIn ? 'Перейти до чату →' : 'Увійти через @lpnu.ua'}</a>
   </section>
 
   <section class="features container">

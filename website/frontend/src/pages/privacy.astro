@@ -1,13 +1,13 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { getSessionToken, BACKEND_URL } from '../lib/backend';
-const email = getSessionToken(Astro);
+const loggedIn = !!getSessionToken(Astro);
 let posture: any = null;
 try {
   posture = await fetch(`${BACKEND_URL}/privacy`).then((r) => r.json());
 } catch { /* backend offline */ }
 ---
-<MainLayout title="Приватність" email={email}>
+<MainLayout title="Приватність" loggedIn={loggedIn}>
   <div class="panel prose">
     <h1>🔒 Приватність і захист даних</h1>
     <p>

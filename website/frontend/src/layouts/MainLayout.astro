@@ -3,9 +3,10 @@ import '../styles/global.css';
 
 interface Props {
   title: string;
-  email?: string;
+  /** Never pass tokens here — only a boolean login state. */
+  loggedIn?: boolean;
 }
-const { title, email } = Astro.props;
+const { title, loggedIn } = Astro.props;
 ---
 <html lang="uk">
   <head>
@@ -29,8 +30,8 @@ const { title, email } = Astro.props;
           <a href="/">Головна</a>
           <a href="/chat">Чат</a>
           <a href="/privacy">Приватність</a>
-          {email
-            ? <span style="font-size:13px;color:var(--muted)">{email}</span>
+          {loggedIn
+            ? <span style="font-size:13px;color:var(--muted)">Акаунт @lpnu.ua ✓</span>
             : <a class="btn small" href="/login">Увійти (@lpnu.ua)</a>}
         </nav>
       </div>
