@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# RAG index (build artifact — regenerate with `python3 -m rag.polytech_rag ingest`)
+rag/index/*.json
+
+# Local config overrides / secrets
+config/local.json
+.env
+
+# OS
+.DS_Store
