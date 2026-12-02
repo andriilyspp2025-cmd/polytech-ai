@@ -25,7 +25,8 @@ HASH_DIM = 1 << 15
 
 
 def _hash(term: str) -> int:
-    return int.from_bytes(hashlib.blake2b(term.encode("utf-8"), digest_size=8).digest(), "big") % HASH_DIM
+    # sha256[:8] — identical to the Node.js port in website/backend (rag.service.ts)
+    return int.from_bytes(hashlib.sha256(term.encode("utf-8")).digest()[:8], "big") % HASH_DIM
 
 
 class HashingEmbedder:
