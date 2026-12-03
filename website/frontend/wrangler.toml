@@ -20,3 +20,10 @@ service = "polytech-ai-api"
 name = "polytech-ai-web-preview"
 [env.prod]
 name = "polytech-ai-web"
+
+# preview stack talks to the preview API (so PR changes are testable end-to-end)
+[env.preview.vars]
+BACKEND_URL = "https://polytech-ai-api-preview.aleksandrukzakhar.workers.dev"
+[[env.preview.services]]
+binding = "API"
+service = "polytech-ai-api-preview"
