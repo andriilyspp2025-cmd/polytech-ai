@@ -143,7 +143,8 @@ app.post('/chat', async (c) => {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
     const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}`;
-    const res = await c.env.AI.run(c.env.LLM_MODEL || '@cf/meta/llama-3.1-8b-instruct', {
+    const res = await c.env.AI.run(c.env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+      max_tokens: 2048,
       messages: [
         { role: 'system', content: sys },
         { role: 'user', content: message },
