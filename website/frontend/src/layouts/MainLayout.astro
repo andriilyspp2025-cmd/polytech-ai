@@ -27,12 +27,10 @@ const { title, loggedIn } = Astro.props;
       <div class="container">
         <a class="logo" href="/"><span class="dot">⚡</span> Polytech AI</a>
         <nav class="top">
-          <a href="/">Головна</a>
           <a href="/chat">Чат</a>
-          <a href="/privacy">Приватність</a>
           {loggedIn
-            ? <span style="font-size:13px;color:var(--muted)">Акаунт @lpnu.ua ✓</span>
-            : <a class="btn small" href="/login">Увійти (@lpnu.ua)</a>}
+            ? <a class="btn small" href="/api/logout" onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">Вийти</a>
+            : <a class="btn small" href="/login">Увійти</a>}
         </nav>
       </div>
     </header>
@@ -41,8 +39,11 @@ const { title, loggedIn } = Astro.props;
     </main>
     <footer class="site">
       <div class="container">
-        <span>Polytech AI — асистент студента НУ «Львівська політехніка»</span>
-        <span>Доступ лише для акаунтів @lpnu.ua · розмови не зберігаються · <a href="/privacy">приватність</a></span>
+        <span>Polytech AI · НУ «Львівська політехніка»</span>
+        <nav>
+          <a href="/privacy">Приватність</a>
+          <a href="/terms">Умови</a>
+        </nav>
       </div>
     </footer>
   </body>

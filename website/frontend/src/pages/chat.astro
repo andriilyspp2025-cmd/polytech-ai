@@ -6,50 +6,66 @@ const token = getSessionToken(Astro);
 if (!token) return Astro.redirect('/login');
 ---
 <MainLayout title="Чат" loggedIn={true}>
-  <div class="container chat-wrap">
-    <aside class="sidebar">
-      <h4>Розділи</h4>
-      <a href="/">🏠 Головна</a>
-      <a href="/privacy">🔒 Приватність</a>
-      <a href="/api/logout" onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">🚪 Вийти</a>
-      <h4 style="margin-top:16px">Історія</h4>
-      <span style="font-size:13px;color:var(--muted)">Вимкнено (приватність). Промпти шифруються E2E у браузері.</span>
-    </aside>
-
-    <section class="chat-main">
-      <div id="messages">
-        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — цифровий помічник студентів Національного університету «Львівська політехніка» (НУЛП). Допоможу з навчальним процесом, розкладом, вибірковими дисциплінами, проживанням, стипендіями, міжнародною мобільністю. Питай українською або англійською. 🔒 Повідомлення шифруються у браузері до відправки.</div>
+  <div class="chat-shell">
+    <div id="messages">
+      <div class="greet" id="greet">
+        <h2>Polytech AI</h2>
+        <p>Асистент студентів НУЛП. Запитуйте про навчання, розклад, іспити, стипендії, Erasmus+.</p>
+        <div class="chips">
+          <button class="chip" type="button">Коли сесія?</button>
+          <button class="chip" type="button">Як отримати стипендію?</button>
+          <button class="chip" type="button">Куди поїхати по Erasmus+?</button>
+        </div>
       </div>
-      <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span><em>Polytech AI думає</em></div>
-      <form class="chat-form"
-            id="chat-form"
-            hx-post="/api/chat"
-            hx-target="#messages"
-            hx-swap="beforeend scroll:#messages:bottom"
-            hx-indicator="#typing">
-        <textarea id="msg-input" name="message" placeholder="Запитання українською або англійською… (буде зашифровано у браузері)" required autofocus></textarea>
-        <button class="btn" type="submit">➤</button>
-      </form>
-    </section>
+    </div>
+
+    <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <form class="composer"
+          id="chat-form"
+          hx-post="/api/chat"
+          hx-target="#messages"
+          hx-swap="beforeend scroll:#messages:bottom"
+          hx-indicator="#typing">
+      <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
+      <button class="send" type="submit" aria-label="Надіслати">↑</button>
+    </form>
   </div>
 
   <script>
-    import { encryptText, decryptText, renderSafe, escHtml } from '../lib/crypto';
+    import { encryptText, decryptText, renderSafe } from '../lib/crypto';
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
+    const greet = document.getElementById('greet');
 
-    // 1) Show the user's message IMMEDIATELY on submit (before the response arrives)
+    // suggestion chips fill the input
+    document.querySelectorAll('.chip').forEach((b) =>
+      b.addEventListener('click', () => {
+        input.value = (b as HTMLButtonElement).textContent || '';
+        input.focus();
+      }),
+    );
+
+    // autosize textarea
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+    });
+
+    // 1) Show the user's message IMMEDIATELY on submit and clear the input
     document.body.addEventListener('htmx:beforeRequest', (e: any) => {
       if (e.detail.elt?.id !== 'chat-form') return;
       const msg = input.value.trim();
       if (!msg) return;
+      greet?.remove();
       const div = document.createElement('div');
       div.className = 'msg user';
       div.textContent = msg;
       messages.appendChild(div);
       messages.scrollTop = messages.scrollHeight;
-      input.value = ''; // clear the input immediately — no leftover text while the model thinks
+      input.value = '';
+      input.style.height = 'auto';
     });
 
     // 2) Encrypt the prompt in the browser before HTMX sends it
@@ -65,6 +81,7 @@ if (!token) return Astro.redirect('/login');
     document.body.addEventListener('htmx:afterRequest', () => {
       const f = document.getElementById('chat-form') as HTMLFormElement;
       f?.reset();
+      input.style.height = 'auto';
     });
 
     // 3) Decrypt the server-returned ciphertext bubble before it enters the DOM

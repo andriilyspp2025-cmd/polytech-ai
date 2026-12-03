@@ -3,6 +3,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
+import { offTopicReply } from './scope';
 
 /**
  * Polytech AI API Worker (Hono on Cloudflare Workers).
@@ -173,10 +174,19 @@ app.post('/chat', async (c) => {
   }
   if (!message.trim()) return c.json({ error: 'message is required' }, 400);
 
+  const lang = detectLang(message);
+
+  // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
+  // The system prompt (§3) enforces the same rule for ambiguous cases.
+  const declined = offTopicReply(message, lang);
+  if (declined) {
+    const payload = JSON.stringify({ answer: declined, sources: [], toolCalls: [], lang });
+    return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+  }
+
   const index = await loadIndex(c.env);
   const hits: Hit[] = index ? search(index, message, parseInt(c.env.RAG_TOP_K || '6', 10)) : [];
   const sources = [...new Set(hits.flatMap((h) => h.sources))];
-  const lang = detectLang(message);
   const prompt = await loadPrompt(c.env);
 
   let answer: string;

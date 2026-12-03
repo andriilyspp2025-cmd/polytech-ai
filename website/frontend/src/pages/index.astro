@@ -5,22 +5,14 @@ const loggedIn = !!getSessionToken(Astro);
 ---
 <MainLayout title="Головна" loggedIn={loggedIn}>
   <section class="hero container">
-    <span class="badge">Лише для студентів ЛПНУ · @lpnu.ua</span>
-    <h1>Polytech AI — твій помічник<br/>у Львівській політехніці</h1>
-    <p class="lead">
-      Навігація по університету, навчальний процес, гуртожитки, стипендії, Erasmus+,
-      сесія та іспити — з достовірних джерел lpnu.ua. Без академічної недоброчесності
-      і з повною приватністю.
-    </p>
-    <a class="btn" href={loggedIn ? '/chat' : '/login'}>{loggedIn ? 'Перейти до чату →' : 'Увійти через @lpnu.ua'}</a>
-  </section>
-
-  <section class="features container">
-    <div class="card"><div class="ico">📚</div><h3>База знань ЛПНУ (RAG)</h3><p>Відповіді ґрунтуються на офіційних документах університету — з посиланнями на джерела.</p></div>
-    <div class="card"><div class="ico">🤖</div><h3>Агент із інструментами</h3><p>Асистент сам шукає по базі знань, перевіряє джерела і дату, перш ніж відповісти.</p></div>
-    <div class="card"><div class="ico">✅</div><h3>Академічна доброчесність</h3><p>Допомагає навчатися: пояснює, ставить запитання, рецензує твої чернетки — не пише роботи за тебе.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Приватність понад усе</h3><p>Розмови не зберігаються і не логуються (retention = 0), доступ лише @lpnu.ua, видалення даних — DELETE /auth/me.</p></div>
-    <div class="card"><div class="ico">🚫</div><h3>Нульова толерантність до корупції</h3><p>Ніяких «домовленостей» за оцінки — лише легальні шляхи: комісія, консультації, звернення.</p></div>
-    <div class="card"><div class="ico">⚡</div><h3>Легкий інтерфейс</h3><p>Astro + HTMX: швидко, без важких фреймворків, працює і на старому ноутбуці.</p></div>
+    <span class="badge">Лише для @lpnu.ua</span>
+    <h1>Polytech AI</h1>
+    <p class="lead">Асистент студентів НУЛП: розклад, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету.</p>
+    <a class="btn" href={loggedIn ? '/chat' : '/login'}>{loggedIn ? 'До чату →' : 'Увійти через @lpnu.ua'}</a>
+    <div class="hero-points">
+      <span><i></i>Відповіді з бази знань lpnu.ua</span>
+      <span><i></i>Академічна доброчесність</span>
+      <span><i></i>Приватність за замовчуванням</span>
+    </div>
   </section>
 </MainLayout>

@@ -4,6 +4,7 @@ import * as path from 'path';
 import { config } from '../config';
 import { RagService, RagHit } from '../rag/rag.service';
 import { detectLang } from '../rag/text';
+import { offTopicReply } from './scope';
 
 /**
  * Agentic layer: the assistant runs a tool-use loop against an
@@ -160,6 +161,14 @@ export class AgentService {
 
   async run(userMessage: string, history: ChatMessage[] = []): Promise<AgentResult> {
     const lang = detectLang(userMessage);
+
+    // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
+    // The system prompt (§3) enforces the same rule for ambiguous cases.
+    const declined = offTopicReply(userMessage, lang);
+    if (declined) {
+      return { answer: declined, lang, sources: [], toolCalls: [{ name: 'scope_guard', args: { reason: 'off-topic' }, ok: true }] };
+    }
+
     if (config.llm.mock) return this.mockRun(userMessage, lang);
 
     const messages: ChatMessage[] = [
