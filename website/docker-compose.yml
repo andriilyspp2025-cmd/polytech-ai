@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:?set DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD — no default credentials}
+      POSTGRES_DB: ${DB_NAME:-polytech_ai}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # loopback only — the DB must not be reachable from other hosts/interfaces
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-polytech_ai}
+      DB_SYNCHRONIZE: "false"   # production: use migrations, never auto-sync
+      AUTH_MODE: lpnu-oidc
+      ALLOWED_DOMAINS: lpnu.ua
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
+      # no plaintext-HTTP default: set an https endpoint or an internal network URL
+      LLM_BASE_URL: ${LLM_BASE_URL:?set LLM_BASE_URL (use https or an internal address)}
+      E2E_ENFORCE: "true"
+      LLM_MODEL: ${LLM_MODEL:-llama3.1}
+      FRONTEND_ORIGIN: http://localhost:4321
+      POLYTECH_INDEX_PATH: /data/rag/index/polytech-index.json
+      POLYTECH_PROMPTS_DIR: /data/prompts
+      RETENTION_DAYS: 0
+      LOG_BODIES: "false"
+      LOG_QUERIES: "false"
+    volumes:
+      # RAG index + prompts + knowledge base are build artifacts / curated content from the repo root
+      - ../rag/index:/data/rag/index:ro
+      - ../prompts:/data/prompts:ro
+      - ../knowledge-base:/data/knowledge-base:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:3000
+    ports:
+      - "4321:4321"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

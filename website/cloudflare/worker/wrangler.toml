@@ -1,0 +1,40 @@
+name = "polytech-ai-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI binding — LLM prompts never leave Cloudflare
+[ai]
+binding = "AI"
+
+# RAG knowledge-base index: R2 in prod (enable R2 in the dashboard, then:
+#   wrangler r2 bucket create polytech-kb
+#   wrangler r2 object put polytech-kb/polytech-index.json --file src/polytech-index.json
+# and uncomment the binding below). For dev/test the bundled src/polytech-index.json is used.
+# [[r2_buckets]]
+# binding = "KB"
+# bucket_name = "polytech-kb"
+
+# Rate limiting / session metadata (created: wrangler kv namespace create polytech-kv)
+[[kv_namespaces]]
+binding = "KV"
+id = "7554ee6a95094f139c6a99fd7122e2e1"
+
+[vars]
+ALLOWED_DOMAINS = "lpnu.ua"
+LLM_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+E2E_ENFORCE = "false"
+RAG_TOP_K = "6"
+MOCK = "1"   # test deployment: exercise the agent loop without billing Workers AI
+# system prompt bundled as asset (see assets config below)
+PROMPT_PATH = "prompts/system-prompt.md"
+
+[assets]
+directory = "./public"
+
+# Preview / prod environments
+[env.preview]
+name = "polytech-ai-api-preview"
+[env.prod]
+name = "polytech-ai-api"
+vars = { ALLOWED_DOMAINS = "lpnu.ua", E2E_ENFORCE = "true" }
