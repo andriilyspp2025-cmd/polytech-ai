@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { backendLogin } from '../../lib/backend';
+import { backendLogin, getApiFetcher } from '../../lib/backend';
 
 /**
  * Login endpoint. Sets the httpOnly session cookie (Secure on https) AND
@@ -9,7 +9,7 @@ import { backendLogin } from '../../lib/backend';
 export const POST: APIRoute = async (Astro) => {
   const fd = await Astro.request.formData();
   const email = String(fd.get('email') || '').trim();
-  const res = await backendLogin(email);
+  const res = await backendLogin(email, getApiFetcher(Astro));
   if (!res.ok || !res.data?.sessionToken) {
     return Response.json({ ok: false, error: res.data?.error || `Вхід не вдався (HTTP ${res.status})` }, { status: res.status === 401 || res.status === 403 ? res.status : 400 });
   }
