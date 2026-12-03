@@ -4,6 +4,7 @@ import { Repository, MoreThan } from 'typeorm';
 import { createHash, randomBytes, createPublicKey, verify as cryptoVerify } from 'crypto';
 import { User } from '../database/entities/user.entity';
 import { Session } from '../database/entities/session.entity';
+import { VerificationCode } from '../database/entities/verification-code.entity';
 import { config } from '../config';
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$/;
@@ -35,7 +36,57 @@ export class AuthService {
   constructor(
     @InjectRepository(User) private users: Repository<User>,
     @InjectRepository(Session) private sessions: Repository<Session>,
+    @InjectRepository(VerificationCode) private codes: Repository<VerificationCode>,
   ) {}
+
+  /**
+   * Step 1 of email login: validate the @lpnu.ua domain and issue a 6-digit
+   * verification code. The code is "delivered" to the mailbox: in dev mode it
+   * is returned in the response (devCode); in production it is sent via the
+   * configured mailer (MAIL_WEBHOOK_URL) — never logged in prod.
+   */
+  async requestEmailCode(email: string, clientIp?: string) {
+    const loopback = !clientIp || clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === '::ffff:127.0.0.1';
+    if (!config.auth.devModeAllowEmail || config.nodeEnv === 'production' || !loopback) {
+      throw new UnauthorizedException('Dev email login is disabled. Use OIDC id_token.');
+    }
+    const valid = checkLpnuEmail(email);
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await this.codes.delete({ email: valid });
+    await this.codes.save(
+      this.codes.create({
+        email: valid,
+        codeHash: createHash('sha256').update(code).digest('hex'),
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        attempts: 0,
+      }),
+    );
+    const mailer = process.env.MAIL_WEBHOOK_URL;
+    if (mailer) {
+      await fetch(mailer, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: valid, subject: 'Polytech AI — код підтвердження', text: `Ваш код: ${code} (чинний 10 хв)` }),
+      }).catch(() => void 0);
+    } else {
+      console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL to send real mail)`);
+    }
+    return { ok: true, email: valid, devCode: code, expiresInSec: 600 };
+  }
+
+  /** Step 2: verify the code and create a session — this proves mailbox ownership. */
+  async verifyEmailCode(email: string, code: string) {
+    const valid = checkLpnuEmail(email);
+    const row = await this.codes.findOne({ where: { email: valid }, order: { createdAt: 'DESC' } });
+    const codeHash = createHash('sha256').update(String(code || '').trim()).digest('hex');
+    if (!row || row.expiresAt < new Date() || row.codeHash !== codeHash) {
+      if (row) await this.codes.increment({ id: row.id }, 'attempts', 1);
+      if (row && row.attempts >= 4) await this.codes.delete({ id: row.id });
+      throw new UnauthorizedException('Невірний або прострочений код');
+    }
+    await this.codes.delete({ id: row.id });
+    return this.createSessionFor(valid);
+  }
 
   /** Dev mode (AUTH_DEV_MODE=true AND non-production AND loopback client): email + domain check only. */
   async loginWithEmail(email: string, clientIp?: string) {

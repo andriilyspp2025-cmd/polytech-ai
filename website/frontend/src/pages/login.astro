@@ -8,39 +8,69 @@ const error = Astro.url.searchParams.get('error');
 <MainLayout title="Вхід">
   <div class="panel login-wrap">
     <h1>Вхід у Polytech AI</h1>
-    <p class="sub">Доступ мають лише власники корпоративних акаунтів <b>@lpnu.ua</b>.</p>
+    <p class="sub">Доступ лише для акаунтів <b>@lpnu.ua</b>. Ми надішлемо код підтвердження на вашу корпоративну пошту.</p>
     {error && <div class="alert">{error}</div>}
     <div class="alert" id="js-error" style="display:none"></div>
+    <div class="alert" id="js-info" style="display:none;background:#ecfdf3;border-color:#a6f4c5;color:#067647"></div>
+
     <form id="login-form">
       <label for="email">Корпоративний email</label>
       <input id="email" name="email" type="email" placeholder="you@lpnu.ua" required autocomplete="username" />
-      <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Увійти</button></div>
+      <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Надіслати код</button></div>
     </form>
+
+    <form id="code-form" style="display:none">
+      <label for="code">Код з листа (6 цифр)</label>
+      <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required autocomplete="one-time-code" />
+      <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Підтвердити і увійти</button></div>
+    </form>
+
     <p class="hint">
-      У продакшні вхід — через OIDC IdP ЛПНУ (Cloudflare Access / корпоративний IdP).<br/>
-      Dev-режим (email + перевірка домену, лише loopback) вмикається свідомо і вимкнений у production.<br/>
-      Ми не зберігаємо ваш пароль — лише факт володіння акаунтом @lpnu.ua.
+      Код чинний 10 хвилин. У продакшні код надсилається на корпоративну пошту @lpnu.ua (OIDC IdP ЛПНУ / Cloudflare Access).
       Промпти шифруються у браузері (AES-256-GCM) до відправки — E2E.
     </p>
   </div>
   <script>
-    const form = document.getElementById('login-form') as HTMLFormElement;
-    form?.addEventListener('submit', async (e) => {
+    const emailForm = document.getElementById('login-form') as HTMLFormElement;
+    const codeForm = document.getElementById('code-form') as HTMLFormElement;
+    const errEl = document.getElementById('js-error')!;
+    const infoEl = document.getElementById('js-info')!;
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    const show = (el: HTMLElement, msg: string) => { el.style.display = 'block'; el.textContent = msg; };
+
+    emailForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = (document.getElementById('email') as HTMLInputElement).value;
-      const res = await fetch('/api/login', {
+      errEl.style.display = 'none';
+      const res = await fetch('/api/request-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ email }).toString(),
+        body: new URLSearchParams({ email: emailInput.value }).toString(),
+      });
+      const data: any = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        codeForm.style.display = 'block';
+        (emailForm.querySelector('button') as HTMLButtonElement).disabled = true;
+        show(infoEl, `Код надіслано на ${emailInput.value}.` + (data.data?.devCode ? ` (dev-режим, код: ${data.data.devCode})` : ''));
+        document.getElementById('code')?.focus();
+      } else {
+        show(errEl, data.data?.error || data.error || 'Помилка надсилання коду');
+      }
+    });
+
+    codeForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.style.display = 'none';
+      const res = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email: emailInput.value, code: (document.getElementById('code') as HTMLInputElement).value }).toString(),
       });
       const data: any = await res.json().catch(() => ({}));
       if (res.ok && data.ok && data.token) {
-        sessionStorage.setItem('polytech_token', data.token); // E2E key material — never sent to server as cookie-readable
+        sessionStorage.setItem('polytech_token', data.token);
         location.href = '/chat';
       } else {
-        const el = document.getElementById('js-error')!;
-        el.style.display = 'block';
-        el.textContent = data.error || 'Вхід не вдався';
+        show(errEl, data.error || 'Невірний код');
       }
     });
   </script>

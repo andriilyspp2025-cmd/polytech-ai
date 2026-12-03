@@ -7,6 +7,7 @@ import { Session } from './database/entities/session.entity';
 import { Conversation } from './database/entities/conversation.entity';
 import { Message } from './database/entities/message.entity';
 import { AuditLog } from './database/entities/audit-log.entity';
+import { VerificationCode } from './database/entities/verification-code.entity';
 import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
 import { RagModule } from './rag/rag.module';
@@ -22,7 +23,7 @@ import { AuditInterceptor } from './common/audit.interceptor';
       username: config.db.username,
       password: config.db.password,
       database: config.db.database,
-      entities: [User, Session, Conversation, Message, AuditLog],
+      entities: [User, Session, Conversation, Message, AuditLog, VerificationCode],
       synchronize: config.db.synchronize,
       logging: false,
     }),

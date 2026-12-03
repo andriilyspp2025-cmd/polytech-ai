@@ -10,3 +10,12 @@ export class LoginDto {
   @MaxLength(8192)
   idToken?: string;
 }
+
+export class VerifyDto {
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MaxLength(8)
+  code: string;
+}

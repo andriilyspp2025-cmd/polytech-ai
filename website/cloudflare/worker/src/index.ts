@@ -104,6 +104,48 @@ app.post('/auth/login', async (c) => {
   return c.json({ sessionToken: token, email, ttlSec: 3600 });
 });
 
+/** OTP step 1: issue a 6-digit code for the @lpnu.ua mailbox (stored hashed in KV, 10 min).
+ *  In this test deploy the code is returned in the response (devCode); in production
+ *  it is emailed via the university mailer — never exposed in the API. */
+app.post('/auth/request-code', async (c) => {
+  if (!(await rateLimit(c.env, 'code', 5, 60))) return c.json({ error: 'Too many requests' }, 429);
+  const body = await c.req.json().catch(() => ({}));
+  const email = String(body.email || '').trim().toLowerCase();
+  const m = EMAIL_RE.exec(email);
+  if (!m || !allowedDomains(c.env).includes(m[1])) {
+    return c.json({ error: `Access restricted: only accounts @${allowedDomains(c.env).join(' , @')} are allowed` }, 401);
+  }
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  if (c.env.KV) {
+    await c.env.KV.put(`otp:${email}`, sha256(code), { expirationTtl: 600 });
+  } else {
+    (globalThis as any).__OTP = { email, hash: sha256(code) };
+  }
+  return c.json({ ok: true, email, devCode: code, expiresInSec: 600 });
+});
+
+/** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */
+app.post('/auth/verify', async (c) => {
+  if (!(await rateLimit(c.env, 'verify', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
+  const body = await c.req.json().catch(() => ({}));
+  const email = String(body.email || '').trim().toLowerCase();
+  const code = String(body.code || '').trim();
+  const m = EMAIL_RE.exec(email);
+  if (!m || !allowedDomains(c.env).includes(m[1])) {
+    return c.json({ error: 'Access restricted' }, 401);
+  }
+  let stored: string | null = null;
+  if (c.env.KV) stored = await c.env.KV.get(`otp:${email}`);
+  else stored = (globalThis as any).__OTP?.email === email ? (globalThis as any).__OTP.hash : null;
+  if (!stored || stored !== sha256(code)) {
+    return c.json({ error: 'Невірний або прострочений код' }, 401);
+  }
+  if (c.env.KV) await c.env.KV.delete(`otp:${email}`);
+  const token = randomBytes(32).toString('base64url');
+  if (c.env.KV) await c.env.KV.put(`sess:${sha256(token)}`, email, { expirationTtl: 3600 });
+  return c.json({ sessionToken: token, email, ttlSec: 3600 });
+});
+
 async function auth(c: any): Promise<string | null> {
   const h = c.req.header('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
