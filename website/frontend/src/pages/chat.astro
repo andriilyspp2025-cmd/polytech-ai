@@ -29,7 +29,9 @@ if (!token) return Astro.redirect('/login');
             hx-target="#messages"
             hx-swap="beforeend scroll:#messages:bottom"
             hx-indicator="#typing">
-        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
+        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus></textarea>
+        <input type="hidden" name="enc" id="enc-field" />
+        <input type="hidden" name="pqc" id="pqc-field" />
         <button class="send" type="submit" aria-label="Надіслати" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
         </button>
@@ -93,42 +95,63 @@ if (!token) return Astro.redirect('/login');
     });
     syncSend();
 
-    // 1) Show the user's message IMMEDIATELY on submit and clear the input
-    document.body.addEventListener('htmx:beforeRequest', (e: any) => {
-      if (e.detail.elt?.id !== 'chat-form') return;
-      const msg = input.value.trim();
-      if (!msg) return;
-      greet?.remove();
-      const div = document.createElement('div');
-      div.className = 'msg user';
-      div.textContent = msg;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-      input.value = '';
-      input.style.height = 'auto';
-    });
+    // Encrypt BEFORE htmx serializes the form: htmx:configRequest is fired
+    // synchronously by htmx and async handlers are not awaited, so encryption
+    // there races and the plaintext request goes out without `enc`. Instead we
+    // intercept submit in the capture phase, encrypt, fill the hidden enc/pqc
+    // fields, clear the textarea (plaintext never leaves the browser) and only
+    // then re-submit so htmx sends the ciphertext.
+    const form = document.getElementById('chat-form') as HTMLFormElement;
+    const encField = document.getElementById('enc-field') as HTMLInputElement;
+    const pqcField = document.getElementById('pqc-field') as HTMLInputElement;
+    let sending = false;
+    let resume = false;
 
-    // 2) Encrypt the prompt in the browser before HTMX sends it (PQC v2 when available)
-    document.body.addEventListener('htmx:configRequest', async (e: any) => {
-      if (e.detail.elt?.id !== 'chat-form') return;
+    form.addEventListener('submit', async (e) => {
+      if (resume) { resume = false; return; } // re-submitted after encryption — let htmx send it
       const msg = input.value.trim();
-      if (msg && e.detail.parameters) {
+      if (!msg || sending) { e.preventDefault(); return; }
+      e.preventDefault();
+      e.stopPropagation(); // keep htmx from issuing the plaintext request
+      sending = true; // guard; the button stays enabled so requestSubmit() works below
+      try {
+        // show the user's bubble immediately and clear the input
+        greet?.remove();
+        const div = document.createElement('div');
+        div.className = 'msg user';
+        div.textContent = msg;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+        input.value = '';
+        input.style.height = 'auto';
+
+        // encrypt in the browser (PQC v2 when server keys are available, v1 otherwise)
         if (pqcKeys) {
           const sealed = await encryptTextV2(msg, pqcKeys);
-          e.detail.parameters.enc = JSON.stringify(sealed.enc);
-          e.detail.parameters.pqc = JSON.stringify(sealed.pqc);
+          encField.value = JSON.stringify(sealed.enc);
+          pqcField.value = JSON.stringify(sealed.pqc);
           pendingV2 = { ct: sealed.pqc.ct, secret: sealed.secret };
         } else {
-          const enc = await encryptText(msg);
-          e.detail.parameters.enc = JSON.stringify(enc);
+          encField.value = JSON.stringify(await encryptText(msg));
+          pqcField.value = '';
           pendingV2 = null;
         }
-        e.detail.parameters.message = ''; // plaintext never leaves the browser
+        resume = true;
+        form.requestSubmit();
+      } catch {
+        sending = false;
+        const err = document.getElementById('js-error');
+        if (err) { err.style.display = 'block'; err.textContent = '⚠️ не вдалося зашифрувати повідомлення'; }
       }
-    });
-    document.body.addEventListener('htmx:afterRequest', () => {
+    }, true);
+
+    document.body.addEventListener('htmx:afterRequest', (e: any) => {
+      if (e.detail.elt?.id !== 'chat-form') return;
+      sending = false;
       const f = document.getElementById('chat-form') as HTMLFormElement;
       f?.reset();
+      encField.value = '';
+      pqcField.value = '';
       input.style.height = 'auto';
       syncSend();
     });
