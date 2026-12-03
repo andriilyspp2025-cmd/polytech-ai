@@ -46,8 +46,23 @@ async function extractBest(buf) {
   return t;
 }
 
-function kvPut(key, file) {
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', key, '--path', file, '--namespace-id', KV_NS], { cwd: ROOT, stdio: 'pipe' });
+// IMPORTANT: write via the Cloudflare API with the wrangler OAuth credential.
+// `wrangler kv` run from the repo root auto-loads .env's CLOUDFLARE_API_TOKEN,
+// which may belong to a DIFFERENT account than the deployed worker — keys would
+// land in the wrong account and the worker would never see them.
+import { readFileSync as rf } from 'node:fs';
+function oauthToken() {
+  const cfg = rf(process.env.HOME + '/Library/Preferences/.wrangler/config/default.toml', 'utf8');
+  return cfg.match(/oauth_token\s*=\s*"([^"]+)"/)[1];
+}
+async function kvPut(key, file) {
+  const acct = process.env.CF_ACCOUNT_ID || '8f197b5545de739fd6ae0a9c0552bd6f';
+  const val = rf(file);
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${acct}/storage/kv/namespaces/${KV_NS}/values/${encodeURIComponent(key)}`,
+    { method: 'PUT', headers: { Authorization: 'Bearer ' + oauthToken() }, body: val },
+  );
+  if (!res.ok) throw new Error(`KV put ${key}: HTTP ${res.status} ${await res.text()}`);
 }
 
 async function main() {
@@ -74,12 +89,12 @@ async function main() {
       const lastmod = res.headers.get('last-modified');
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length > 5_000_000) { console.log('SKIP (too big)', url); continue; }
-      const text = await extractBest(buf);
+      const text = (await extractBest(buf)).replace(/\s+/g, ' ').trim().slice(0, 90000);
       if (!text || text.length < 200) throw new Error('empty text');
       const tf = join(dir, 't.txt'); writeFileSync(tf, text);
-      kvPut(`pdftext:${url}`, tf);
+      await kvPut(`pdftext:${url}`, tf);
       const mf = join(dir, 'm.json'); writeFileSync(mf, JSON.stringify({ etag, lastmod, at: Date.now(), bytes: buf.length }));
-      kvPut(`pdfmeta:${url}`, mf);
+      await kvPut(`pdfmeta:${url}`, mf);
       console.log(`OK  ${url.split('/').pop()}  ${buf.length} B -> ${text.length} chars`);
       ok++;
     } catch (e) {

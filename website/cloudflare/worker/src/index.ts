@@ -91,13 +91,6 @@ async function loadPrompt(env: Env): Promise<string> {
   return g.__PROMPT;
 }
 
-app.get('/debug/kv', async (c) => {
-  const key = c.req.query('key') || 'pdftext:https://lpnu.ua/sites/default/files/2020/pages/2423/grafikbac2026.pdf';
-  if (!c.env.KV) return c.json({ kv: false });
-  const v = await c.env.KV.get(key).catch((e: any) => 'ERR ' + e?.message);
-  return c.json({ kv: true, key, len: typeof v === 'string' ? v.length : v, head: typeof v === 'string' ? v.slice(0, 120) : null });
-});
-
 app.get('/health', async (c) => {
   setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
