@@ -186,8 +186,10 @@ export class AgentService {
       messages.push(reply);
 
       if (!reply.tool_calls?.length) {
-        for (const s of sources) void s;
-        return { answer: reply.content, lang, sources: [...sources], toolCalls: toolTrace };
+        // cite only sources the answer actually references; else the top hit's source
+        const all = [...sources];
+        const cited = all.filter((u) => (reply.content || '').includes(u));
+        return { answer: reply.content, lang, sources: cited.length ? cited : all.slice(0, 1), toolCalls: toolTrace };
       }
 
       for (const tc of reply.tool_calls) {
@@ -204,10 +206,13 @@ export class AgentService {
       }
     }
     const last = [...messages].reverse().find((m) => m.role === 'assistant');
+    const answer = last?.content || '(Агент досяг ліміту ітерацій інструментів.)';
+    const all = [...sources];
+    const cited = all.filter((u) => answer.includes(u));
     return {
-      answer: last?.content || '(Агент досяг ліміту ітерацій інструментів.)',
+      answer,
       lang,
-      sources: [...sources],
+      sources: cited.length ? cited : all.slice(0, 1),
       toolCalls: toolTrace,
     };
   }

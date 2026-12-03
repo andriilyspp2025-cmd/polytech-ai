@@ -300,7 +300,11 @@ app.post('/chat', async (c) => {
     answer = (res as any).response || JSON.stringify(res);
   }
 
-  return respond({ answer, sources, toolCalls, lang });
+  // Cite only sources the answer actually references (inline URLs); if the model
+  // cited nothing, fall back to the single strongest hit's source — never dump all.
+  const cited = sources.filter((u) => answer.includes(u));
+  const usedSources = cited.length ? cited : sources.slice(0, 1);
+  return respond({ answer, sources: usedSources, toolCalls, lang });
 });
 
 export default app;

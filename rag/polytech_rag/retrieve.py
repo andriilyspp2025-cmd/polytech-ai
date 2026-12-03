@@ -66,14 +66,22 @@ class Retriever:
             if qset & set(t.lower() for t in ch.get("topics", [])):
                 score += self.topic_boost
             if score >= self.min_score:
-                scored.append((score, ch))
+                qset_terms = set(terms(query))
+                matched = len(qset_terms & set(terms(ch["text"])))
+                scored.append((score, ch, matched))
 
         scored.sort(key=lambda x: x[0], reverse=True)
+
+        # Relevance gate: drop hash-collision junk — keep only hits that contain an
+        # actual query term, or are very strong matches relative to the top hit.
+        top = scored[0][0] if scored else 0.0
+        threshold = max(0.12, 0.45 * top)
+        relevant = [s for s in scored if s[0] >= threshold and (s[2] > 0 or s[0] >= 0.55 * top)]
 
         # MMR-lite: suppress near-duplicates and cap chunks per document
         selected: list[tuple[float, dict]] = []
         per_doc: dict[str, int] = {}
-        for score, ch in scored:
+        for score, ch, _matched in relevant:
             if len(selected) >= max(k * 3, k):
                 break
             if per_doc.get(ch["doc_id"], 0) >= self.max_per_doc:

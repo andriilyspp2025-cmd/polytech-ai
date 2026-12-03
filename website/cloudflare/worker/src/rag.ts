@@ -47,20 +47,24 @@ export function search(index: any, query: string, k = 6): Hit[] {
   let norm = 0; for (const v of qv.values()) norm += v * v; norm = Math.sqrt(norm) || 1;
   for (const [h, v] of qv) qv.set(h, v / norm);
 
-  const scored: Array<{ score: number; ch: any }> = [];
+  const scored: Array<{ score: number; ch: any; matched: number }> = [];
   let maxBm = 1;
   const bms = new Map<string, number>();
+  const matchedMap = new Map<string, number>();
   for (const ch of chunks) {
     const tf = new Map<string, number>();
     for (const t of terms(ch.text)) tf.set(t, (tf.get(t) || 0) + 1);
     const dl = [...tf.values()].reduce((a, b) => a + b, 0);
     let s = 0;
+    let matched = 0;
     for (const t of new Set(qT)) {
       const idf = Math.log((1 + n) / (1 + (df[t] || 0))) + 1;
       const f = tf.get(t) || 0;
       s += idf * (f * 2.5) / (f + 1.5 * (1 - 0.75 + 0.75 * (dl / avgdl)));
+      if (f > 0) matched++;
     }
     bms.set(ch.chunk_id, s);
+    matchedMap.set(ch.chunk_id, matched);
     if (s > maxBm) maxBm = s;
   }
   for (const ch of chunks) {
@@ -70,14 +74,20 @@ export function search(index: any, query: string, k = 6): Hit[] {
     dense = Math.max(dense, 0);
     let score = 0.55 * dense + 0.45 * ((bms.get(ch.chunk_id) || 0) / maxBm);
     if ((ch.lang || 'uk') === qlang) score += 0.08;
-    if (score >= 0.02) scored.push({ score, ch });
+    if (score >= 0.02) scored.push({ score, ch, matched: matchedMap.get(ch.chunk_id) || 0 });
   }
   scored.sort((a, b) => b.score - a.score);
+
+  // Relevance gate: drop hash-collision junk. Keep a hit if it is well above the
+  // noise floor AND actually contains a query term — or is a very strong match.
+  const top = scored.length ? scored[0].score : 0;
+  const threshold = Math.max(0.12, 0.45 * top);
+  const relevant = scored.filter((s) => s.score >= threshold && (s.matched > 0 || s.score >= 0.55 * top));
 
   const out: Hit[] = [];
   const perDoc = new Map<string, number>();
   const picked: Set<string>[] = [];
-  for (const s of scored) {
+  for (const s of relevant) {
     if (out.length >= k) break;
     if ((perDoc.get(s.ch.doc_id) || 0) >= 2) continue;
     const toks = new Set(terms(s.ch.text));
