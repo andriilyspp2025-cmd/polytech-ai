@@ -18,8 +18,16 @@ service = "polytech-ai-api"
 
 [env.preview]
 name = "polytech-ai-web-preview"
+
+# prod: bind explicitly (do not rely on top-level inheritance) — worker-to-worker
+# calls to the API never leave Cloudflare, public URL only as fallback
 [env.prod]
 name = "polytech-ai-web"
+[env.prod.vars]
+BACKEND_URL = "https://polytech-ai-api.aleksandrukzakhar.workers.dev"
+[[env.prod.services]]
+binding = "API"
+service = "polytech-ai-api"
 
 # preview stack talks to the preview API (so PR changes are testable end-to-end)
 [env.preview.vars]
