@@ -65,6 +65,8 @@ python3 rag/eval/run_eval.py
 | `privacy` | `log_queries/log_bodies: false`, `retention_days: 0`, `store_conversations: false`, `scrub_pii_in_logs: true` |
 | `server` | host/port (за замовчуванням 127.0.0.1:8080) |
 
+Деплой на Cloudflare та вибір LLM-провайдера (Workers AI / NVIDIA Build free tier): [docs/deployment.md](docs/deployment.md).
+
 Змінні середовища: `POLYTECH_CONFIG`, `POLYTECH_LLM_BASE_URL`, `POLYTECH_LLM_MODEL`, `POLYTECH_LLM_API_KEY`, `POLYTECH_LLM=mock`, `POLYTECH_EMBED_BACKEND`, `POLYTECH_EMBED_BASE_URL`, `POLYTECH_EMBED_MODEL`, `POLYTECH_ALLOWED_DOMAINS`, `POLYTECH_OIDC_ISSUER`, `POLYTECH_OIDC_JWKS_URL`, `POLYTECH_HOST`, `POLYTECH_PORT`, `POLYTECH_EMAIL`.
 
 ## HTTP API

@@ -16,6 +16,17 @@ export class HistoryMessageDto {
   content: string;
 }
 
+export class PqcDto {
+  /** KEM algorithm identifier — only ML-KEM-768 (FIPS 203) is accepted. */
+  @IsIn(['ML-KEM-768'])
+  alg: string;
+
+  /** base64 ML-KEM-768 ciphertext produced by encapsulating to the server KEM public key. */
+  @IsString()
+  @MaxLength(4000)
+  ct: string;
+}
+
 export class ChatDto {
   /** Plaintext prompt (rejected when E2E_ENFORCE=true). Prefer `enc`. */
   @IsOptional()
@@ -23,11 +34,17 @@ export class ChatDto {
   @MaxLength(8000)
   message?: string;
 
-  /** E2E-encrypted prompt: AES-256-GCM under HKDF(sessionToken). */
+  /** E2E-encrypted prompt: AES-256-GCM under HKDF(sessionToken) (v1) or the hybrid PQC v2 key. */
   @IsOptional()
   @ValidateNested()
   @Type(() => EncBlobDto)
   enc?: EncBlobDto;
+
+  /** Post-quantum v2: ML-KEM-768 ciphertext — with `enc` it switches to the hybrid PQC key. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PqcDto)
+  pqc?: PqcDto;
 
   /** Optional client-encrypted blob stored verbatim when history saving is on. */
   @IsOptional()

@@ -123,7 +123,7 @@ export class RagService implements OnModuleInit {
       if (s > maxBm) maxBm = s;
     }
 
-    const scored: Array<{ score: number; ch: RagChunk }> = [];
+    const scored: Array<{ score: number; ch: RagChunk; matched: number }> = [];
     for (const ch of this.index.chunks) {
       const vec = this.vectors.get(ch.chunk_id);
       let dense = 0;
@@ -137,14 +137,23 @@ export class RagService implements OnModuleInit {
         config.rag.bm25Weight * ((bm.get(ch.chunk_id) || 0) / maxBm) +
         (ch.lang === qlang ? 0.08 : 0) +
         (ch.topics?.some((t) => qAll.includes(t.toLowerCase())) ? 0.08 : 0);
-      if (score >= config.rag.minScore) scored.push({ score, ch });
+      if (score >= config.rag.minScore) {
+        const toks = new Set(terms(ch.text));
+        scored.push({ score, ch, matched: qTerms.filter((t) => toks.has(t)).length });
+      }
     }
     scored.sort((a, b) => b.score - a.score);
+
+    // Relevance gate: drop hash-collision junk — keep only hits that contain an
+    // actual query term, or are very strong matches relative to the top hit.
+    const top = scored.length ? scored[0].score : 0;
+    const threshold = Math.max(0.12, 0.45 * top);
+    const relevant = scored.filter((s) => s.score >= threshold && (s.matched > 0 || s.score >= 0.55 * top));
 
     const selected: Array<{ score: number; ch: RagChunk }> = [];
     const perDoc = new Map<string, number>();
     const pickedTokens: Set<string>[] = [];
-    for (const s of scored) {
+    for (const s of relevant) {
       if (selected.length >= topK) break;
       if ((perDoc.get(s.ch.doc_id) || 0) >= config.rag.maxPerDoc) continue;
       const toks = new Set(terms(s.ch.text));

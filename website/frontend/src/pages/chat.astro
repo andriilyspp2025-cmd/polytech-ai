@@ -6,65 +6,131 @@ const token = getSessionToken(Astro);
 if (!token) return Astro.redirect('/login');
 ---
 <MainLayout title="Чат" loggedIn={true}>
-  <div class="container chat-wrap">
-    <aside class="sidebar">
-      <h4>Розділи</h4>
-      <a href="/">🏠 Головна</a>
-      <a href="/privacy">🔒 Приватність</a>
-      <a href="/api/logout" onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">🚪 Вийти</a>
-      <h4 style="margin-top:16px">Історія</h4>
-      <span style="font-size:13px;color:var(--muted)">Вимкнено (приватність). Промпти шифруються E2E у браузері.</span>
-    </aside>
-
-    <section class="chat-main">
+  <div class="chat-shell">
+    <div class="chat-inner">
       <div id="messages">
-        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — цифровий помічник студентів Національного університету «Львівська політехніка» (НУЛП). Допоможу з навчальним процесом, розкладом, вибірковими дисциплінами, проживанням, стипендіями, міжнародною мобільністю. Питай українською або англійською. 🔒 Повідомлення шифруються у браузері до відправки.</div>
+        <div class="greet" id="greet">
+          <div class="rule"></div>
+          <h2>Polytech AI</h2>
+          <p>Асистент студентів НУЛП. Запитуйте про навчання, розклад, іспити, стипендії, Erasmus+.</p>
+          <div class="chips">
+            <button class="chip" type="button">Коли сесія?</button>
+            <button class="chip" type="button">Як отримати стипендію?</button>
+            <button class="chip" type="button">Куди поїхати по Erasmus+?</button>
+          </div>
+        </div>
       </div>
-      <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span><em>Polytech AI думає</em></div>
-      <form class="chat-form"
+
+      <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <form class="composer"
             id="chat-form"
             hx-post="/api/chat"
             hx-target="#messages"
             hx-swap="beforeend scroll:#messages:bottom"
             hx-indicator="#typing">
-        <textarea id="msg-input" name="message" placeholder="Запитання українською або англійською… (буде зашифровано у браузері)" required autofocus></textarea>
-        <button class="btn" type="submit">➤</button>
+        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
+        <button class="send" type="submit" aria-label="Надіслати" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
       </form>
-    </section>
+    </div>
   </div>
 
   <script>
-    import { encryptText, decryptText, renderSafe, escHtml } from '../lib/crypto';
+    import { encryptText, decryptText, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
+    import { fetchPqcKeys } from '../lib/pqc';
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
+    const greet = document.getElementById('greet');
 
-    // 1) Show the user's message IMMEDIATELY on submit (before the response arrives)
+    // Danger termination: red banner, lock the chat, revoke the session client-side, redirect.
+    function handleTermination(el: HTMLElement, answer: string) {
+      el.classList.add('danger');
+      el.innerHTML = renderSafe(answer);
+      const overlay = document.createElement('div');
+      overlay.className = 'danger-overlay';
+      overlay.innerHTML = `<div class="danger-card"><h2>⛔ Чат завершено</h2><p>З міркувань безпеки цей діалог припинено, а сесію завершено. Якщо вам потрібна допомога — зверніться за номером <b>112</b> (єдиний номер екстреної допомоги) або <b>102</b> (поліція).</p></div>`;
+      document.body.appendChild(overlay);
+      const form = document.getElementById('chat-form') as HTMLFormElement;
+      form.querySelectorAll('textarea,button').forEach((b) => ((b as any).disabled = true));
+      sessionStorage.removeItem('polytech_token');
+      setTimeout(() => { location.href = '/login?error=' + encodeURIComponent('Сесію завершено з міркувань безпеки.'); }, 4500);
+    }
+    // plaintext path can carry data-terminated directly on the bubble
+    document.body.addEventListener('htmx:beforeSwap', (e: any) => {
+      const frag = e.detail.fragment ?? e.detail.serverResponse;
+      for (const el of Array.from((frag as any).querySelectorAll?.('[data-terminated]') || []) as HTMLElement[]) {
+        handleTermination(el, el.textContent || '');
+      }
+    });
+
+    // Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed responses).
+    // Falls back to v1 (HKDF + AES-GCM) if the server exposes no PQC keys.
+    let pqcKeys: any = null;
+    let pendingV2: { ct: string; secret: Uint8Array } | null = null;
+    fetchPqcKeys().then((k) => { pqcKeys = k; });
+
+    // suggestion chips fill the input
+    document.querySelectorAll('.chip').forEach((b) =>
+      b.addEventListener('click', () => {
+        input.value = (b as HTMLButtonElement).textContent || '';
+        input.focus();
+      }),
+    );
+
+    // autosize textarea + enable send only when there is text; Enter submits, Shift+Enter newline
+    const sendBtn = document.querySelector('.composer .send') as HTMLButtonElement;
+    const syncSend = () => { sendBtn.disabled = !input.value.trim(); };
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+      syncSend();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
+    });
+    syncSend();
+
+    // 1) Show the user's message IMMEDIATELY on submit and clear the input
     document.body.addEventListener('htmx:beforeRequest', (e: any) => {
       if (e.detail.elt?.id !== 'chat-form') return;
       const msg = input.value.trim();
       if (!msg) return;
+      greet?.remove();
       const div = document.createElement('div');
       div.className = 'msg user';
       div.textContent = msg;
       messages.appendChild(div);
       messages.scrollTop = messages.scrollHeight;
-      input.value = ''; // clear the input immediately — no leftover text while the model thinks
+      input.value = '';
+      input.style.height = 'auto';
     });
 
-    // 2) Encrypt the prompt in the browser before HTMX sends it
+    // 2) Encrypt the prompt in the browser before HTMX sends it (PQC v2 when available)
     document.body.addEventListener('htmx:configRequest', async (e: any) => {
       if (e.detail.elt?.id !== 'chat-form') return;
       const msg = input.value.trim();
       if (msg && e.detail.parameters) {
-        const enc = await encryptText(msg);
-        e.detail.parameters.enc = JSON.stringify(enc);
+        if (pqcKeys) {
+          const sealed = await encryptTextV2(msg, pqcKeys);
+          e.detail.parameters.enc = JSON.stringify(sealed.enc);
+          e.detail.parameters.pqc = JSON.stringify(sealed.pqc);
+          pendingV2 = { ct: sealed.pqc.ct, secret: sealed.secret };
+        } else {
+          const enc = await encryptText(msg);
+          e.detail.parameters.enc = JSON.stringify(enc);
+          pendingV2 = null;
+        }
         e.detail.parameters.message = ''; // plaintext never leaves the browser
       }
     });
     document.body.addEventListener('htmx:afterRequest', () => {
       const f = document.getElementById('chat-form') as HTMLFormElement;
       f?.reset();
+      input.style.height = 'auto';
+      syncSend();
     });
 
     // 3) Decrypt the server-returned ciphertext bubble before it enters the DOM
@@ -74,7 +140,12 @@ if (!token) return Astro.redirect('/login');
       for (const el of els as HTMLElement[]) {
         try {
           const blob = JSON.parse(atob(el.dataset.enc!));
-          const payload = JSON.parse(await decryptText(blob));
+          const payload =
+            el.dataset.v === '2' && pqcKeys && pendingV2
+              ? JSON.parse(await decryptTextV2(blob, el.dataset.sig || '', pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
+              : JSON.parse(await decryptText(blob));
+          pendingV2 = null;
+          if (payload.terminated) handleTermination(el, payload.answer || '');
           const n = (payload.sources || []).length;
           const sourcesHtml = n
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`

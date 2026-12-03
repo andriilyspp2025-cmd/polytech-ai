@@ -1,13 +1,20 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { createHash } from 'crypto';
 import { AgentService, AgentResult } from '../agent/agent.service';
 import { User } from '../database/entities/user.entity';
 import { Conversation } from '../database/entities/conversation.entity';
 import { Message } from '../database/entities/message.entity';
+import { Session } from '../database/entities/session.entity';
 import { ChatDto } from './dto/chat.dto';
 import { config } from '../config';
 import { deriveKey, decrypt, encrypt, toStored, EncBlob } from '../common/e2e';
+import {
+  KEM_ALG, getServerKeys, kemDecapsulate, deriveKeyV2, unb64, canonicalEncBlob, signCanonical,
+} from '../common/pqc';
+import { isDanger, isExamCheat, dangerReply, cheatReply } from '../common/danger';
+import { detectLang } from '../rag/text';
 
 /**
  * Chat orchestration with E2E-encrypted prompts:
@@ -24,25 +31,68 @@ export class ChatService {
     @InjectRepository(User) private users: Repository<User>,
     @InjectRepository(Conversation) private conversations: Repository<Conversation>,
     @InjectRepository(Message) private messages: Repository<Message>,
+    @InjectRepository(Session) private sessions: Repository<Session>,
   ) {}
 
   async chat(user: User, token: string, dto: ChatDto) {
-    const key = deriveKey(token);
+    let key = deriveKey(token);
+    let isV2 = false;
 
     let message: string;
-    if (dto.enc) {
+    if (dto.enc && dto.pqc?.alg === KEM_ALG) {
+      // Post-quantum hybrid v2: ML-KEM-768 + HKDF + AES-256-GCM
+      const serverKeys = getServerKeys();
+      try {
+        const pqSecret = kemDecapsulate(serverKeys.kemSk, dto.pqc.ct);
+        key = deriveKeyV2(token, pqSecret, unb64(dto.pqc.ct));
+        message = decrypt(key, dto.enc as EncBlob);
+        isV2 = true;
+      } catch {
+        throw new BadRequestException('Cannot decrypt prompt (PQC v2)');
+      }
+    } else if (dto.enc) {
+      if (config.e2e.pqcEnforce) {
+        throw new BadRequestException('E2E_PQC_ENFORCE=true: send pqc (ML-KEM-768) together with enc');
+      }
       try {
         message = decrypt(key, dto.enc as EncBlob);
       } catch {
         throw new BadRequestException('Cannot decrypt prompt (bad key or tampered payload)');
       }
     } else {
-      if (config.e2e.enforce) {
-        throw new BadRequestException('E2E_ENFORCE=true: send the prompt encrypted (enc field)');
+      if (config.e2e.enforce || config.e2e.pqcEnforce) {
+        throw new BadRequestException('Encrypted prompt required (enc' + (config.e2e.pqcEnforce ? ' + pqc' : '') + ')');
       }
       message = dto.message || '';
     }
     if (!message.trim()) throw new BadRequestException('message is required');
+
+    const lang = detectLang(message);
+
+    // DANGER GUARD: harm/illegal requests -> red termination + session revoked. No LLM, no sources.
+    if (isDanger(message)) {
+      await this.sessions.delete({ tokenHash: createHash('sha256').update(token).digest('hex') }).catch(() => void 0);
+      const d = dangerReply(lang);
+      const payload = { ...d, sources: [], toolCalls: [], lang };
+      if (isV2) {
+        const enc = encrypt(key, JSON.stringify(payload));
+        const sig = signCanonical(getServerKeys().sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+        return { v: 2, enc, sig, sigAlg: 'ML-DSA-65' };
+      }
+      return dto.enc ? { enc: encrypt(key, JSON.stringify(payload)) } : payload;
+    }
+
+    // EXAM/TEST CHEATING: refuse (no termination) — offer prep help instead.
+    if (isExamCheat(message)) {
+      const cr = cheatReply(lang);
+      const payload = { ...cr, sources: [], toolCalls: [], lang };
+      if (isV2) {
+        const enc = encrypt(key, JSON.stringify(payload));
+        const sig = signCanonical(getServerKeys().sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+        return { v: 2, enc, sig, sigAlg: 'ML-DSA-65' };
+      }
+      return dto.enc ? { enc: encrypt(key, JSON.stringify(payload)) } : payload;
+    }
 
     const result: AgentResult = await this.agent.run(
       message,
@@ -61,7 +111,13 @@ export class ChatService {
       lang: effectiveLang,
       saved: user.saveHistory,
     };
-    // encrypted in → encrypted out; plaintext in → plaintext out (E2E_ENFORCE gates the latter)
+    // encrypted in → encrypted out; v2 responses are additionally ML-DSA-65-signed;
+    // plaintext in → plaintext out (E2E_ENFORCE gates the latter)
+    if (isV2) {
+      const enc = encrypt(key, JSON.stringify(payload));
+      const sig = signCanonical(getServerKeys().sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+      return { v: 2, enc, sig, sigAlg: 'ML-DSA-65' };
+    }
     return dto.enc ? { enc: encrypt(key, JSON.stringify(payload)) } : payload;
   }
 

@@ -20,6 +20,8 @@ export class HealthController {
   privacy() {
     return {
       data_collected: ['@lpnu.ua email (access control only)'],
+      e2e_prompt_encryption:
+        'hybrid PQC v2: ML-KEM-768 (FIPS 203) + HKDF-SHA256 + AES-256-GCM, responses signed with ML-DSA-65 (FIPS 204); v1 AES-256-GCM fallback',
       conversations_stored_by_default: false,
       conversations_stored_only_with_consent: true,
       queries_logged: config.privacy.logQueries,

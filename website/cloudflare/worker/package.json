@@ -10,10 +10,11 @@
     "deploy:dry": "wrangler deploy --dry-run"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
     "hono": "^4.6.0"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "wrangler": "^4.0.0"
   }
 }

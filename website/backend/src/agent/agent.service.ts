@@ -4,6 +4,8 @@ import * as path from 'path';
 import { config } from '../config';
 import { RagService, RagHit } from '../rag/rag.service';
 import { detectLang } from '../rag/text';
+import { offTopicReply } from './scope';
+import { WEB_TOOLS, executeWebTool } from './webtools';
 
 /**
  * Agentic layer: the assistant runs a tool-use loop against an
@@ -36,6 +38,7 @@ export interface AgentResult {
 }
 
 const TOOLS = [
+  ...WEB_TOOLS,
   {
     type: 'function' as const,
     function: {
@@ -108,6 +111,10 @@ export class AgentService {
     if (name === 'current_datetime') {
       return { ok: true, content: new Date().toISOString() };
     }
+    if (name === 'web_search' || name === 'fetch_page') {
+      const out = await executeWebTool(name, args);
+      return { ok: true, content: out };
+    }
     return { ok: false, content: `unknown tool: ${name}` };
   }
 
@@ -160,6 +167,14 @@ export class AgentService {
 
   async run(userMessage: string, history: ChatMessage[] = []): Promise<AgentResult> {
     const lang = detectLang(userMessage);
+
+    // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
+    // The system prompt (§3) enforces the same rule for ambiguous cases.
+    const declined = offTopicReply(userMessage, lang);
+    if (declined) {
+      return { answer: declined, lang, sources: [], toolCalls: [{ name: 'scope_guard', args: { reason: 'off-topic' }, ok: true }] };
+    }
+
     if (config.llm.mock) return this.mockRun(userMessage, lang);
 
     const messages: ChatMessage[] = [
@@ -177,8 +192,10 @@ export class AgentService {
       messages.push(reply);
 
       if (!reply.tool_calls?.length) {
-        for (const s of sources) void s;
-        return { answer: reply.content, lang, sources: [...sources], toolCalls: toolTrace };
+        // cite only sources the answer actually references; else the top hit's source
+        const all = [...sources];
+        const cited = all.filter((u) => (reply.content || '').includes(u));
+        return { answer: reply.content, lang, sources: cited.length ? cited : all.slice(0, 1), toolCalls: toolTrace };
       }
 
       for (const tc of reply.tool_calls) {
@@ -195,10 +212,13 @@ export class AgentService {
       }
     }
     const last = [...messages].reverse().find((m) => m.role === 'assistant');
+    const answer = last?.content || '(Агент досяг ліміту ітерацій інструментів.)';
+    const all = [...sources];
+    const cited = all.filter((u) => answer.includes(u));
     return {
-      answer: last?.content || '(Агент досяг ліміту ітерацій інструментів.)',
+      answer,
       lang,
-      sources: [...sources],
+      sources: cited.length ? cited : all.slice(0, 1),
       toolCalls: toolTrace,
     };
   }

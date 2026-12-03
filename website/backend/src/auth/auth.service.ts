@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
 import { createHash, randomBytes, createPublicKey, verify as cryptoVerify } from 'crypto';
@@ -61,16 +61,43 @@ export class AuthService {
         attempts: 0,
       }),
     );
+    const subject = 'Polytech AI — код підтвердження входу';
+    const text = `Ваш код підтвердження: ${code}\nЧинний 10 хвилин. Якщо ви не запитували код — проігноруйте лист.`;
+    let mailed = false;
     const mailer = process.env.MAIL_WEBHOOK_URL;
     if (mailer) {
-      await fetch(mailer, {
+      const r = await fetch(mailer, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to: valid, subject: 'Polytech AI — код підтвердження', text: `Ваш код: ${code} (чинний 10 хв)` }),
-      }).catch(() => void 0);
-    } else {
-      console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL to send real mail)`);
+        headers: {
+          'Content-Type': 'application/json',
+          ...(process.env.MAIL_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.MAIL_WEBHOOK_TOKEN}` } : {}),
+        },
+        body: JSON.stringify({ to: valid, subject, text, code }),
+      }).catch(() => null);
+      mailed = !!r?.ok;
     }
+    const resendKey = process.env.RESEND_API || process.env.RESEND_API_KEY;
+    if (resendKey) {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${resendKey}`,
+        },
+        body: JSON.stringify({ from: process.env.MAIL_FROM || 'Polytech AI <onboarding@resend.dev>', to: valid, subject, text }),
+      }).catch(() => null);
+      mailed = mailed || !!r?.ok;
+    }
+    const mailerConfigured = !!(mailer || resendKey);
+    if (mailed) {
+      // real mail sent → never expose the code in the response
+      return { ok: true, email: valid, mailed: true, expiresInSec: 600 };
+    }
+    if (mailerConfigured) {
+      // mailer configured but delivery failed — do NOT leak the code
+      throw new InternalServerErrorException('Mail delivery failed — cannot send verification code. Try again later.');
+    }
+    console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL or RESEND_API to send real mail)`);
     return { ok: true, email: valid, devCode: code, expiresInSec: 600 };
   }
 

@@ -32,6 +32,8 @@ export const config = {
   e2e: {
     /** When true, /chat rejects plaintext messages — only encrypted prompts accepted. */
     enforce: process.env.E2E_ENFORCE === 'true',
+    /** When true, /chat additionally requires the post-quantum v2 envelope (pqc + enc). */
+    pqcEnforce: process.env.E2E_PQC_ENFORCE === 'true',
   },
 
   llm: {

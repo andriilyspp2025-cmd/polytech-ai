@@ -61,6 +61,50 @@ export async function decryptText(blob: EncBlob): Promise<string> {
   return new TextDecoder().decode(plain);
 }
 
+/* ---------- Post-quantum hybrid v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed) ---------- */
+
+import { encapsulate, deriveKeyV2, canonicalEncBlob, verifyCanonical, b64 as pb64, KEM_ALG, type PqcKeys, type PqcEnvelope } from './pqc';
+
+export interface V2Sealed {
+  enc: EncBlob;
+  pqc: PqcEnvelope;
+  secret: Uint8Array; // kept in memory only, needed to decrypt the signed response
+}
+
+export async function encryptTextV2(plaintext: string, keys: PqcKeys): Promise<V2Sealed> {
+  const { ct, secret } = encapsulate(keys.kemPk);
+  const kemCtBytes = pb64.dec(ct);
+  const key = await deriveKeyV2(getToken(), secret, kemCtBytes);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
+  const bytes = new Uint8Array(sealed);
+  const ctBytes = bytes.slice(0, bytes.length - 16);
+  const tag = bytes.slice(bytes.length - 16);
+  return {
+    enc: { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ctBytes.buffer) },
+    pqc: { alg: KEM_ALG, ct },
+    secret,
+  };
+}
+
+export async function decryptTextV2(
+  blob: EncBlob,
+  sig: string,
+  keys: PqcKeys,
+  pending: { ct: string; secret: Uint8Array },
+): Promise<string> {
+  const data = canonicalEncBlob(blob.iv, blob.tag, blob.ct);
+  if (!verifyCanonical(keys.sigPk, data, sig)) throw new Error('ML-DSA-65 signature verification failed');
+  const key = await deriveKeyV2(getToken(), pending.secret, pb64.dec(pending.ct));
+  const ct = new Uint8Array(b64.dec(blob.ct));
+  const tag = new Uint8Array(b64.dec(blob.tag));
+  const sealed = new Uint8Array(ct.length + tag.length);
+  sealed.set(ct, 0);
+  sealed.set(tag, ct.length);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64.dec(blob.iv)) }, key, sealed.buffer);
+  return new TextDecoder().decode(plain);
+}
+
 export function escHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

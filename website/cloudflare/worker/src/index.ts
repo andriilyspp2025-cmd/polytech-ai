@@ -3,6 +3,14 @@ import { secureHeaders } from 'hono/secure-headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
+import { offTopicReply } from './scope';
+import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
+import { WEB_TOOLS, setWebtoolsKV, executeWebTool } from './webtools';
+import { runChat } from './llm';
+import {
+  KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
+  canonicalEncBlob, signCanonical, unb64,
+} from './pqc';
 
 /**
  * Polytech AI API Worker (Hono on Cloudflare Workers).
@@ -23,6 +31,16 @@ interface Env {
   PROMPT_PATH?: string;
   ASSETS?: Fetcher;
   MOCK?: string;
+  /** Post-quantum E2E v2: ML-KEM-768 + ML-DSA-65 server keys (b64 secret keys) and enforcement flag. */
+  PQC_KEM_SK?: string;
+  PQC_SIG_SK?: string;
+  E2E_PQC_ENFORCE?: string;
+  /** OTP mail delivery: generic webhook (POST JSON {to,subject,text,code}) and/or Resend. */
+  MAIL_WEBHOOK_URL?: string;
+  MAIL_WEBHOOK_TOKEN?: string;
+  RESEND_API?: string;
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -75,6 +93,7 @@ async function loadPrompt(env: Env): Promise<string> {
 }
 
 app.get('/health', async (c) => {
+  setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
   return c.json({ status: 'ok', name: 'Polytech AI worker', rag: { available: !!index, chunks: index?.chunks?.length ?? 0 }, time: new Date().toISOString() });
 });
@@ -83,13 +102,21 @@ app.get('/privacy', (c) =>
   c.json({
     data_collected: ['@lpnu.ua email (access control only)'],
     conversations_stored: false,
-    e2e_prompt_encryption: 'AES-256-GCM, key=HKDF-SHA256(sessionToken)',
+    e2e_prompt_encryption:
+      'hybrid PQC v2: ML-KEM-768 + HKDF-SHA256 + AES-256-GCM, responses signed with ML-DSA-65 (v1 AES-256-GCM fallback)',
+    pqc: { kem: KEM_ALG, sig: 'ML-DSA-65' },
     retention_days: 0,
     allowed_domains: allowedDomains(c.env),
     llm: 'Workers AI (in-Cloudflare) or configured endpoint',
     legislation: ['GDPR (EU)', "Закон України «Про захист персональних даних»"],
   }),
 );
+
+/** Public post-quantum keys (ML-KEM-768 KEM + ML-DSA-65 signature) for the E2E v2 handshake. */
+app.get('/pqc/keys', async (c) => {
+  const keys = await loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK });
+  return c.json(publicKeysJson(keys));
+});
 
 app.post('/auth/login', async (c) => {
   if (!(await rateLimit(c.env, 'login', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
@@ -104,9 +131,46 @@ app.post('/auth/login', async (c) => {
   return c.json({ sessionToken: token, email, ttlSec: 3600 });
 });
 
+/** Deliver the OTP by real email: generic webhook (MAIL_WEBHOOK_URL, optional Bearer
+ *  MAIL_WEBHOOK_TOKEN) and/or Resend (RESEND_API_KEY + MAIL_FROM). Returns true on success. */
+async function sendOtpMail(env: Env, to: string, code: string): Promise<boolean> {
+  const subject = 'Polytech AI — код підтвердження входу';
+  const text = `Ваш код підтвердження: ${code}\nЧинний 10 хвилин. Якщо ви не запитували код — проігноруйте лист.`;
+  let sent = false;
+  if (env.MAIL_WEBHOOK_URL) {
+    const r = await fetch(env.MAIL_WEBHOOK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(env.MAIL_WEBHOOK_TOKEN ? { Authorization: `Bearer ${env.MAIL_WEBHOOK_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({ to, subject, text, code }),
+    }).catch(() => null);
+    sent = sent || !!r?.ok;
+  }
+  const resendKey = env.RESEND_API || env.RESEND_API_KEY;
+  if (resendKey) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${resendKey}`,
+      },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'Polytech AI <onboarding@resend.dev>',
+        to,
+        subject,
+        text,
+      }),
+    }).catch(() => null);
+    sent = sent || !!r?.ok;
+  }
+  return sent;
+}
+
 /** OTP step 1: issue a 6-digit code for the @lpnu.ua mailbox (stored hashed in KV, 10 min).
- *  In this test deploy the code is returned in the response (devCode); in production
- *  it is emailed via the university mailer — never exposed in the API. */
+ *  The code is emailed via MAIL_WEBHOOK_URL / RESEND_API_KEY when configured; only in
+ *  dev (no mailer configured) is it returned in the response as devCode. */
 app.post('/auth/request-code', async (c) => {
   if (!(await rateLimit(c.env, 'code', 5, 60))) return c.json({ error: 'Too many requests' }, 429);
   const body = await c.req.json().catch(() => ({}));
@@ -121,7 +185,14 @@ app.post('/auth/request-code', async (c) => {
   } else {
     (globalThis as any).__OTP = { email, hash: sha256(code) };
   }
-  return c.json({ ok: true, email, devCode: code, expiresInSec: 600 });
+  const mailerConfigured = !!(c.env.MAIL_WEBHOOK_URL || c.env.RESEND_API || c.env.RESEND_API_KEY);
+  const mailed = await sendOtpMail(c.env, email, code);
+  if (mailerConfigured && !mailed) {
+    // a mailer is configured but delivery failed — never fall back to exposing the code
+    return c.json({ error: 'Mail delivery failed — cannot send verification code. Try again later.' }, 502);
+  }
+  // devCode is exposed ONLY when no mailer is configured at all (local dev / dry-run)
+  return c.json({ ok: true, email, mailed, ...(mailerConfigured ? {} : { devCode: code }), expiresInSec: 600 });
 });
 
 /** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */
@@ -151,6 +222,9 @@ async function auth(c: any): Promise<string | null> {
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!token) return null;
   if (c.env.KV) {
+    // revoked sessions land on a denylist (KV deletes are eventually consistent,
+    // so a tombstone key is the reliable signal) plus the session key is removed
+    if (await c.env.KV.get(`blocked:sess:${sha256(token)}`)) return null;
     const email = await c.env.KV.get(`sess:${sha256(token)}`);
     if (!email) return null;
   }
@@ -163,40 +237,126 @@ app.post('/chat', async (c) => {
   if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
 
   const body = await c.req.json().catch(() => ({}));
-  const key = deriveKey(token);
+  let key = deriveKey(token);
   let message: string;
-  if (body.enc) {
+  let isV2 = false;
+  let serverKeys: Awaited<ReturnType<typeof loadServerKeys>> | null = null;
+
+  if (body.enc && body.pqc?.alg === KEM_ALG && typeof body.pqc?.ct === 'string') {
+    // Post-quantum hybrid v2: ML-KEM-768 encapsulation + HKDF + AES-256-GCM
+    serverKeys = await loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK });
+    try {
+      const pqSecret = kemDecapsulate(serverKeys.kemSk, body.pqc.ct);
+      key = deriveKeyV2(token, pqSecret, unb64(body.pqc.ct));
+      message = decrypt(key, body.enc as EncBlob);
+      isV2 = true;
+    } catch {
+      return c.json({ error: 'Cannot decrypt prompt (PQC v2)' }, 400);
+    }
+  } else if (body.enc) {
+    if (c.env.E2E_PQC_ENFORCE === 'true') {
+      return c.json({ error: 'E2E_PQC_ENFORCE=true: send pqc:{alg:"ML-KEM-768", ct} with enc' }, 400);
+    }
     try { message = decrypt(key, body.enc as EncBlob); } catch { return c.json({ error: 'Cannot decrypt prompt' }, 400); }
   } else {
-    if (c.env.E2E_ENFORCE === 'true') return c.json({ error: 'E2E_ENFORCE=true: send the prompt encrypted (enc)' }, 400);
+    if (c.env.E2E_ENFORCE === 'true' || c.env.E2E_PQC_ENFORCE === 'true') {
+      return c.json({ error: 'Encrypted prompt required (enc' + (c.env.E2E_PQC_ENFORCE === 'true' ? ' + pqc' : '') + ')' }, 400);
+    }
     message = String(body.message || '');
   }
   if (!message.trim()) return c.json({ error: 'message is required' }, 400);
 
+  /** Encrypt (and, for v2, ML-DSA-65-sign) the JSON payload back to the client. */
+  const respond = (payloadObj: object) => {
+    const payload = JSON.stringify(payloadObj);
+    if (isV2 && serverKeys) {
+      const enc = encrypt(key, payload);
+      const sig = signCanonical(serverKeys.sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+      return c.json({ v: 2, enc, sig, sigAlg: 'ML-DSA-65' });
+    }
+    return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+  };
+
+  const lang = detectLang(message);
+
+  // DANGER GUARD: harm/illegal requests -> red termination, session revoked, no LLM, no sources.
+  if (isDanger(message)) {
+    if (c.env.KV) {
+      // tombstone (reliable despite KV eventual consistency) + best-effort delete
+      await c.env.KV.put(`blocked:sess:${sha256(token)}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
+      await c.env.KV.delete(`sess:${sha256(token)}`).catch(() => void 0);
+    }
+    const d = dangerReply(lang);
+    return respond({ ...d, sources: [], toolCalls: [], lang });
+  }
+
+  // EXAM/TEST CHEATING: refuse (no termination) — but offer prep help.
+  if (isExamCheat(message)) {
+    const cr = cheatReply(lang);
+    return respond({ ...cr, sources: [], toolCalls: [], lang });
+  }
+
+  // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
+  // The system prompt (§3) enforces the same rule for ambiguous cases.
+  const declined = offTopicReply(message, lang);
+  if (declined) {
+    return respond({ answer: declined, sources: [], toolCalls: [], lang });
+  }
+
+  setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
   const hits: Hit[] = index ? search(index, message, parseInt(c.env.RAG_TOP_K || '6', 10)) : [];
   const sources = [...new Set(hits.flatMap((h) => h.sources))];
-  const lang = detectLang(message);
   const prompt = await loadPrompt(c.env);
 
   let answer: string;
   const toolCalls = [{ name: 'kb_search', args: { query: message, k: parseInt(c.env.RAG_TOP_K || '6', 10) }, ok: true }];
-  if (c.env.MOCK === '1' || !c.env.AI) {
+  const hasLlm = !!c.env.AI || (String(c.env.LLM_BACKEND || '').toLowerCase() === 'nvidia' && !!c.env.NVIDIA_API_KEY);
+  if (c.env.MOCK === '1' || !hasLlm) {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
     const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}`;
-    const res = await c.env.AI.run(c.env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
-      max_tokens: 2048,
-      messages: [
-        { role: 'system', content: sys },
-        { role: 'user', content: message },
-      ],
-    });
-    answer = (res as any).response || JSON.stringify(res);
+    const messages: any[] = [
+      { role: 'system', content: sys },
+      { role: 'user', content: message },
+    ];
+    // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
+    for (let i = 0; i < 6; i++) {
+      // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
+      const res = await runChat(c.env, { maxTokens: 2048, messages, tools: WEB_TOOLS });
+      const content = res.content || '';
+      const tcs = res.toolCalls;
+      if (!tcs.length) { answer = content || '(порожня відповідь моделі)'; break; }
+      // strict ChatCompletion shape for the follow-up request (id/type/function required)
+      const normalized = tcs.map((tc) => ({
+        type: 'function',
+        id: tc.id,
+        function: { name: tc.name, arguments: tc.arguments },
+      }));
+      messages.push({ role: 'assistant', content, tool_calls: normalized });
+      for (const tc of normalized) {
+        let args: Record<string, unknown> = {};
+        try { args = JSON.parse(tc.function.arguments || '{}'); } catch { /* keep {} */ }
+        const out = await executeWebTool(tc.function.name, args);
+        toolCalls.push({ name: tc.function.name, args, ok: true, resultPreview: out.slice(0, 300) });
+        messages.push({ role: 'tool', tool_call_id: tc.id, name: tc.function.name, content: out.slice(0, 24000) });
+      }
+      if (i === 5) {
+        // out of iterations: force one final answer without tools
+        const fin = await runChat(c.env, {
+          maxTokens: 2048,
+          messages: [...messages, { role: 'user', content: 'Дай фінальну відповідь студенту на основі зібраних джерел. Якщо точних дат не знайдено — скажи чесно і дай посилання, де їх шукати.' }],
+        });
+        answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';
+      }
+    }
   }
 
-  const payload = JSON.stringify({ answer, sources, toolCalls, lang });
-  return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+  // Cite only sources the answer actually references (inline URLs); if the model
+  // cited nothing, fall back to the single strongest hit's source — never dump all.
+  const cited = sources.filter((u) => answer.includes(u));
+  const usedSources = cited.length ? cited : sources.slice(0, 1);
+  return respond({ answer, sources: usedSources, toolCalls, lang });
 });
 
 export default app;

@@ -19,9 +19,10 @@ export const POST: APIRoute = async (Astro) => {
   const fd = await Astro.request.formData();
   const message = String(fd.get('message') || '').trim();
   const encRaw = String(fd.get('enc') || '').trim();
+  const pqcRaw = String(fd.get('pqc') || '').trim();
   if (!message && !encRaw) return new Response('', { status: 204 });
 
-  const res = await backendChat(token, message, [], getApiFetcher(Astro), encRaw || undefined);
+  const res = await backendChat(token, message, [], getApiFetcher(Astro), encRaw || undefined, pqcRaw || undefined);
   const data: any = res.data;
   if (!res.ok) {
     return new Response(`<div class="msg ai">⚠️ ${esc(data?.error || `Помилка ${res.status}`)}</div>`, {
@@ -32,9 +33,12 @@ export const POST: APIRoute = async (Astro) => {
 
   if (data.enc) {
     // E2E path: only the AI bubble ships (user bubble was rendered instantly client-side);
-    // the answer stays ciphertext until the browser decrypts it on beforeSwap
+    // the answer stays ciphertext until the browser verifies the ML-DSA-65 signature
+    // (v2) and decrypts it on beforeSwap
     const encB64 = btoa(JSON.stringify(data.enc));
-    const html = `<div class="msg ai" data-enc="${esc(encB64)}">🔒 розшифровка…</div>`;
+    const sigAttr = data.v === 2 && data.sig ? ` data-v="2" data-sig="${esc(data.sig)}"` : '';
+    const termAttr = data.terminated ? ' data-terminated="1" data-danger="1"' : '';
+    const html = `<div class="msg ai${data.terminated ? ' danger' : ''}" data-enc="${esc(encB64)}"${sigAttr}${termAttr}>🔒 розшифровка…</div>`;
     return new Response(html, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -47,7 +51,7 @@ export const POST: APIRoute = async (Astro) => {
     ? `<details class="sources"><summary>Джерела (${srcs.length})</summary>${srcs.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s)}</a>`).join('')}</details>`
     : '';
   const html = `
-    <div class="msg ai">
+    <div class="msg ai${data.terminated ? ' danger' : ''}"${data.terminated ? ' data-terminated="1" data-danger="1"' : ''}>
       ${renderAnswer(data.answer || '')}
       ${sources}
     </div>`;
