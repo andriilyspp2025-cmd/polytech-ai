@@ -22,7 +22,7 @@ id = "7554ee6a95094f139c6a99fd7122e2e1"
 
 [vars]
 ALLOWED_DOMAINS = "lpnu.ua"
-LLM_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+LLM_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 E2E_ENFORCE = "false"
 RAG_TOP_K = "6"
 MOCK = "1"   # test deployment: exercise the agent loop without billing Workers AI
