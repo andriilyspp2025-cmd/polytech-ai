@@ -7,32 +7,34 @@ if (!token) return Astro.redirect('/login');
 ---
 <MainLayout title="Чат" loggedIn={true}>
   <div class="chat-shell">
-    <div id="messages">
-      <div class="greet" id="greet">
-        <div class="rule"></div>
-        <h2>Polytech AI</h2>
-        <p>Асистент студентів НУЛП. Запитуйте про навчання, розклад, іспити, стипендії, Erasmus+.</p>
-        <div class="chips">
-          <button class="chip" type="button">Коли сесія?</button>
-          <button class="chip" type="button">Як отримати стипендію?</button>
-          <button class="chip" type="button">Куди поїхати по Erasmus+?</button>
+    <div class="chat-inner">
+      <div id="messages">
+        <div class="greet" id="greet">
+          <div class="rule"></div>
+          <h2>Polytech AI</h2>
+          <p>Асистент студентів НУЛП. Запитуйте про навчання, розклад, іспити, стипендії, Erasmus+.</p>
+          <div class="chips">
+            <button class="chip" type="button">Коли сесія?</button>
+            <button class="chip" type="button">Як отримати стипендію?</button>
+            <button class="chip" type="button">Куди поїхати по Erasmus+?</button>
+          </div>
         </div>
       </div>
+
+      <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <form class="composer"
+            id="chat-form"
+            hx-post="/api/chat"
+            hx-target="#messages"
+            hx-swap="beforeend scroll:#messages:bottom"
+            hx-indicator="#typing">
+        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
+        <button class="send" type="submit" aria-label="Надіслати" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </form>
     </div>
-
-    <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
-
-    <form class="composer"
-          id="chat-form"
-          hx-post="/api/chat"
-          hx-target="#messages"
-          hx-swap="beforeend scroll:#messages:bottom"
-          hx-indicator="#typing">
-      <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
-      <button class="send" type="submit" aria-label="Надіслати" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-      </button>
-    </form>
   </div>
 
   <script>

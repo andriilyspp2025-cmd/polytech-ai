@@ -18,9 +18,12 @@ no "Unlock the power of…" copy. Sentences say what they mean.
 ## Palette (2 cores + 1 accent)
 - Core 1 — paper: `#f7f6f2` (warm off-white, light) / `#0d1420` (ink navy-black, dark)
 - Core 2 — navy (the one brand color): `#0b2e59` light / `#dbe6ff`-ish ink handled by text tokens
-- Accent — signal amber `#d97706`-family, used at ONE key moment per screen
-  (the send button, the primary CTA, the focus ring). Never as background wash.
+- Accent — navy itself (`#0b2e59` light / `#8fb0e8` dark) for focus rings and
+  the send button. **Owner decision: no orange/amber accents** (removed by request).
 - No gradients anywhere. Solid fills only.
+- **Owner decision (overrides the antislop glass dose-cap R-10): glass surfaces
+  are wanted** — header, composer, chips, AI bubbles and panels use translucent
+  fills + backdrop blur (see `--glass`).
 - Text: ink `#101828` on paper (light) / `#e8ecf5` on `#0d1420` (dark);
   muted must stay ≥ 4.5:1 contrast.
 
@@ -31,7 +34,10 @@ no "Unlock the power of…" copy. Sentences say what they mean.
 - Scale: wordmark 40–56px, h1 32–40, h2 22, body 15–16, small 13.
 
 ## Layout & components
-- One centered reading column (chat ≤ 760px, prose ≤ 720px). Whitespace is structure.
+- One centered reading column (chat ≤ 760px shell, inner content column 660px,
+  prose ≤ 720px). Whitespace is structure. In chat, the greeting block, message
+  list and composer all sit on the SAME 660px axis (left-aligned greeting) so the
+  input never appears offset from the text.
 - Radius scale, applied deliberately: 4px (small controls), 10px (panels), 999px
   (ONLY the chat input pill and primary CTA — one generous radius is intentional,
   not a default).
