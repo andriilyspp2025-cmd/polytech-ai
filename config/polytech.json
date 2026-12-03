@@ -1,0 +1,61 @@
+{
+  "name": "Polytech AI",
+  "version": "0.1.0",
+  "default_lang": "uk",
+  "knowledge_cutoff": "2026-12-02",
+
+  "paths": {
+    "knowledge_base_dir": "knowledge-base",
+    "prompts_dir": "prompts",
+    "index_path": "rag/index/polytech-index.json"
+  },
+
+  "chunking": { "max_chars": 1200, "overlap_chars": 220 },
+
+  "retrieval": {
+    "top_k": 6,
+    "max_chunks_per_doc": 2,
+    "dense_weight": 0.55,
+    "bm25_weight": 0.45,
+    "min_score": 0.02,
+    "lang_boost": 0.08,
+    "topic_boost": 0.08,
+    "dup_jaccard": 0.85
+  },
+
+  "embedding": {
+    "backend": "auto",
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "http_base_url": ""
+  },
+
+  "llm": {
+    "base_url": "http://localhost:11434/v1",
+    "api_key": "",
+    "model": "llama3.1",
+    "temperature": 0.3,
+    "max_tokens": 2048,
+    "timeout_s": 120
+  },
+
+  "auth": {
+    "mode": "lpnu-oidc",
+    "allowed_domains": ["lpnu.ua"],
+    "oidc_issuer": "",
+    "oidc_jwks_url": "",
+    "session_ttl_s": 3600,
+    "dev_mode_allow_header_email": false
+  },
+
+  "privacy": {
+    "log_queries": false,
+    "log_bodies": false,
+    "retention_days": 0,
+    "store_conversations": false,
+    "scrub_pii_in_logs": true,
+    "require_https_in_prod": true,
+    "local_llm_only_recommended": true
+  },
+
+  "server": { "host": "127.0.0.1", "port": 8080 }
+}
