@@ -18,7 +18,7 @@ if (!token) return Astro.redirect('/login');
 
     <section class="chat-main">
       <div id="messages">
-        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — помічник студентів ЛПНУ. Питай про розклад, вибіркові (КН, СВР — я розумію 😉), гуртожиток, стипендію, Erasmus+, сесію… 🔒 Повідомлення шифруються у браузері до відправки.</div>
+        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — цифровий помічник студентів Національного університету «Львівська політехніка» (НУЛП). Допоможу з навчальним процесом, розкладом, вибірковими дисциплінами, проживанням, стипендіями, міжнародною мобільністю. Питай українською або англійською. 🔒 Повідомлення шифруються у браузері до відправки.</div>
       </div>
       <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span><em>Polytech AI думає</em></div>
       <form class="chat-form"
@@ -49,6 +49,7 @@ if (!token) return Astro.redirect('/login');
       div.textContent = msg;
       messages.appendChild(div);
       messages.scrollTop = messages.scrollHeight;
+      input.value = ''; // clear the input immediately — no leftover text while the model thinks
     });
 
     // 2) Encrypt the prompt in the browser before HTMX sends it
