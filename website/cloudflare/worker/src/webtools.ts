@@ -139,11 +139,47 @@ async function bingSearch(q: string): Promise<string | null> {
   return JSON.stringify(out);
 }
 
+
+/** Search lpnu.ua's OWN search engine (Drupal /search/node) — official, reliable,
+ *  and guaranteed on-topic. Returns official results with titles + snippets.
+ *  Sanitizes the query (Drupal returns 0 hits if year tokens like 2026/2027 are present). */
+async function lpnuSearch(q: string): Promise<string | null> {
+  const sanitize = (s: string) =>
+    s.replace(/site:lpnu\.ua/gi, '').replace(/\blpnu\.ua\b/gi, '').replace(/\d{4}(\s*\/\s*\d{4})?/g, ' ').replace(/\s+/g, ' ').trim();
+  const run = async (query: string): Promise<any[] | null> => {
+    const res = await fetch(`https://lpnu.ua/search/node?keys=${encodeURIComponent(query)}`, {
+      headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'uk-UA,uk;q=0.9' },
+    }).catch(() => null);
+    if (!res?.ok) return null;
+    const html = await res.text();
+    const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] || html;
+    const out: any[] = [];
+    for (const m of main.matchAll(/<h[23][^>]*>\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      let url = m[1];
+      if (url.startsWith('/')) url = 'https://lpnu.ua' + url;
+      if (!url.includes('lpnu.ua')) continue;
+      const sn = /<p[^>]*>([\s\S]*?)<\/p>/.exec(main.slice(m.index, m.index + 2000));
+      out.push({ url, title: cleanHtml(m[2]).slice(0, 200), snippet: sn ? cleanHtml(sn[1]).slice(0, 300) : '' });
+      if (out.length >= 8) break;
+    }
+    return out;
+  };
+  const clean = sanitize(q);
+  let out = await run(clean);
+  if (out && out.length) return JSON.stringify(out);
+  const words = clean.split(' ').filter(Boolean);
+  if (words.length > 3) {
+    out = await run(words.slice(0, 3).join(' '));
+    if (out && out.length) return JSON.stringify(out);
+  }
+  return JSON.stringify(out || []);
+}
+
 export async function webSearch(query: string, k = 5): Promise<string> {
   const q = `site:lpnu.ua ${query} lpnu.ua`;
   const cached = searchCache.get(q);
   if (cached && Date.now() - cached.at < 10 * 60_000) return cached.payload;
-  const raw = (await ddgSearch(q)) || (await mojeekSearch(q)) || (await braveSearch(q)) || (await bingSearch(q));
+  const raw = (await lpnuSearch(q)) || (await ddgSearch(q)) || (await mojeekSearch(q)) || (await braveSearch(q)) || (await bingSearch(q));
   let results: any[] = [];
   try { results = JSON.parse(raw || '[]'); } catch { results = []; }
   const seen = new Set<string>();
@@ -204,7 +240,15 @@ export async function fetchPage(url: string, maxChars = 8000): Promise<string> {
       }
       return JSON.stringify({ ok: true, url: res.url, kind: 'pdf', text: live.slice(0, Math.max(maxChars, 80000)) });
     }
-    return JSON.stringify({ ok: false, error: 'PDF too large to parse in-worker on the current plan', hint: 'Use web_search with a specific query — search snippets of lpnu.ua PDFs often contain the dates; or fetch the HTML page that links this PDF.' });
+    let dbg = { kv: !!KV };
+    if (KV) {
+      try {
+        const metaRaw2 = await KV.get(`pdfmeta:${res.url}`);
+        const cached2 = await KV.get(`pdftext:${res.url}`);
+        dbg = { kv: true, hasMeta: !!metaRaw2, hasText: !!cached2, key: `pdftext:${res.url}`.slice(0, 120) };
+      } catch (e: any) { dbg = { kv: true, err: String(e?.message || e) }; }
+    }
+    return JSON.stringify({ ok: false, url: res.url, dbg, error: 'PDF too large to parse in-worker on the current plan', hint: 'Use web_search with a specific query — search snippets of lpnu.ua PDFs often contain the dates; or fetch the HTML page that links this PDF.' });
   }
   const text = cleanHtml(preserveOfficialLinks(await res.text()));
   return JSON.stringify({ ok: true, url: res.url, kind: 'html', text: text.slice(0, maxChars) });

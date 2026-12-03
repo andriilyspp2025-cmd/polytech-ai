@@ -91,6 +91,13 @@ async function loadPrompt(env: Env): Promise<string> {
   return g.__PROMPT;
 }
 
+app.get('/debug/kv', async (c) => {
+  const key = c.req.query('key') || 'pdftext:https://lpnu.ua/sites/default/files/2020/pages/2423/grafikbac2026.pdf';
+  if (!c.env.KV) return c.json({ kv: false });
+  const v = await c.env.KV.get(key).catch((e: any) => 'ERR ' + e?.message);
+  return c.json({ kv: true, key, len: typeof v === 'string' ? v.length : v, head: typeof v === 'string' ? v.slice(0, 120) : null });
+});
+
 app.get('/health', async (c) => {
   setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
@@ -302,6 +309,7 @@ app.post('/chat', async (c) => {
     return respond({ answer: declined, sources: [], toolCalls: [], lang });
   }
 
+  setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
   const hits: Hit[] = index ? search(index, message, parseInt(c.env.RAG_TOP_K || '6', 10)) : [];
   const sources = [...new Set(hits.flatMap((h) => h.sources))];
@@ -343,7 +351,7 @@ app.post('/chat', async (c) => {
         let args: Record<string, unknown> = {};
         try { args = JSON.parse(tc.function.arguments || '{}'); } catch { /* keep {} */ }
         const out = await executeWebTool(tc.function.name, args);
-        toolCalls.push({ name: tc.function.name, args, ok: true });
+        toolCalls.push({ name: tc.function.name, args, ok: true, resultPreview: out.slice(0, 300) });
         messages.push({ role: 'tool', tool_call_id: tc.id, name: tc.function.name, content: out.slice(0, 24000) });
       }
       if (i === 5) {

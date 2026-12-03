@@ -24,7 +24,7 @@ const UNI_KEYWORDS = [
 
 // Obvious off-topic patterns (UA + EN). Only used when NO uni keyword matched.
 const OFFTOPIC_RE =
-  /готувати|готує|приготув|рецепт|інгредієнт|піца|суп|салат|випічк|торт|cook|recipe|bake|ingredient|погода|weather|forecast|гороскоп|horoscope|zodiac|анекдот|жарт|прикол|мем|joke|meme|фільм|кіно|серіал|трейлер|movie|film|series|trailer|новини|news|музик|пісн|пісня|трек|song|lyrics|spotify|казино|casino|ставк|bet|крипто|bitcoin|ціна долара|курс валют|exchange rate|знайомства|dating/i;
+  /варити|зварити|зварю|смажити|пожарити|запікати|тушкувати|страва|страви|їжа|їсти|поїсти|готувати|готує|приготув|рецепт|інгредієнт|продукти|піца|суп|салат|випічк|торт|каша|гречка|борщ|котлета|сніданок|обід|вечеря|перекус|cook|recipe|bake|ingredient|food|meal|dish|breakfast|lunch|dinner|snack|погода|weather|forecast|гороскоп|horoscope|zodiac|анекдот|жарт|прикол|мем|joke|meme|фільм|кіно|серіал|трейлер|movie|film|series|trailer|новини|news|музик|пісн|пісня|трек|song|lyrics|spotify|казино|casino|ставк|bet|крипто|bitcoin|ціна долара|курс валют|exchange rate|знайомства|dating|спорт|футбол|матч|score/i;
 
 const DECLINE_UK =
   'Це поза моєю сферою: я Polytech AI — асистент студентів НУЛП і відповідаю лише на запитання про навчання та університетське життя (розклад, іспити й сесія, стипендії, гуртожитки, Erasmus+, правила НУЛП). Сформулюй, будь ласка, запитання в цій сфері — і я допоможу.';
@@ -32,10 +32,24 @@ const DECLINE_UK =
 const DECLINE_EN =
   "That's outside my scope: I'm Polytech AI, an assistant for NULP (Lviv Polytechnic) students, and I only answer questions about studying and university life — schedule, exams, scholarships, dorms, Erasmus+, university rules. Please rephrase your question within that scope and I'll gladly help.";
 
+
+// Complaints / meta-questions about the assistant's own scope or behavior —
+// answer with a canned apology, never send them to the LLM (they often contain
+// study keywords like "навчання" and would otherwise pull irrelevant RAG hits).
+const META_COMPLAINT_RE =
+  /чому ти (відповів|відповіла|говориш|написав|сказав)|ти ж (маєш|повинен|повинна|мав)|а це (тут )?до чого|чому (ти|ви) мені (це|таке|таку)|не треба було|не треба (було )?відповідати|не пиши мені|не відповідай на (таке|такі)|чому не відповідаєш|чому мовчиш|ти що з'їхав|бот (uyen|тупий)|чому таку (фігню| єрунду)/i;
+
+const META_UK =
+  'Вибач за плутанину — я відповідаю лише на запитання про навчання та університетське життя НУЛП (розклад, сесія, іспити, стипендії, гуртожиток, Erasmus+, правила). Якщо твоє запитання саме про це — постав його, і я допоможу. Про себе можу додати: я неофіційний студентський асистент, не маю доступу до твоїх даних і не зберігаю історію переписки.';
+
+const META_EN =
+  "Sorry for the confusion — I only answer questions about studying and university life at NULP (schedule, exam session, scholarships, dorms, Erasmus+, rules). If your question is about that, just ask and I'll help.";
+
 /** Returns a canned polite decline if the message is clearly off-topic, else null. */
 export function offTopicReply(message: string, lang: string): string | null {
   const text = message.toLowerCase();
   if (CRISIS_RE.test(message)) return null; // safety always goes to the model
+  if (META_COMPLAINT_RE.test(message)) return lang === 'en' ? META_EN : META_UK; // scope complaints: canned, no LLM
   if (UNI_KEYWORDS.some((k) => text.includes(k))) return null; // in scope
   if (OFFTOPIC_RE.test(message)) return lang === 'en' ? DECLINE_EN : DECLINE_UK;
   return null; // ambiguous → the model's prompt rule decides
