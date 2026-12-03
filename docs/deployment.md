@@ -29,5 +29,5 @@
 `NVIDIA_API_KEY`, `RESEND_API` / `MAIL_WEBHOOK_URL`+`MAIL_WEBHOOK_TOKEN` (OTP-листи), `PQC_KEM_SK`/`PQC_SIG_SK` (опціонально; інакше генеруються в KV).
 
 ## Development mailing mode (devCode)
-- **Локальна розробка** (`wrangler dev` у `website/cloudflare/worker`, `.dev.vars` — див. `.dev.vars.example`) та **preview-оточення** (`EXPOSE_DEVCODE = "true"`): якщо жоден mailer не налаштований, `POST /auth/request-code` повертає код у відповіді як `devCode` — це development mode для пошти, щоб можна було логінитися й тестувати чат без реального листа.
-- **Prod** (`EXPOSE_DEVCODE = "false"`): код **ніколи** не повертається в API-відповіді. Немає mailer-а → `503`; mailer є, але лист не відправився (напр. Resend призупинив акаунт) → `502`. Лист реально йде на @lpnu.ua скриньку через `RESEND_API` або `MAIL_WEBHOOK_URL`.
+- **Development mailing mode** (`EXPOSE_DEVCODE = "true"` — локальний `wrangler dev`, preview-оточення, і наразі pre-launch prod): спочатку лист реально намагається піти через `RESEND_API` / `MAIL_WEBHOOK_URL`; якщо доставити не вдалося (немає mailer-а або він не працює, напр. Resend призупинив акаунт), код повертається у відповіді як `devCode` — так можна логінитися й тестувати чат. Коли лист доставляється — `devCode` у відповіді немає.
+- **Official launch** (`EXPOSE_DEVCODE = "false"` у prod): код **ніколи** не повертається в API-відповіді. Немає mailer-а → `503`; mailer є, але лист не відправився → `502`. Лист іде лише на @lpnu.ua скриньку.
