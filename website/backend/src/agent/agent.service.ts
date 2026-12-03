@@ -5,6 +5,7 @@ import { config } from '../config';
 import { RagService, RagHit } from '../rag/rag.service';
 import { detectLang } from '../rag/text';
 import { offTopicReply } from './scope';
+import { WEB_TOOLS, executeWebTool } from './webtools';
 
 /**
  * Agentic layer: the assistant runs a tool-use loop against an
@@ -37,6 +38,7 @@ export interface AgentResult {
 }
 
 const TOOLS = [
+  ...WEB_TOOLS,
   {
     type: 'function' as const,
     function: {
@@ -108,6 +110,10 @@ export class AgentService {
     }
     if (name === 'current_datetime') {
       return { ok: true, content: new Date().toISOString() };
+    }
+    if (name === 'web_search' || name === 'fetch_page') {
+      const out = await executeWebTool(name, args);
+      return { ok: true, content: out };
     }
     return { ok: false, content: `unknown tool: ${name}` };
   }

@@ -1,107 +1,4413 @@
 {
-  "fetched": [],
-  "programs": [],
-  "subjects": [],
-  "failed": [
+  "fetched": [
     {
       "name": "svo0201_edu_process",
       "url": "https://lpnu.ua/polozhennia-pro-orhanizatsiiu-osvitnoho-protsesu",
-      "code": 0
+      "code": 200
     },
     {
       "name": "svo0309_semester_control",
       "url": "https://lpnu.ua/sites/default/files/2020/pages/2028/svo0309polozhennyaproorganizaciyutaprovedennyapotochnogoisemestrovogokontrolyu.pdf",
-      "code": 0
+      "code": 200
     },
     {
       "name": "svo0310_rating",
       "url": "https://lpnu.ua/sites/default/files/2020/pages/2029/svo0310polozhennyaproreytyngoveocinyuvannyadosyagnenstudentiv.pdf",
-      "code": 0
+      "code": 200
     },
     {
       "name": "svo0204_practice",
       "url": "https://lpnu.ua/sites/default/files/2020/pages/2008/svo0204polozhennyaproorganizaciyuprovedennyapraktyky.pdf",
-      "code": 0
+      "code": 200
     },
     {
       "name": "cvo0102_individual_plans",
       "url": "https://lpnu.ua/sites/default/files/2020/pages/2001/cvo0102polozhennyaproformuvannyatarealizaciyuindyvidualnyhnavchalnyhplanivstudentiv.pdf",
-      "code": 0
+      "code": 200
     },
     {
       "name": "polozhennya_atestatsiia",
       "url": "https://lpnu.ua/polozhennia-pro-atestatsiiu-zdobuvachiv-vyshchoi-osvity",
-      "code": 0
+      "code": 200
     },
     {
       "name": "polozhennya_praktyka",
       "url": "https://lpnu.ua/polozhennia-pro-orhanizatsiiu-provedennia-praktyky-zdobuvachiv-vyshchoi-osvity",
-      "code": 0
+      "code": 200
     },
     {
       "name": "polozhennya_indyvidualni_plan",
       "url": "https://lpnu.ua/polozhennia-pro-formuvannia-ta-realizatsiiu-indyvidualnykh-navchalnykh-planiv-studentiv",
-      "code": 0
+      "code": 200
     },
     {
       "name": "polozhennya_vns",
       "url": "https://lpnu.ua/polozhennia-pro-informatsiinu-systemu-virtualne-navchalne-seredovyshche",
-      "code": 0
+      "code": 200
     },
     {
       "name": "rozklad_zaniat_ekzameniv",
       "url": "https://lpnu.ua/rozklad-zaniat-ta-ekzameniv",
-      "code": 0
+      "code": 200
     },
     {
       "name": "osvitni_programy",
       "url": "https://lpnu.ua/osvita/pro-osvitni-programy/pershyi-riven-vyshchoi-osvity",
-      "code": 0
+      "code": 200
     },
     {
       "name": "news_zalikovo_ekzamenatsiina_sesiia",
       "url": "https://lpnu.ua/news/zalikovo-ekzamenatsiina-sesiia",
-      "code": 0
+      "code": 200
     },
     {
       "name": "news_likvidatsiia_zaborgovanostei",
       "url": "https://lpnu.ua/news/likvidatsiia-akademichnykh-zaborgovanostei-za-zymovu-zalikovo-ekzamenatsiinu-sesiiu",
-      "code": 0
+      "code": 200
     },
     {
       "name": "news_zakhyst_kursovykh_robit",
       "url": "https://lpnu.ua/news/zakhyst-kursovykh-robit",
-      "code": 0
+      "code": 200
     },
     {
       "name": "student_schedule",
       "url": "https://student.lpnu.ua/students_schedule",
-      "code": 0
+      "code": 200
     },
     {
       "name": "student_exam",
       "url": "https://student.lpnu.ua/students_exam",
-      "code": 0
+      "code": 200
     },
     {
       "name": "student_schedule_selective",
       "url": "https://student.lpnu.ua/schedule_selective",
-      "code": 0
+      "code": 200
     },
     {
       "name": "vns_login",
       "url": "https://vns.lpnu.ua/login/index.php",
-      "code": 0
+      "code": 200
     },
     {
       "name": "student_cabinet",
       "url": "https://student.lpnu.ua/",
-      "code": 0
+      "code": 200
     },
     {
       "name": "pershokursnyk_guide",
       "url": "https://student.lpnu.ua/putivnyk-po-dlya-pershokursnyka",
-      "code": 0
+      "code": 200
     }
-  ]
+  ],
+  "programs": [
+    {
+      "path": "majors/ikte/8.G12.00.01/19/2026/ua/full",
+      "label": "Авіаційні інформаційні системи та комплекси",
+      "url": "https://directory.lpnu.ua/majors/ikte/8.G12.00.01/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/iesk/6.G7.00.01/8/2026/ua/full",
+      "label": "Автоматизація та комп'ютерно-інтегровані технології",
+      "url": "https://directory.lpnu.ua/majors/iesk/6.G7.00.01/8/2026/ua/full",
+      "n_subjects": 73
+    },
+    {
+      "path": "majors/dta/9.G7.00.01/51/2026/ua/full",
+      "label": "Автоматизація та комп'ютерно-інтегровані технології",
+      "url": "https://directory.lpnu.ua/majors/dta/9.G7.00.01/51/2026/ua/full",
+      "n_subjects": 27
+    },
+    {
+      "path": "majors/iesk/3.G7.00.01/52/2026/ua/full",
+      "label": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)",
+      "url": "https://directory.lpnu.ua/majors/iesk/3.G7.00.01/52/2026/ua/full",
+      "n_subjects": 25
+    },
+    {
+      "path": "majors/ipmt/6.G7.00.10/8/2026/ua/full",
+      "label": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва",
+      "url": "https://directory.lpnu.ua/majors/ipmt/6.G7.00.10/8/2026/ua/full",
+      "n_subjects": 75
+    },
+    {
+      "path": "majors/ikta/8.F5.00.04/19/2026/ua/full",
+      "label": "Адміністрування систем кібербезпеки",
+      "url": "https://directory.lpnu.ua/majors/ikta/8.F5.00.04/19/2026/ua/full",
+      "n_subjects": 17
+    },
+    {
+      "path": "majors/ikni/8.F4.00.03/19/2026/ua/full",
+      "label": "Аналіз даних (Data Science)",
+      "url": "https://directory.lpnu.ua/majors/ikni/8.F4.00.03/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/ikta/8.F5.00.01/19/2026/ua/full",
+      "label": "Безпека інформаційних і комунікаційних систем",
+      "url": "https://directory.lpnu.ua/majors/ikta/8.F5.00.01/19/2026/ua/full",
+      "n_subjects": 17
+    },
+    {
+      "path": "majors/ikte/6.G22.00.03/8/2026/ua/full",
+      "label": "Біомедична інженерія (інтернет речей)",
+      "url": "https://directory.lpnu.ua/majors/ikte/6.G22.00.03/8/2026/ua/full",
+      "n_subjects": 65
+    },
+    {
+      "path": "majors/ikte/8.G22.00.03/19/2026/ua/full",
+      "label": "Біотехнічні та медичні апарати і системи (Інтернет речей)",
+      "url": "https://directory.lpnu.ua/majors/ikte/8.G22.00.03/19/2026/ua/full",
+      "n_subjects": 18
+    },
+    {
+      "path": "majors/ipmt/8.B13.00.02/19/2026/ua/full",
+      "label": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері",
+      "url": "https://directory.lpnu.ua/majors/ipmt/8.B13.00.02/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/ikte/6.G5.00.01/8/2026/ua/full",
+      "label": "Електроніка",
+      "url": "https://directory.lpnu.ua/majors/ikte/6.G5.00.01/8/2026/ua/full",
+      "n_subjects": 60
+    },
+    {
+      "path": "majors/ikte/8.G5.00.03/19/2026/ua/full",
+      "label": "Електроніка",
+      "url": "https://directory.lpnu.ua/majors/ikte/8.G5.00.03/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/dta/9.G5.00.01/51/2026/ua/full",
+      "label": "Електроніка",
+      "url": "https://directory.lpnu.ua/majors/dta/9.G5.00.01/51/2026/ua/full",
+      "n_subjects": 29
+    },
+    {
+      "path": "majors/ivbi/6.D4.00.04/8/2026/ua/full",
+      "label": "Електронне врядування та смарт сіті",
+      "url": "https://directory.lpnu.ua/majors/ivbi/6.D4.00.04/8/2026/ua/full",
+      "n_subjects": 63
+    },
+    {
+      "path": "majors/igdg/6.G18.00.08/8/2026/ua/full",
+      "label": "Інженерія геоінформаційних систем",
+      "url": "https://directory.lpnu.ua/majors/igdg/6.G18.00.08/8/2026/ua/full",
+      "n_subjects": 54
+    },
+    {
+      "path": "majors/imfn/8.F1.00.03/19/2026/ua/full",
+      "label": "Інженерія даних та аналітика",
+      "url": "https://directory.lpnu.ua/majors/imfn/8.F1.00.03/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/ikni/6.F2.00.00/8/2026/ua/full",
+      "label": "Інженерія програмного забезпечення",
+      "url": "https://directory.lpnu.ua/majors/ikni/6.F2.00.00/8/2026/ua/full",
+      "n_subjects": 68
+    },
+    {
+      "path": "majors/ikni/8.F2.00.01/19/2026/ua/full",
+      "label": "Інженерія програмного забезпечення",
+      "url": "https://directory.lpnu.ua/majors/ikni/8.F2.00.01/19/2026/ua/full",
+      "n_subjects": 16
+    },
+    {
+      "path": "majors/dta/9.F2.00.00/51/2026/ua/full",
+      "label": "Інженерія програмного забезпечення",
+      "url": "https://directory.lpnu.ua/majors/dta/9.F2.00.00/51/2026/ua/full",
+      "n_subjects": 29
+    },
+    {
+      "path": "majors/ikni/3.F2.00.00/52/2026/ua/full",
+      "label": "Інженерія програмного забезпечення (освітньо-наукова програма)",
+      "url": "https://directory.lpnu.ua/majors/ikni/3.F2.00.00/52/2026/ua/full",
+      "n_subjects": 22
+    },
+    {
+      "path": "majors/ikni/8.G20.00.01/19/2026/ua/full",
+      "label": "Інтелектуалізовані видавничо-поліграфічні системи",
+      "url": "https://directory.lpnu.ua/majors/ikni/8.G20.00.01/19/2026/ua/full",
+      "n_subjects": 15
+    },
+    {
+      "path": "majors/ihsn/8.B13.00.01/19/2026/ua/full",
+      "label": "Інформаційна, бібліотечна та архівна справа",
+      "url": "https://directory.lpnu.ua/majors/ihsn/8.B13.00.01/19/2026/ua/full",
+      "n_subjects": 17
+    },
+    {
+      "path": "majors/dta/9.B13.00.01/51/2026/ua/full",
+      "label": "Інформаційна, бібліотечна та архівна справа",
+      "url": "https://directory.lpnu.ua/majors/dta/9.B13.00.01/51/2026/ua/full",
+      "n_subjects": 29
+    }
+  ],
+  "subjects": [
+    {
+      "id": "12315",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/12315",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "14476",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/14476",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/1479",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18945",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/18945",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18946",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/18946",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18948",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/1/18948",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18949",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18949",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18960",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18960",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18961",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18961",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18962",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18962",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18965",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18965",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18966",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18966",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "18967",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/2/18967",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/3/3",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/3/3640",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G12.00.01/19/2026/ua/full/3/452",
+      "program": "Авіаційні інформаційні системи та комплекси"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/11827",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "1424",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/1424",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "1891",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/1891",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "25768",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/25768",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/25772",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "509",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/509",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5497",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/5497",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/5539",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/1/8159",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/11926",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "1892",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/1892",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3078",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/3078",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "511",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/511",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5498",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/5498",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/5540",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/2/7006",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "1127",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/1127",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "11898",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/11898",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/25771",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/25773",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "514",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/514",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/5558",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "6923",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/6923",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/3/8487",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "13243",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/13243",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/15455",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15743",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/15743",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "2600",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/2600",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "4837",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/4837",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5102",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/4/5102",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15593",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/15593",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15635",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/15635",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15689",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/15689",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15739",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/15739",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15782",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/15782",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "17223",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/17223",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "2600",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/2600",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "4778",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/4778",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "4955",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/4955",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5105",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/5105",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "9894",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/5/9894",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "10142",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/10142",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15584",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15584",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15586",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15586",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15587",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15587",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15639",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15639",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15674",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15674",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15722",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/15722",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "24458",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/24458",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "476",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/476",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5002",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/6/5002",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "14080",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/14080",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15581",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15581",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15582",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15582",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15583",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15583",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15652",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15652",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15731",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15731",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15733",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15733",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15780",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/15780",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "24459",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/24459",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "24474",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/24474",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3797",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/3797",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3941",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/7/3941",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/1300",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15592",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/15592",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15651",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/15651",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15654",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/15654",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15659",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/15659",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "15756",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/15756",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3319",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/3319",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/3633",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/446",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/6.G7.00.01/8/2026/ua/full/8/6019",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "12845",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/1/12845",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18499",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/1/18499",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "22373",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/1/22373",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "5559",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/1/5559",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "7292",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/1/7292",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "10179",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/10179",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "11116",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/11116",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "11506",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/11506",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "11633",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/11633",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "13386",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/13386",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "13482",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/13482",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18500",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/18500",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "19106",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/19106",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "22374",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/22374",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "7414",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/2/7414",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "10604",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/10604",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "13062",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/13062",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18911",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/18911",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18912",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/18912",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18913",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/18913",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18914",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/18914",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "18915",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/18915",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "3476",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/3476",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "4196",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/4196",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "7335",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/7335",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "795",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/795",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "8242",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G7.00.01/51/2026/ua/full/3/8242",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології"
+    },
+    {
+      "id": "12315",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/12315",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/1479",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17538",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/17538",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17539",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/17539",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "4623",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/4623",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "5915",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/1/5915",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17549",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17549",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17550",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17550",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17553",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17553",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17554",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17554",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17555",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17555",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17557",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17557",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17558",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17558",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17559",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17559",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "17560",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/17560",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "22336",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/2/22336",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14578",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14578",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14581",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14581",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14585",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14585",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14586",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14586",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14595",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14595",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "14596",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/3/14596",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/4/3",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/4/3640",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/iesk/3.G7.00.01/52/2026/ua/full/4/452",
+      "program": "Автоматизація та комп'ютерно-інтегровані технології (освітньо-наукова програма)"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/11827",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1424",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/1424",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23516",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/23516",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "509",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/509",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5497",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/5497",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/5539",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/1/8159",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/11926",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23517",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/23517",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "25768",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/25768",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/25772",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3805",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/3805",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "511",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/511",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5498",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/5498",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/5540",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/2/7006",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1127",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/1127",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23518",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/23518",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3804",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/3804",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3806",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/3806",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/5558",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "763",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/763",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/3/8487",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1127",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/1127",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/15455",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1866",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/1866",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/25771",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/25773",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "4838",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/4838",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5902",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/5902",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "7586",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/4/7586",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "17843",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/17843",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "18436",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/18436",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "21037",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/21037",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23527",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23527",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23528",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23528",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23532",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23532",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23533",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23533",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23534",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23534",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23540",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/23540",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "2600",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/2600",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3717",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/3717",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "4778",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/5/4778",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "10618",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/10618",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23519",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23519",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23520",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23520",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23529",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23529",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23530",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23530",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23535",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23535",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23541",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23541",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23542",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/23542",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "2847",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/2847",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "4327",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/4327",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5002",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/5002",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5845",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/6/5845",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1371",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/1371",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23521",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/23521",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23522",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/23522",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23537",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/23537",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23543",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/23543",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23544",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/23544",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "2963",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/2963",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3325",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/3325",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "5736",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/7/5736",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/1300",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23531",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23531",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23539",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23539",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23545",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23545",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23546",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23546",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23679",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23679",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "23735",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/23735",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "25112",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/25112",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/3633",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/446",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/6.G7.00.10/8/2026/ua/full/8/6019",
+      "program": "Автоматизація, комп'ютерно-інтегровані технологічні процеси друкарського виробництва"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/1479",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "1512",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/1512",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "17612",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/17612",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "1811",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/1811",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "1868",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/1868",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "19286",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/1/19286",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "15542",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/15542",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "15575",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/15575",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "17608",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/17608",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "19287",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/19287",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "25108",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/25108",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "25109",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/25109",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "25110",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/25110",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "25111",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/2/25111",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/3/3",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/3/3640",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.04/19/2026/ua/full/3/452",
+      "program": "Адміністрування систем кібербезпеки"
+    },
+    {
+      "id": "14682",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/14682",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "14684",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/14684",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/1479",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15192",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/15192",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "6310",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/6310",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "6819",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/1/6819",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15193",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15193",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15194",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15194",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15195",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15195",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15197",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15197",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15198",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15198",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15199",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15199",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "15200",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/2/15200",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/3/3",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/3/3640",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F4.00.03/19/2026/ua/full/3/452",
+      "program": "Аналіз даних (Data Science)"
+    },
+    {
+      "id": "12870",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/12870",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/1479",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "15575",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/15575",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "1811",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/1811",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "1868",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/1868",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "19286",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/1/19286",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "14106",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/14106",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "15548",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/15548",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "1776",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/1776",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "17868",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/17868",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "17870",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/17870",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "19288",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/19288",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "2400",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/2400",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "6874",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/2/6874",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/3/3",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/3/3640",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikta/8.F5.00.01/19/2026/ua/full/3/452",
+      "program": "Безпека інформаційних і комунікаційних систем"
+    },
+    {
+      "id": "14350",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/14350",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "25769",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/25769",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/25772",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "509",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/509",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "5465",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/5465",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/5539",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/7006",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "7809",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/7809",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/1/8159",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11637",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/11637",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/11827",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/11926",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "380",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/380",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "511",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/511",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/5540",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "5666",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/2/5666",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "13391",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/13391",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14152",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/14152",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/15455",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/25771",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/25773",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "3089",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/3089",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "8137",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/8137",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/3/8487",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11102",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/11102",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11938",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/11938",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14153",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/14153",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14372",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/14372",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "3350",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/3350",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/4/5558",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "10505",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/10505",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14345",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/14345",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "17579",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/17579",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22547",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/22547",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22551",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/22551",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22553",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/22553",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22556",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/22556",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22558",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/22558",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "931",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/5/931",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11887",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/11887",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14343",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/14343",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14347",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/14347",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14348",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/14348",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "17580",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/17580",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22550",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/22550",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22552",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/22552",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22554",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/22554",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "476",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/476",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/6019",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "8255",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/6/8255",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "10264",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/10264",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "11194",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/11194",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "12469",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/12469",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14370",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/14370",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22555",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/22555",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "9139",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/7/9139",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/1300",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "14246",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/14246",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "17842",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/17842",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22548",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/22548",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22549",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/22549",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "22557",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/22557",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/3633",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/446",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "8308",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G22.00.03/8/2026/ua/full/8/8308",
+      "program": "Біомедична інженерія (інтернет речей)"
+    },
+    {
+      "id": "12315",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/12315",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14180",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/14180",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/1479",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "2433",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/2433",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "381",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/381",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "5207",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/1/5207",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "11529",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/11529",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14178",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14178",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14180",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14180",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14181",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14181",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14182",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14182",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14183",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14183",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "14184",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/14184",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "381",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/381",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "923",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/2/923",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/3/3",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/3/3640",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G22.00.03/19/2026/ua/full/3/452",
+      "program": "Біотехнічні та медичні апарати і системи (Інтернет речей)"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/1479",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23804",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/23804",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23807",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/23807",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "25347",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/25347",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "25349",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/25349",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "25350",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/1/25350",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23311",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/23311",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23805",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/23805",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23808",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/23808",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23809",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/23809",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "23812",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/23812",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "25351",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/25351",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "25352",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/2/25352",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/3/3",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/3/3640",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ipmt/8.B13.00.02/19/2026/ua/full/3/452",
+      "program": "Документознавство та інформаційна діяльність у медійно-комунікаційній сфері"
+    },
+    {
+      "id": "1544",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/1544",
+      "program": "Електроніка"
+    },
+    {
+      "id": "25770",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/25770",
+      "program": "Електроніка"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/25772",
+      "program": "Електроніка"
+    },
+    {
+      "id": "509",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/509",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5497",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/5497",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/5539",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5666",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/5666",
+      "program": "Електроніка"
+    },
+    {
+      "id": "7004",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/7004",
+      "program": "Електроніка"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/1/8159",
+      "program": "Електроніка"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/11827",
+      "program": "Електроніка"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/11926",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1545",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/1545",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2222",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/2222",
+      "program": "Електроніка"
+    },
+    {
+      "id": "511",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/511",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5498",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/5498",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/2/5540",
+      "program": "Електроніка"
+    },
+    {
+      "id": "220",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/220",
+      "program": "Електроніка"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/25771",
+      "program": "Електроніка"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/25773",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3349",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/3349",
+      "program": "Електроніка"
+    },
+    {
+      "id": "514",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/514",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5499",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/5499",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5554",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/5554",
+      "program": "Електроніка"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/3/8487",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1153",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/4/1153",
+      "program": "Електроніка"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/4/15455",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22522",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/4/22522",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/4/5558",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5719",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/4/5719",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1721",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/1721",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22523",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/22523",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22525",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/22525",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2473",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/2473",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3204",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/3204",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5628",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/5/5628",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1102",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/1102",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2246",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/2246",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22524",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/22524",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2390",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/2390",
+      "program": "Електроніка"
+    },
+    {
+      "id": "366",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/366",
+      "program": "Електроніка"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/6019",
+      "program": "Електроніка"
+    },
+    {
+      "id": "71",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/6/71",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1013",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/1013",
+      "program": "Електроніка"
+    },
+    {
+      "id": "12719",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/12719",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1634",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/1634",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22286",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/22286",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2248",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/2248",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22527",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/22527",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22768",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/22768",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2599",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/2599",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3323",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/7/3323",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1093",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/1093",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1149",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/1149",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/1300",
+      "program": "Електроніка"
+    },
+    {
+      "id": "14946",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/14946",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22526",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/22526",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2638",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/2638",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/3633",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3741",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/3741",
+      "program": "Електроніка"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/6.G5.00.01/8/2026/ua/full/8/446",
+      "program": "Електроніка"
+    },
+    {
+      "id": "12315",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/12315",
+      "program": "Електроніка"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/1479",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22361",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/22361",
+      "program": "Електроніка"
+    },
+    {
+      "id": "4327",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/4327",
+      "program": "Електроніка"
+    },
+    {
+      "id": "4652",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/4652",
+      "program": "Електроніка"
+    },
+    {
+      "id": "923",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/1/923",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22499",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/22499",
+      "program": "Електроніка"
+    },
+    {
+      "id": "22500",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/22500",
+      "program": "Електроніка"
+    },
+    {
+      "id": "24265",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/24265",
+      "program": "Електроніка"
+    },
+    {
+      "id": "24266",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/24266",
+      "program": "Електроніка"
+    },
+    {
+      "id": "24267",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/24267",
+      "program": "Електроніка"
+    },
+    {
+      "id": "24268",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/24268",
+      "program": "Електроніка"
+    },
+    {
+      "id": "2611",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/2/2611",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/3/3",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/3/3640",
+      "program": "Електроніка"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikte/8.G5.00.03/19/2026/ua/full/3/452",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18499",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/1/18499",
+      "program": "Електроніка"
+    },
+    {
+      "id": "5559",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/1/5559",
+      "program": "Електроніка"
+    },
+    {
+      "id": "7292",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/1/7292",
+      "program": "Електроніка"
+    },
+    {
+      "id": "13482",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/2/13482",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18500",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/2/18500",
+      "program": "Електроніка"
+    },
+    {
+      "id": "19027",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/2/19027",
+      "program": "Електроніка"
+    },
+    {
+      "id": "19028",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/2/19028",
+      "program": "Електроніка"
+    },
+    {
+      "id": "10604",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/10604",
+      "program": "Електроніка"
+    },
+    {
+      "id": "13062",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/13062",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18911",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/18911",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18912",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/18912",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18913",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/18913",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18914",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/18914",
+      "program": "Електроніка"
+    },
+    {
+      "id": "18915",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/18915",
+      "program": "Електроніка"
+    },
+    {
+      "id": "3476",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/3476",
+      "program": "Електроніка"
+    },
+    {
+      "id": "4196",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/4196",
+      "program": "Електроніка"
+    },
+    {
+      "id": "7335",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/7335",
+      "program": "Електроніка"
+    },
+    {
+      "id": "795",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/795",
+      "program": "Електроніка"
+    },
+    {
+      "id": "8242",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/3/8242",
+      "program": "Електроніка"
+    },
+    {
+      "id": "10692",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/10692",
+      "program": "Електроніка"
+    },
+    {
+      "id": "11684",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/11684",
+      "program": "Електроніка"
+    },
+    {
+      "id": "12719",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/12719",
+      "program": "Електроніка"
+    },
+    {
+      "id": "12981",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/12981",
+      "program": "Електроніка"
+    },
+    {
+      "id": "189",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/189",
+      "program": "Електроніка"
+    },
+    {
+      "id": "19023",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/19023",
+      "program": "Електроніка"
+    },
+    {
+      "id": "19024",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/19024",
+      "program": "Електроніка"
+    },
+    {
+      "id": "6514",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/6514",
+      "program": "Електроніка"
+    },
+    {
+      "id": "7612",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/7612",
+      "program": "Електроніка"
+    },
+    {
+      "id": "7871",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.G5.00.01/51/2026/ua/full/4/7871",
+      "program": "Електроніка"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/11827",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25002",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/25002",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25004",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/25004",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25770",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/25770",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/25772",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/5539",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/7006",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "7728",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/7728",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/1/8159",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/11926",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25005",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/25005",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25006",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/25006",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25007",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/25007",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25008",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/25008",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/5540",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "9767",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/2/9767",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/15455",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25009",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25009",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25010",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25010",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25011",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25011",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25012",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25012",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25771",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/25773",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/3/5558",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "17305",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/17305",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25014",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/25014",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25015",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/25015",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25016",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/25016",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25017",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/25017",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25021",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/4/25021",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25018",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/5/25018",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25019",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/5/25019",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25020",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/5/25020",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25031",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/5/25031",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25042",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/5/25042",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25023",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25023",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25024",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25024",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25034",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25034",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25035",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25035",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25037",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25037",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25039",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25039",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25040",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25040",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25047",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/6/25047",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25022",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25022",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25027",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25027",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25029",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25029",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25032",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25032",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25038",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25038",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25043",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25043",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25044",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25044",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25045",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25045",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25046",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/25046",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "4360",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/4360",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/7/6019",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/1300",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "16988",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/16988",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "19407",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/19407",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25028",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/25028",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25044",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/25044",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "25048",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/25048",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/3633",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "4360",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/4360",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/ivbi/6.D4.00.04/8/2026/ua/full/8/446",
+      "program": "Електронне врядування та смарт сіті"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/11827",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "17071",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/17071",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "509",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/509",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "5465",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/5465",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/5539",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/7006",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/1/8159",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/11926",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "175",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/175",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "19296",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/19296",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22705",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/22705",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "25770",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/25770",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/25772",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "511",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/511",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/5540",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "8880",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/2/8880",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/3/15455",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "1714",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/3/1714",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "2847",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/3/2847",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "514",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/3/514",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/3/8487",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22706",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/22706",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22707",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/22707",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22708",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/22708",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/25771",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/25773",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/5558",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "630",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/4/630",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22709",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/5/22709",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22710",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/5/22710",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22711",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/5/22711",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22712",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/5/22712",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22715",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/5/22715",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22713",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/22713",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22714",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/22714",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22716",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/22716",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22717",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/22717",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22724",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/22724",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/6/6019",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22718",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22718",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22719",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22719",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22720",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22720",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22721",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22721",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22725",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22725",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22726",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22726",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22727",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22727",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22728",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/7/22728",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/1300",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22722",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/22722",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22723",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/22723",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22729",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/22729",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "22730",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/22730",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/3633",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/igdg/6.G18.00.08/8/2026/ua/full/8/446",
+      "program": "Інженерія геоінформаційних систем"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/1479",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "1512",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/1512",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24524",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/24524",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24525",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/24525",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24526",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/24526",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "3466",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/1/3466",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24180",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24180",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24181",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24181",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24527",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24527",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24528",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24528",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24529",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24529",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "24530",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/24530",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "3524",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/2/3524",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/3/3",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/3/3640",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/imfn/8.F1.00.03/19/2026/ua/full/3/452",
+      "program": "Інженерія даних та аналітика"
+    },
+    {
+      "id": "1766",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/1766",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2078",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/2078",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2176",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/2176",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3252",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/3252",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5539",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/5539",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7006",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/7006",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8159",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/1/8159",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11827",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/11827",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11926",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/11926",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25768",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/25768",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25772",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/25772",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2847",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/2847",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5465",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/5465",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5540",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/5540",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5743",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/5743",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8755",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/2/8755",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "175",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/175",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19745",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/19745",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2099",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/2099",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2847",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/2847",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2919",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/2919",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "4848",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/4848",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8487",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/3/8487",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "15455",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/15455",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1823",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/1823",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19746",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/19746",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25771",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/25771",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25773",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/25773",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2663",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/2663",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3795",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/3795",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5558",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/4/5558",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "194",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/194",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1957",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/1957",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19747",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/19747",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3120",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/3120",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "315",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/315",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "842",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/842",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8494",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/8494",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "9802",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/5/9802",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "12244",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/12244",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1286",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/1286",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "141",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/141",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2717",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/2717",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "315",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/315",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "4709",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/4709",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "6019",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/6019",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8161",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/8161",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "9771",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/9771",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "9786",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/6/9786",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19748",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/19748",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19752",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/19752",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "250",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/250",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "345",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/345",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3796",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/3796",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "6624",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/6624",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "6860",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/6860",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "700",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/700",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7291",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/7/7291",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "10546",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/10546",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11698",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/11698",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1300",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/1300",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "14362",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/14362",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19750",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/19750",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25192",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/25192",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25201",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/25201",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3633",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/3633",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "446",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/446",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7824",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.F2.00.00/8/2026/ua/full/8/7824",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "12103",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/12103",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "13197",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/13197",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18450",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/18450",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2384",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/2384",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2931",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/2931",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/1/7452",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11541",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/11541",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1396",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/1396",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "1512",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/1512",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "17461",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/17461",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "2384",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/2384",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3467",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/3467",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5408",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/2/5408",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/3/3",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/3/3640",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.F2.00.01/19/2026/ua/full/3/452",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11328",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/1/11328",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18499",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/1/18499",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "22482",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/1/22482",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "5559",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/1/5559",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "13482",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/2/13482",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18500",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/2/18500",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19095",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/2/19095",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "10604",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/10604",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "13062",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/13062",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18911",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/18911",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18912",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/18912",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18913",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/18913",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18914",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/18914",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "18915",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/18915",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "3476",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/3476",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "4196",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/4196",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7335",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/7335",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "795",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/795",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "8242",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/3/8242",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "10332",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/10332",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "11680",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/11680",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "13122",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/13122",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19103",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/19103",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19104",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/19104",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "19105",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/19105",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "22487",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/22487",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "25705",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/25705",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7382",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/7382",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "7888",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.F2.00.00/51/2026/ua/full/4/7888",
+      "program": "Інженерія програмного забезпечення"
+    },
+    {
+      "id": "12103",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/12103",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "13197",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/13197",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "18450",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/18450",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "2384",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/2384",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "2931",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/2931",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "7452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/1/7452",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "11541",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/11541",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "1396",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/1396",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "1512",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/1512",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "17461",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/17461",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "2384",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/2384",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "3467",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/3467",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "5408",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/2/5408",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "14580",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/14580",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "19446",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/19446",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "207",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/207",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "2155",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/2155",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "2774",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/2774",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "5917",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/3/5917",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/4/3",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/4/3640",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/3.F2.00.00/52/2026/ua/full/4/452",
+      "program": "Інженерія програмного забезпечення (освітньо-наукова програма)"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/1/1479",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "1498",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/1/1498",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "3943",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/1/3943",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "7924",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/1/7924",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "923",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/1/923",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "1512",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/1512",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "1762",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/1762",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "17878",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/17878",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "17879",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/17879",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "17880",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/17880",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "7509",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/7509",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "8908",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/2/8908",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/3/3",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/3/3640",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/8.G20.00.01/19/2026/ua/full/3/452",
+      "program": "Інтелектуалізовані видавничо-поліграфічні системи"
+    },
+    {
+      "id": "1479",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/1479",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "16989",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/16989",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "16991",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/16991",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "19174",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/19174",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "19187",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/19187",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "20044",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/1/20044",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "16989",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/16989",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "16990",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/16990",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "19155",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/19155",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "19160",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/19160",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "22675",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/22675",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "22676",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/22676",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "22677",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/22677",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "5028",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/2/5028",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "3",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/3/3",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "3640",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/3/3640",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "452",
+      "url": "https://directory.lpnu.ua/majors/subject/ihsn/8.B13.00.01/19/2026/ua/full/3/452",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18499",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/1/18499",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21721",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/1/21721",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "5559",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/1/5559",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "13482",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/2/13482",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18500",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/2/18500",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21719",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/2/21719",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21720",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/2/21720",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "10604",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/10604",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "13062",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/13062",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18911",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/18911",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18912",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/18912",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18913",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/18913",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18914",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/18914",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "18915",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/18915",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "19031",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/19031",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21722",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/21722",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21723",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/21723",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21724",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/21724",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21726",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/21726",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "21728",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/21728",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "22067",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/22067",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "24388",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/24388",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "24389",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/24389",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "24390",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/24390",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "3476",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/3476",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "4196",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/4196",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "7335",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/7335",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "795",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/795",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "8242",
+      "url": "https://directory.lpnu.ua/majors/subject/dta/9.B13.00.01/51/2026/ua/full/3/8242",
+      "program": "Інформаційна, бібліотечна та архівна справа"
+    },
+    {
+      "id": "6742",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/2/6742",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "2964",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/3/2964",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "432",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/3/432",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "4844",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/3/4844",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "14515",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/4/14515",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "2189",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/4/2189",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23835",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/4/23835",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "3142",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/4/3142",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "11329",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/11329",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23836",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/23836",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23837",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/23837",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23839",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/23839",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23842",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/23842",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "4393",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/5/4393",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "15003",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/15003",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23106",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/23106",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23229",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/23229",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23843",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/23843",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23844",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/23844",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "3877",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/6/3877",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "14013",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/14013",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "14662",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/14662",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "15715",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/15715",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23513",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/23513",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23838",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/23838",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23845",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/23845",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23846",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/23846",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23847",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/23847",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "4872",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/7/4872",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23840",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/8/23840",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23841",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/8/23841",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "23867",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/8/23867",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    },
+    {
+      "id": "7738",
+      "url": "https://directory.lpnu.ua/majors/subject/ikni/6.122.00.00/8/2024/ua/full/8/7738",
+      "program": "Комп'ютерні науки (бакалавр, 2024, код 6.122.00.00)"
+    }
+  ],
+  "failed": []
 }
