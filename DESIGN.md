@@ -28,9 +28,10 @@ no "Unlock the power of…" copy. Sentences say what they mean.
   muted must stay ≥ 4.5:1 contrast.
 
 ## Typography
-- Display/wordmark/headings: **Space Grotesk** 500/700, tight letter-spacing
-  (-0.02…-0.04em), self-hosted via @fontsource (no external font requests — GDPR).
-- Body/UI: **Inter** 400/600/700, self-hosted via @fontsource.
+- Display/wordmark/headings: **e-Ukraine Head** 500/700 (the official Ukrainian
+  state display face from https://thedigital.gov.ua/fonts), self-hosted OTF in
+  `website/frontend/public/fonts/` — no external font requests (GDPR), full Cyrillic.
+- Body/UI: **e-Ukraine** (text cut) 300/400/500, same self-hosted setup.
 - Scale: wordmark 40–56px, h1 32–40, h2 22, body 15–16, small 13.
 
 ## Layout & components
