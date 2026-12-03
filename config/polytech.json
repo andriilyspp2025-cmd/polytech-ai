@@ -32,7 +32,7 @@
   "llm": {
     "base_url": "http://localhost:11434/v1",
     "api_key": "",
-    "model": "llama3.1",
+    "model": "llama3.3:70b",
     "temperature": 0.3,
     "max_tokens": 2048,
     "timeout_s": 120
