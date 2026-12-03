@@ -65,12 +65,21 @@ export class AuthService {
     if (mailer) {
       await fetch(mailer, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to: valid, subject: 'Polytech AI — код підтвердження', text: `Ваш код: ${code} (чинний 10 хв)` }),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(process.env.MAIL_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.MAIL_WEBHOOK_TOKEN}` } : {}),
+        },
+        body: JSON.stringify({
+          to: valid,
+          subject: 'Polytech AI — код підтвердження входу',
+          text: `Ваш код підтвердження: ${code}\nЧинний 10 хвилин. Якщо ви не запитували код — проігноруйте лист.`,
+          code,
+        }),
       }).catch(() => void 0);
-    } else {
-      console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL to send real mail)`);
+      // real mail configured → never expose the code in the response
+      return { ok: true, email: valid, mailed: true, expiresInSec: 600 };
     }
+    console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL to send real mail)`);
     return { ok: true, email: valid, devCode: code, expiresInSec: 600 };
   }
 

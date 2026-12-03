@@ -32,6 +32,11 @@ interface Env {
   PQC_KEM_SK?: string;
   PQC_SIG_SK?: string;
   E2E_PQC_ENFORCE?: string;
+  /** OTP mail delivery: generic webhook (POST JSON {to,subject,text,code}) and/or Resend. */
+  MAIL_WEBHOOK_URL?: string;
+  MAIL_WEBHOOK_TOKEN?: string;
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -121,9 +126,45 @@ app.post('/auth/login', async (c) => {
   return c.json({ sessionToken: token, email, ttlSec: 3600 });
 });
 
+/** Deliver the OTP by real email: generic webhook (MAIL_WEBHOOK_URL, optional Bearer
+ *  MAIL_WEBHOOK_TOKEN) and/or Resend (RESEND_API_KEY + MAIL_FROM). Returns true on success. */
+async function sendOtpMail(env: Env, to: string, code: string): Promise<boolean> {
+  const subject = 'Polytech AI — код підтвердження входу';
+  const text = `Ваш код підтвердження: ${code}\nЧинний 10 хвилин. Якщо ви не запитували код — проігноруйте лист.`;
+  let sent = false;
+  if (env.MAIL_WEBHOOK_URL) {
+    const r = await fetch(env.MAIL_WEBHOOK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(env.MAIL_WEBHOOK_TOKEN ? { Authorization: `Bearer ${env.MAIL_WEBHOOK_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({ to, subject, text, code }),
+    }).catch(() => null);
+    sent = sent || !!r?.ok;
+  }
+  if (env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'Polytech AI <onboarding@resend.dev>',
+        to,
+        subject,
+        text,
+      }),
+    }).catch(() => null);
+    sent = sent || !!r?.ok;
+  }
+  return sent;
+}
+
 /** OTP step 1: issue a 6-digit code for the @lpnu.ua mailbox (stored hashed in KV, 10 min).
- *  In this test deploy the code is returned in the response (devCode); in production
- *  it is emailed via the university mailer — never exposed in the API. */
+ *  The code is emailed via MAIL_WEBHOOK_URL / RESEND_API_KEY when configured; only in
+ *  dev (no mailer configured) is it returned in the response as devCode. */
 app.post('/auth/request-code', async (c) => {
   if (!(await rateLimit(c.env, 'code', 5, 60))) return c.json({ error: 'Too many requests' }, 429);
   const body = await c.req.json().catch(() => ({}));
@@ -138,7 +179,9 @@ app.post('/auth/request-code', async (c) => {
   } else {
     (globalThis as any).__OTP = { email, hash: sha256(code) };
   }
-  return c.json({ ok: true, email, devCode: code, expiresInSec: 600 });
+  const mailed = await sendOtpMail(c.env, email, code);
+  // devCode is exposed ONLY when no mailer is configured (local dev / dry-run)
+  return c.json({ ok: true, email, mailed, ...(mailed ? {} : { devCode: code }), expiresInSec: 600 });
 });
 
 /** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */

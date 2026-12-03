@@ -28,7 +28,9 @@ if (!token) return Astro.redirect('/login');
           hx-swap="beforeend scroll:#messages:bottom"
           hx-indicator="#typing">
       <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" required autofocus></textarea>
-      <button class="send" type="submit" aria-label="Надіслати">↑</button>
+      <button class="send" type="submit" aria-label="Надіслати" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+      </button>
     </form>
   </div>
 
@@ -54,11 +56,18 @@ if (!token) return Astro.redirect('/login');
       }),
     );
 
-    // autosize textarea
+    // autosize textarea + enable send only when there is text; Enter submits, Shift+Enter newline
+    const sendBtn = document.querySelector('.composer .send') as HTMLButtonElement;
+    const syncSend = () => { sendBtn.disabled = !input.value.trim(); };
     input.addEventListener('input', () => {
       input.style.height = 'auto';
       input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+      syncSend();
     });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
+    });
+    syncSend();
 
     // 1) Show the user's message IMMEDIATELY on submit and clear the input
     document.body.addEventListener('htmx:beforeRequest', (e: any) => {
@@ -97,6 +106,7 @@ if (!token) return Astro.redirect('/login');
       const f = document.getElementById('chat-form') as HTMLFormElement;
       f?.reset();
       input.style.height = 'auto';
+      syncSend();
     });
 
     // 3) Decrypt the server-returned ciphertext bubble before it enters the DOM
