@@ -60,10 +60,12 @@ if (!token) return Astro.redirect('/login');
       sessionStorage.removeItem('polytech_token');
       setTimeout(() => { location.href = '/login?error=' + encodeURIComponent('Сесію завершено з міркувань безпеки.'); }, 4500);
     }
-    // plaintext path can carry data-terminated directly on the bubble
-    document.body.addEventListener('htmx:beforeSwap', (e: any) => {
-      const frag = e.detail.fragment ?? e.detail.serverResponse;
-      for (const el of Array.from((frag as any).querySelectorAll?.('[data-terminated]') || []) as HTMLElement[]) {
+    // plaintext path can carry data-terminated directly on the bubble.
+    // NOTE: htmx fires htmx:beforeSwap synchronously and does NOT await async
+    // handlers, so decryption must happen in htmx:afterSwap on live DOM nodes.
+    document.body.addEventListener('htmx:afterSwap', (e: any) => {
+      const root: ParentNode = e.detail?.target ?? document;
+      for (const el of Array.from(root.querySelectorAll?.('[data-terminated]') || []) as HTMLElement[]) {
         handleTermination(el, el.textContent || '');
       }
     });
@@ -156,10 +158,13 @@ if (!token) return Astro.redirect('/login');
       syncSend();
     });
 
-    // 3) Decrypt the server-returned ciphertext bubble before it enters the DOM
-    document.body.addEventListener('htmx:beforeSwap', async (e: any) => {
-      const frag = e.detail.fragment ?? e.detail.serverResponse;
-      const els = Array.from((frag as any).querySelectorAll?.('[data-enc]') || []);
+    // 3) Decrypt the server-returned ciphertext bubble. htmx:beforeSwap is fired
+    // synchronously (async handlers are not awaited), so we decrypt in
+    // htmx:afterSwap on the live swapped-in nodes — the lock placeholder shows
+    // for a beat, then the plaintext replaces it.
+    document.body.addEventListener('htmx:afterSwap', async (e: any) => {
+      const root: ParentNode = e.detail?.target ?? document;
+      const els = Array.from(root.querySelectorAll?.('[data-enc]') || []) as HTMLElement[];
       for (const el of els as HTMLElement[]) {
         try {
           const blob = JSON.parse(atob(el.dataset.enc!));
