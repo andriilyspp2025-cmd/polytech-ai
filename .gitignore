@@ -18,6 +18,7 @@ config/local.json
 
 # local wrangler/miniflare state
 .wrangler/
+.dev.vars
 
 # research tooling
 research/tools/node_modules/
