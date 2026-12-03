@@ -1,0 +1,22 @@
+name = "polytech-ai-web"
+main = "dist/_worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]   # process.env sees [vars] at runtime
+
+[assets]
+directory = "dist"          # @astrojs/cloudflare emits client assets at dist root next to _worker.js
+binding = "ASSETS"
+
+[vars]
+# live API worker deployed earlier (used as fallback when no service binding)
+BACKEND_URL = "https://polytech-ai-api.aleksandrukzakhar.workers.dev"
+
+# service binding to the API worker (worker-to-worker, no public network hop)
+[[services]]
+binding = "API"
+service = "polytech-ai-api"
+
+[env.preview]
+name = "polytech-ai-web-preview"
+[env.prod]
+name = "polytech-ai-web"

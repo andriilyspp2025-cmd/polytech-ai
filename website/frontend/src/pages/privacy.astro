@@ -1,10 +1,11 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getSessionToken, BACKEND_URL } from '../lib/backend';
+import { getSessionToken, getApiFetcher } from '../lib/backend';
 const loggedIn = !!getSessionToken(Astro);
 let posture: any = null;
 try {
-  posture = await fetch(`${BACKEND_URL}/privacy`).then((r) => r.json());
+  { const f = getApiFetcher(Astro);
+    posture = f ? await f.fetch('https://api.internal/privacy').then((r: any) => r.json()) : null; }
 } catch { /* backend offline */ }
 ---
 <MainLayout title="Приватність" loggedIn={loggedIn}>

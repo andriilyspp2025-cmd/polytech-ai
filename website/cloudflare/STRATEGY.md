@@ -70,15 +70,17 @@ npx wrangler r2 object put polytech-kb/index.json --file ../rag/index/polytech-i
 
 See `worker/` for a minimal deployable API Worker used for the test deployment.
 
-## Deployment status (2026-12-03) — LIVE
+## Deployment status (2026-12-03) — BOTH LIVE
 
-- **Public URL:** `https://polytech-ai-api.aleksandrukzakhar.workers.dev` (version id `758ffc55-…`), deployed with `wrangler deploy` using an account API token.
-- Verified against the live URL: `/health` (RAG 89 chunks), `/privacy`, HSTS/nosniff/X-Frame-Options headers, gmail login → 401, `@lpnu.ua` login → session, `/chat` without token → 401, `/chat` RAG answer with lpnu.ua sources + `kb_search` tool trace, **E2E-encrypted prompt round-trip** (HKDF-SHA256(session) + AES-256-GCM), rate limit → 429 after quota.
-- KV namespace `polytech-kv` created (id in `worker/wrangler.toml`) — backs rate limiting and sessions.
-- R2 bucket `polytech-kb` not enabled on the account (dashboard opt-in, error 10042) — the worker bundles `src/polytech-index.json`, so R2 is optional; enable later and uncomment the `KB` binding.
-- LLM on the worker: `MOCK=1` for the test deploy (no AI billing); set `MOCK=0` and `LLM_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast` for real inference on Workers AI.
+- **Website (Astro on Workers):** `https://polytech-ai-web.aleksandrukzakhar.workers.dev`
+- **API worker:** `https://polytech-ai-api.aleksandrukzakhar.workers.dev`
+- The website calls the API through a **service binding** (`[[services]] binding="API" service="polytech-ai-api"` in `website/frontend/wrangler.toml`) — public worker-to-worker fetch is blocked by the edge (error 1042). `BACKEND_URL` stays as fallback for non-Cloudflare hosting.
+- Deployed with `wrangler deploy` + account API token (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` in the gitignored root `.env`). Frontend `BACKEND_URL` is baked at build time.
+- Verified live on the website: gmail login rejected (@lpnu.ua only), login → httpOnly Secure cookie + sessionStorage token, chat page, HTMX chat with RAG sources from lpnu.ua, **E2E-encrypted prompt round-trip**, security headers (HSTS/CSP/XFO), privacy page.
+- API worker verified live: /health (RAG 89 chunks), 401s, rate-limit 429, E2E chat.
+- R2 bucket `polytech-kb` still dashboard-disabled (error 10042) — KB index is bundled in the worker instead.
 
-## Test deployment history
+## Test deployment (done 2026-12-02)
 
 - `npx wrangler deploy --dry-run` — build passes, bindings resolve.
 - `npx wrangler dev --local --port 8787` (miniflare) — full e2e green before the public deploy.

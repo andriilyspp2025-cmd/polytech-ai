@@ -1,11 +1,17 @@
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 import node from '@astrojs/node';
 
 // Lightweight SSR: Astro renders pages server-side, HTMX swaps HTML fragments.
-// No React/Vue — just Astro components + htmx + a few lines of vanilla JS.
+// Default target = Cloudflare Workers; set ASTRO_ADAPTER=node for Docker/Node.
+const adapter =
+  process.env.ASTRO_ADAPTER === 'node'
+    ? node({ mode: 'standalone' })
+    : cloudflare();
+
 export default defineConfig({
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter,
   server: { port: 4321, host: '127.0.0.1' },
   security: {
     // trust these Host headers so CSRF origin checks compare against the real host:port
@@ -18,5 +24,10 @@ export default defineConfig({
   },
   vite: {
     ssr: { noExternal: ['htmx.org'] },
+    // bake BACKEND_URL into the bundle at build time (Workers have no runtime process.env unless flagged)
+    define: {
+      'process.env.BACKEND_URL': JSON.stringify(process.env.BACKEND_URL || 'http://localhost:3000'),
+      'import.meta.env.BACKEND_URL': JSON.stringify(process.env.BACKEND_URL || 'http://localhost:3000'),
+    },
   },
 });

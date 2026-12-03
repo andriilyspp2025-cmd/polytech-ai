@@ -1,8 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getSessionToken } from '../../lib/backend';
+import { backendChat, getSessionToken, getApiFetcher } from '../../lib/backend';
 import { renderAnswer, esc } from '../../lib/render';
-
-const BACKEND_URL = (import.meta.env.BACKEND_URL || process.env.BACKEND_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 /**
  * HTMX endpoint. If the browser sent an E2E-encrypted prompt (`enc`), the
@@ -23,13 +21,8 @@ export const POST: APIRoute = async (Astro) => {
   const encRaw = String(fd.get('enc') || '').trim();
   if (!message && !encRaw) return new Response('', { status: 204 });
 
-  const body: Record<string, unknown> = encRaw ? { enc: JSON.parse(encRaw) } : { message };
-  const res = await fetch(`${BACKEND_URL}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'Cache-Control': 'no-store' },
-    body: JSON.stringify(body),
-  });
-  const data: any = await res.json().catch(() => ({}));
+  const res = await backendChat(token, message, [], getApiFetcher(Astro), encRaw || undefined);
+  const data: any = res.data;
   if (!res.ok) {
     return new Response(`<div class="msg ai">⚠️ ${esc(data?.error || `Помилка ${res.status}`)}</div>`, {
       status: 200,
@@ -51,15 +44,14 @@ export const POST: APIRoute = async (Astro) => {
   }
 
   // plaintext fallback (E2E_ENFORCE=false)
-  const d = data;
-  const sources = (d.sources || [])
+  const sources = (data.sources || [])
     .map((s: string) => `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s)}</a>`)
     .join('<br/>');
-  const tools = (d.toolCalls || []).map((t: any) => `<code>${esc(t.name)}</code>`).join(' ');
+  const tools = (data.toolCalls || []).map((t: any) => `<code>${esc(t.name)}</code>`).join(' ');
   const html = `
     <div class="msg user">${esc(message)}</div>
     <div class="msg ai">
-      ${renderAnswer(d.answer || '')}
+      ${renderAnswer(data.answer || '')}
       ${sources ? `<div class="sources"><b>Джерела:</b><br/>${sources}</div>` : ''}
       ${tools ? `<div class="tools">інструменти агента: ${tools}</div>` : ''}
     </div>`;
