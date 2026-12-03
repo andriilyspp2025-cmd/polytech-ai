@@ -323,7 +323,8 @@ app.post('/chat', async (c) => {
     // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
     for (let i = 0; i < 6; i++) {
       // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
-      const res = await runChat(c.env, { maxTokens: 2048, messages, tools: WEB_TOOLS });
+      const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
+      const res = await runChat(c.env, { maxTokens, messages, tools: WEB_TOOLS });
       const content = res.content || '';
       const tcs = res.toolCalls;
       if (!tcs.length) { answer = content || '(порожня відповідь моделі)'; break; }
@@ -344,7 +345,7 @@ app.post('/chat', async (c) => {
       if (i === 5) {
         // out of iterations: force one final answer without tools
         const fin = await runChat(c.env, {
-          maxTokens: 2048,
+          maxTokens,
           messages: [...messages, { role: 'user', content: 'Дай фінальну відповідь студенту на основі зібраних джерел. Якщо точних дат не знайдено — скажи чесно і дай посилання, де їх шукати.' }],
         });
         answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';

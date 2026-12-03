@@ -50,20 +50,22 @@ async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[
 
 async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number }): Promise<LlmResult> {
   const model = env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
-  const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.NVIDIA_API_KEY || env.NVIDIA_API}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: opts.messages,
-      max_tokens: opts.maxTokens,
-      temperature: 0.3,
-      ...(opts.tools?.length ? { tools: opts.tools, tool_choice: 'auto' } : {}),
-    }),
+  const body = JSON.stringify({
+    model,
+    messages: opts.messages,
+    max_tokens: opts.maxTokens,
+    temperature: 0.3,
+    ...(opts.tools?.length ? { tools: opts.tools, tool_choice: 'auto' } : {}),
   });
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${env.NVIDIA_API_KEY || env.NVIDIA_API}` };
+  // free tier is rate-limited and reasoning calls are slow: retry once on 429/5xx/524
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', headers, body }).catch(() => null);
+    if (res && (res.ok || (res.status !== 429 && res.status < 500))) break;
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 5000));
+  }
+  if (!res) throw new Error('NVIDIA LLM: network error');
   if (!res.ok) {
     const err = await res.text().catch(() => '');
     throw new Error(`NVIDIA LLM HTTP ${res.status}: ${err.slice(0, 300)}`);
