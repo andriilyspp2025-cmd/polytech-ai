@@ -19,11 +19,11 @@
    wrangler secret put NVIDIA_API_KEY --env preview
    # у wrangler.toml [env.preview.vars]:
    #   LLM_BACKEND = "nvidia"
-   #   NVIDIA_MODEL = "meta/llama-3.3-70b-instruct"
+   #   NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b"  # Mistral Large 4 (reasoning) — free on build.nvidia.com
    ```
    Без `NVIDIA_API_KEY` worker автоматично відкочується на Workers AI. Промпти йдуть до NVIDIA лише як вхід генерації відповіді (провайдер не тренується на них і не зберігає — див. privacy policy, §6).
 3. **NestJS backend** (альтернативний деплой): будь-який OpenAI-compatible endpoint через
-   `LLM_BASE_URL=https://integrate.api.nvidia.com/v1`, `LLM_API_KEY=nvapi-…`, `LLM_MODEL=meta/llama-3.3-70b-instruct`.
+   `LLM_BASE_URL=https://integrate.api.nvidia.com/v1`, `LLM_API_KEY=nvapi-…`, `LLM_MODEL=mistralai/mistral-large-4-1t-a52b`.
 
 ## Secrets (wrangler secret put --env preview|prod)
 `NVIDIA_API_KEY`, `RESEND_API` / `MAIL_WEBHOOK_URL`+`MAIL_WEBHOOK_TOKEN` (OTP-листи), `PQC_KEM_SK`/`PQC_SIG_SK` (опціонально; інакше генеруються в KV).

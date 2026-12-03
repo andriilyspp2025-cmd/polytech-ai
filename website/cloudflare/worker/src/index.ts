@@ -311,7 +311,7 @@ app.post('/chat', async (c) => {
 
   let answer: string;
   const toolCalls = [{ name: 'kb_search', args: { query: message, k: parseInt(c.env.RAG_TOP_K || '6', 10) }, ok: true }];
-  const hasLlm = !!c.env.AI || (String(c.env.LLM_BACKEND || '').toLowerCase() === 'nvidia' && !!c.env.NVIDIA_API_KEY);
+  const hasLlm = !!c.env.AI || (String(c.env.LLM_BACKEND || '').toLowerCase() === 'nvidia' && !!(c.env.NVIDIA_API_KEY || c.env.NVIDIA_API));
   if (c.env.MOCK === '1' || !hasLlm) {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
