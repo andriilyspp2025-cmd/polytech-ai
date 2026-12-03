@@ -333,8 +333,11 @@ app.post('/chat', async (c) => {
       { role: 'user', content: message },
     ];
     // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
+    // iteration cap is env-driven (LLM_TOOL_ITERATIONS) so slow reasoning models
+    // on free tiers stay under the edge timeout
+    const maxIter = parseInt(c.env.LLM_TOOL_ITERATIONS || '6', 10);
     try {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < maxIter; i++) {
       // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
       const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
       const res = await runChat(c.env, { maxTokens, messages, tools: WEB_TOOLS });
@@ -355,7 +358,7 @@ app.post('/chat', async (c) => {
         toolCalls.push({ name: tc.function.name, args, ok: true, resultPreview: out.slice(0, 300) });
         messages.push({ role: 'tool', tool_call_id: tc.id, name: tc.function.name, content: out.slice(0, 24000) });
       }
-      if (i === 5) {
+      if (i === maxIter - 1) {
         // out of iterations: force one final answer without tools
         const fin = await runChat(c.env, {
           maxTokens,
