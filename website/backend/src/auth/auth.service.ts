@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
 import { createHash, randomBytes, createPublicKey, verify as cryptoVerify } from 'crypto';
@@ -88,9 +88,14 @@ export class AuthService {
       }).catch(() => null);
       mailed = mailed || !!r?.ok;
     }
+    const mailerConfigured = !!(mailer || resendKey);
     if (mailed) {
       // real mail sent → never expose the code in the response
       return { ok: true, email: valid, mailed: true, expiresInSec: 600 };
+    }
+    if (mailerConfigured) {
+      // mailer configured but delivery failed — do NOT leak the code
+      throw new InternalServerErrorException('Mail delivery failed — cannot send verification code. Try again later.');
     }
     console.warn(`[auth] DEV verification code for ${valid}: ${code} (set MAIL_WEBHOOK_URL or RESEND_API to send real mail)`);
     return { ok: true, email: valid, devCode: code, expiresInSec: 600 };

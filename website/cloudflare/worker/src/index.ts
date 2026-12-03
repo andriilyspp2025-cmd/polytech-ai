@@ -181,9 +181,14 @@ app.post('/auth/request-code', async (c) => {
   } else {
     (globalThis as any).__OTP = { email, hash: sha256(code) };
   }
+  const mailerConfigured = !!(c.env.MAIL_WEBHOOK_URL || c.env.RESEND_API || c.env.RESEND_API_KEY);
   const mailed = await sendOtpMail(c.env, email, code);
-  // devCode is exposed ONLY when no mailer is configured (local dev / dry-run)
-  return c.json({ ok: true, email, mailed, ...(mailed ? {} : { devCode: code }), expiresInSec: 600 });
+  if (mailerConfigured && !mailed) {
+    // a mailer is configured but delivery failed — never fall back to exposing the code
+    return c.json({ error: 'Mail delivery failed — cannot send verification code. Try again later.' }, 502);
+  }
+  // devCode is exposed ONLY when no mailer is configured at all (local dev / dry-run)
+  return c.json({ ok: true, email, mailed, ...(mailerConfigured ? {} : { devCode: code }), expiresInSec: 600 });
 });
 
 /** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */
