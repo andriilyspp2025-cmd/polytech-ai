@@ -5,9 +5,9 @@ const loggedIn = !!getSessionToken(Astro);
 ---
 <MainLayout title="Головна" loggedIn={loggedIn}>
   <section class="hero container">
-    <span class="badge">Лише для @lpnu.ua</span>
+    <div class="rule"></div>
     <h1>Polytech AI</h1>
-    <p class="lead">Асистент студентів НУЛП: розклад, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету.</p>
+    <p class="lead">Асистент студентів НУЛП: розклад, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету. Доступ лише для @lpnu.ua.</p>
     <a class="btn" href={loggedIn ? '/chat' : '/login'}>{loggedIn ? 'До чату →' : 'Увійти через @lpnu.ua'}</a>
     <div class="hero-points">
       <span><i></i>Відповіді з бази знань lpnu.ua</span>
