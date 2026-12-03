@@ -70,16 +70,16 @@ npx wrangler r2 object put polytech-kb/index.json --file ../rag/index/polytech-i
 
 See `worker/` for a minimal deployable API Worker used for the test deployment.
 
-## Test deployment (done 2026-12-02)
+## Deployment status (2026-12-03) — LIVE
+
+- **Public URL:** `https://polytech-ai-api.aleksandrukzakhar.workers.dev` (version id `758ffc55-…`), deployed with `wrangler deploy` using an account API token.
+- Verified against the live URL: `/health` (RAG 89 chunks), `/privacy`, HSTS/nosniff/X-Frame-Options headers, gmail login → 401, `@lpnu.ua` login → session, `/chat` without token → 401, `/chat` RAG answer with lpnu.ua sources + `kb_search` tool trace, **E2E-encrypted prompt round-trip** (HKDF-SHA256(session) + AES-256-GCM), rate limit → 429 after quota.
+- KV namespace `polytech-kv` created (id in `worker/wrangler.toml`) — backs rate limiting and sessions.
+- R2 bucket `polytech-kb` not enabled on the account (dashboard opt-in, error 10042) — the worker bundles `src/polytech-index.json`, so R2 is optional; enable later and uncomment the `KB` binding.
+- LLM on the worker: `MOCK=1` for the test deploy (no AI billing); set `MOCK=0` and `LLM_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast` for real inference on Workers AI.
+
+## Test deployment history
 
 - `npx wrangler deploy --dry-run` — build passes, bindings resolve.
-- `npx wrangler dev --local --port 8787` (miniflare, same runtime) — verified:
-  `/health` (RAG 89 chunks), `/privacy`, gmail login → 401, `@lpnu.ua` login → token,
-  `/chat` without token → 401, `/chat` RAG+mock answer with lpnu.ua sources,
-  **E2E-encrypted prompt round-trip** (HKDF+AES-256-GCM), secure headers present.
-- Public `*.workers.dev` deploy needs a one-time subdomain registration in the
-  Cloudflare dashboard (OAuth tokens can't call that endpoint): then
-  `npx wrangler deploy` works as-is. R2 bucket `polytech-kb` likewise needs the
-  dashboard opt-in; until then the worker bundles `src/polytech-index.json`.
-- KV namespace `polytech-kv` created (id in `worker/wrangler.toml`) — used for
-  rate limiting and sessions in dev/prod.
+- `npx wrangler dev --local --port 8787` (miniflare) — full e2e green before the public deploy.
+- Note: registering a *custom* workers.dev subdomain is dashboard-only; the account's default `<user>.workers.dev` subdomain worked directly with the API token.
