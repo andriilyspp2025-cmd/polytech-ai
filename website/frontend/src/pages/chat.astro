@@ -18,27 +18,43 @@ if (!token) return Astro.redirect('/login');
 
     <section class="chat-main">
       <div id="messages">
-        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — помічник студентів ЛПНУ. Питай про розклад, вибіркові дисципліни, гуртожиток, стипендію, Erasmus+, сесію… Відповідаю з посиланнями на офіційні джерела. 🔒 Повідомлення шифруються у браузері до відправки.</div>
+        <div class="msg ai">Вітаю! Я <b>Polytech AI</b> — помічник студентів ЛПНУ. Питай про розклад, вибіркові (КН, СВР — я розумію 😉), гуртожиток, стипендію, Erasmus+, сесію… 🔒 Повідомлення шифруються у браузері до відправки.</div>
       </div>
+      <div id="typing" class="typing-dots htmx-indicator" aria-hidden="true"><span></span><span></span><span></span><em>Polytech AI думає</em></div>
       <form class="chat-form"
             id="chat-form"
             hx-post="/api/chat"
             hx-target="#messages"
             hx-swap="beforeend scroll:#messages:bottom"
-            hx-indicator="#spinner">
+            hx-indicator="#typing">
         <textarea id="msg-input" name="message" placeholder="Запитання українською або англійською… (буде зашифровано у браузері)" required autofocus></textarea>
         <button class="btn" type="submit">➤</button>
       </form>
-      <div id="spinner" class="htmx-indicator" style="padding:0 14px 10px"><span class="typing">Polytech AI думає…</span></div>
     </section>
   </div>
 
   <script>
-    import { encryptText, decryptText, renderSafe } from '../lib/crypto';
+    import { encryptText, decryptText, renderSafe, escHtml } from '../lib/crypto';
 
-    // 1) Encrypt the prompt in the browser before HTMX sends it
+    const messages = document.getElementById('messages')!;
+    const input = document.getElementById('msg-input') as HTMLTextAreaElement;
+
+    // 1) Show the user's message IMMEDIATELY on submit (before the response arrives)
+    document.body.addEventListener('htmx:beforeRequest', (e: any) => {
+      if (e.detail.elt?.id !== 'chat-form') return;
+      const msg = input.value.trim();
+      if (!msg) return;
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.textContent = msg;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    });
+
+    // 2) Encrypt the prompt in the browser before HTMX sends it
     document.body.addEventListener('htmx:configRequest', async (e: any) => {
-      const msg = (document.getElementById('msg-input') as HTMLTextAreaElement)?.value?.trim();
+      if (e.detail.elt?.id !== 'chat-form') return;
+      const msg = input.value.trim();
       if (msg && e.detail.parameters) {
         const enc = await encryptText(msg);
         e.detail.parameters.enc = JSON.stringify(enc);
@@ -50,25 +66,19 @@ if (!token) return Astro.redirect('/login');
       f?.reset();
     });
 
-    // 2) Decrypt server-returned ciphertext bubbles before they enter the DOM
+    // 3) Decrypt the server-returned ciphertext bubble before it enters the DOM
     document.body.addEventListener('htmx:beforeSwap', async (e: any) => {
-      const frag: DocumentFragment = e.detail.fragment ?? e.detail.serverResponse;
-      const nodes = Array.from((e.detail.target ?? document).querySelectorAll?.('[data-enc],[data-enc-user]') || []);
-      const all = Array.from((frag as any).querySelectorAll?.('[data-enc],[data-enc-user]') || []);
-      for (const el of all as HTMLElement[]) {
+      const frag = e.detail.fragment ?? e.detail.serverResponse;
+      const els = Array.from((frag as any).querySelectorAll?.('[data-enc]') || []);
+      for (const el of els as HTMLElement[]) {
         try {
-          if (el.dataset.enc) {
-            const blob = JSON.parse(atob(el.dataset.enc));
-            const payload = JSON.parse(await decryptText(blob));
-            const sources = (payload.sources || [])
-              .map((s: string) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`)
-              .join('<br/>');
-            el.innerHTML = renderSafe(payload.answer || '') +
-              (sources ? `<div class="sources"><b>Джерела:</b><br/>${sources}</div>` : '');
-          } else if (el.dataset.encUser) {
-            const blob = JSON.parse(atob(el.dataset.encUser));
-            el.textContent = await decryptText(blob);
-          }
+          const blob = JSON.parse(atob(el.dataset.enc!));
+          const payload = JSON.parse(await decryptText(blob));
+          const n = (payload.sources || []).length;
+          const sourcesHtml = n
+            ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
+            : '';
+          el.innerHTML = renderSafe(payload.answer || '') + sourcesHtml;
         } catch {
           el.textContent = '⚠️ не вдалося розшифрувати';
         }

@@ -31,29 +31,25 @@ export const POST: APIRoute = async (Astro) => {
   }
 
   if (data.enc) {
-    // E2E path: ship ciphertext to the browser; client JS decrypts on beforeSwap
+    // E2E path: only the AI bubble ships (user bubble was rendered instantly client-side);
+    // the answer stays ciphertext until the browser decrypts it on beforeSwap
     const encB64 = btoa(JSON.stringify(data.enc));
-    const userEnc = encRaw ? btoa(encRaw) : '';
-    const html = `
-      <div class="msg user" data-enc-user="${esc(userEnc)}">🔒 …</div>
-      <div class="msg ai" data-enc="${esc(encB64)}">🔒 розшифровка…</div>`;
+    const html = `<div class="msg ai" data-enc="${esc(encB64)}">🔒 розшифровка…</div>`;
     return new Response(html, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
 
-  // plaintext fallback (E2E_ENFORCE=false)
-  const sources = (data.sources || [])
-    .map((s: string) => `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s)}</a>`)
-    .join('<br/>');
-  const tools = (data.toolCalls || []).map((t: any) => `<code>${esc(t.name)}</code>`).join(' ');
+  // plaintext fallback (E2E_ENFORCE=false): sources collapsed, no tool trace shown
+  const srcs: string[] = data.sources || [];
+  const sources = srcs.length
+    ? `<details class="sources"><summary>Джерела (${srcs.length})</summary>${srcs.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s)}</a>`).join('')}</details>`
+    : '';
   const html = `
-    <div class="msg user">${esc(message)}</div>
     <div class="msg ai">
       ${renderAnswer(data.answer || '')}
-      ${sources ? `<div class="sources"><b>Джерела:</b><br/>${sources}</div>` : ''}
-      ${tools ? `<div class="tools">інструменти агента: ${tools}</div>` : ''}
+      ${sources}
     </div>`;
   return new Response(html, {
     status: 200,
