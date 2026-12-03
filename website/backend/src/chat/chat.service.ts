@@ -8,6 +8,9 @@ import { Message } from '../database/entities/message.entity';
 import { ChatDto } from './dto/chat.dto';
 import { config } from '../config';
 import { deriveKey, decrypt, encrypt, toStored, EncBlob } from '../common/e2e';
+import {
+  KEM_ALG, getServerKeys, kemDecapsulate, deriveKeyV2, unb64, canonicalEncBlob, signCanonical,
+} from '../common/pqc';
 
 /**
  * Chat orchestration with E2E-encrypted prompts:
@@ -27,18 +30,33 @@ export class ChatService {
   ) {}
 
   async chat(user: User, token: string, dto: ChatDto) {
-    const key = deriveKey(token);
+    let key = deriveKey(token);
+    let isV2 = false;
 
     let message: string;
-    if (dto.enc) {
+    if (dto.enc && dto.pqc?.alg === KEM_ALG) {
+      // Post-quantum hybrid v2: ML-KEM-768 + HKDF + AES-256-GCM
+      const serverKeys = getServerKeys();
+      try {
+        const pqSecret = kemDecapsulate(serverKeys.kemSk, dto.pqc.ct);
+        key = deriveKeyV2(token, pqSecret, unb64(dto.pqc.ct));
+        message = decrypt(key, dto.enc as EncBlob);
+        isV2 = true;
+      } catch {
+        throw new BadRequestException('Cannot decrypt prompt (PQC v2)');
+      }
+    } else if (dto.enc) {
+      if (config.e2e.pqcEnforce) {
+        throw new BadRequestException('E2E_PQC_ENFORCE=true: send pqc (ML-KEM-768) together with enc');
+      }
       try {
         message = decrypt(key, dto.enc as EncBlob);
       } catch {
         throw new BadRequestException('Cannot decrypt prompt (bad key or tampered payload)');
       }
     } else {
-      if (config.e2e.enforce) {
-        throw new BadRequestException('E2E_ENFORCE=true: send the prompt encrypted (enc field)');
+      if (config.e2e.enforce || config.e2e.pqcEnforce) {
+        throw new BadRequestException('Encrypted prompt required (enc' + (config.e2e.pqcEnforce ? ' + pqc' : '') + ')');
       }
       message = dto.message || '';
     }
@@ -61,7 +79,13 @@ export class ChatService {
       lang: effectiveLang,
       saved: user.saveHistory,
     };
-    // encrypted in → encrypted out; plaintext in → plaintext out (E2E_ENFORCE gates the latter)
+    // encrypted in → encrypted out; v2 responses are additionally ML-DSA-65-signed;
+    // plaintext in → plaintext out (E2E_ENFORCE gates the latter)
+    if (isV2) {
+      const enc = encrypt(key, JSON.stringify(payload));
+      const sig = signCanonical(getServerKeys().sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+      return { v: 2, enc, sig, sigAlg: 'ML-DSA-65' };
+    }
     return dto.enc ? { enc: encrypt(key, JSON.stringify(payload)) } : payload;
   }
 

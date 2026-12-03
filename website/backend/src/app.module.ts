@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
 import { RagModule } from './rag/rag.module';
 import { HealthController } from './health/health.controller';
+import { PqcController } from './pqc/pqc.controller';
 import { AuditInterceptor } from './common/audit.interceptor';
 
 @Module({
@@ -32,7 +33,7 @@ import { AuditInterceptor } from './common/audit.interceptor';
     AuthModule,
     ChatModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, PqcController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
 })
 export class AppModule {}

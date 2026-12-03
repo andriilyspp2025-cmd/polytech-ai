@@ -4,6 +4,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
 import { offTopicReply } from './scope';
+import {
+  KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
+  canonicalEncBlob, signCanonical, unb64,
+} from './pqc';
 
 /**
  * Polytech AI API Worker (Hono on Cloudflare Workers).
@@ -24,6 +28,10 @@ interface Env {
   PROMPT_PATH?: string;
   ASSETS?: Fetcher;
   MOCK?: string;
+  /** Post-quantum E2E v2: ML-KEM-768 + ML-DSA-65 server keys (b64 secret keys) and enforcement flag. */
+  PQC_KEM_SK?: string;
+  PQC_SIG_SK?: string;
+  E2E_PQC_ENFORCE?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -84,13 +92,21 @@ app.get('/privacy', (c) =>
   c.json({
     data_collected: ['@lpnu.ua email (access control only)'],
     conversations_stored: false,
-    e2e_prompt_encryption: 'AES-256-GCM, key=HKDF-SHA256(sessionToken)',
+    e2e_prompt_encryption:
+      'hybrid PQC v2: ML-KEM-768 + HKDF-SHA256 + AES-256-GCM, responses signed with ML-DSA-65 (v1 AES-256-GCM fallback)',
+    pqc: { kem: KEM_ALG, sig: 'ML-DSA-65' },
     retention_days: 0,
     allowed_domains: allowedDomains(c.env),
     llm: 'Workers AI (in-Cloudflare) or configured endpoint',
     legislation: ['GDPR (EU)', "Закон України «Про захист персональних даних»"],
   }),
 );
+
+/** Public post-quantum keys (ML-KEM-768 KEM + ML-DSA-65 signature) for the E2E v2 handshake. */
+app.get('/pqc/keys', async (c) => {
+  const keys = await loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK });
+  return c.json(publicKeysJson(keys));
+});
 
 app.post('/auth/login', async (c) => {
   if (!(await rateLimit(c.env, 'login', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
@@ -164,15 +180,45 @@ app.post('/chat', async (c) => {
   if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
 
   const body = await c.req.json().catch(() => ({}));
-  const key = deriveKey(token);
+  let key = deriveKey(token);
   let message: string;
-  if (body.enc) {
+  let isV2 = false;
+  let serverKeys: Awaited<ReturnType<typeof loadServerKeys>> | null = null;
+
+  if (body.enc && body.pqc?.alg === KEM_ALG && typeof body.pqc?.ct === 'string') {
+    // Post-quantum hybrid v2: ML-KEM-768 encapsulation + HKDF + AES-256-GCM
+    serverKeys = await loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK });
+    try {
+      const pqSecret = kemDecapsulate(serverKeys.kemSk, body.pqc.ct);
+      key = deriveKeyV2(token, pqSecret, unb64(body.pqc.ct));
+      message = decrypt(key, body.enc as EncBlob);
+      isV2 = true;
+    } catch {
+      return c.json({ error: 'Cannot decrypt prompt (PQC v2)' }, 400);
+    }
+  } else if (body.enc) {
+    if (c.env.E2E_PQC_ENFORCE === 'true') {
+      return c.json({ error: 'E2E_PQC_ENFORCE=true: send pqc:{alg:"ML-KEM-768", ct} with enc' }, 400);
+    }
     try { message = decrypt(key, body.enc as EncBlob); } catch { return c.json({ error: 'Cannot decrypt prompt' }, 400); }
   } else {
-    if (c.env.E2E_ENFORCE === 'true') return c.json({ error: 'E2E_ENFORCE=true: send the prompt encrypted (enc)' }, 400);
+    if (c.env.E2E_ENFORCE === 'true' || c.env.E2E_PQC_ENFORCE === 'true') {
+      return c.json({ error: 'Encrypted prompt required (enc' + (c.env.E2E_PQC_ENFORCE === 'true' ? ' + pqc' : '') + ')' }, 400);
+    }
     message = String(body.message || '');
   }
   if (!message.trim()) return c.json({ error: 'message is required' }, 400);
+
+  /** Encrypt (and, for v2, ML-DSA-65-sign) the JSON payload back to the client. */
+  const respond = (payloadObj: object) => {
+    const payload = JSON.stringify(payloadObj);
+    if (isV2 && serverKeys) {
+      const enc = encrypt(key, payload);
+      const sig = signCanonical(serverKeys.sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+      return c.json({ v: 2, enc, sig, sigAlg: 'ML-DSA-65' });
+    }
+    return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+  };
 
   const lang = detectLang(message);
 
@@ -180,8 +226,7 @@ app.post('/chat', async (c) => {
   // The system prompt (§3) enforces the same rule for ambiguous cases.
   const declined = offTopicReply(message, lang);
   if (declined) {
-    const payload = JSON.stringify({ answer: declined, sources: [], toolCalls: [], lang });
-    return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+    return respond({ answer: declined, sources: [], toolCalls: [], lang });
   }
 
   const index = await loadIndex(c.env);
@@ -205,8 +250,7 @@ app.post('/chat', async (c) => {
     answer = (res as any).response || JSON.stringify(res);
   }
 
-  const payload = JSON.stringify({ answer, sources, toolCalls, lang });
-  return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
+  return respond({ answer, sources, toolCalls, lang });
 });
 
 export default app;

@@ -15,3 +15,6 @@ config/local.json
 
 # OS
 .DS_Store
+
+# local wrangler/miniflare state
+.wrangler/

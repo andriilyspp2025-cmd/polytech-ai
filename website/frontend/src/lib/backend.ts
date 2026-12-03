@@ -26,7 +26,16 @@ export async function backendLogin(email: string, fetcher?: any) {
   return { ok: res.ok, status: res.status, data };
 }
 
-export async function backendChat(token: string, message: string, history: Array<{ role: string; content: string }> = [], fetcher?: any, enc?: string) {
+export async function backendChat(
+  token: string,
+  message: string,
+  history: Array<{ role: string; content: string }> = [],
+  fetcher?: any,
+  enc?: string,
+  pqc?: string,
+) {
+  const body: any = enc ? { enc: JSON.parse(enc) } : { message, history: history.slice(-8) };
+  if (enc && pqc) body.pqc = JSON.parse(pqc); // post-quantum v2 envelope (ML-KEM-768)
   const res = await apiFetch(fetcher, '/chat', {
     method: 'POST',
     headers: {
@@ -34,8 +43,15 @@ export async function backendChat(token: string, message: string, history: Array
       Authorization: `Bearer ${token}`,
       'Cache-Control': 'no-store',
     },
-    body: JSON.stringify(enc ? { enc: JSON.parse(enc) } : { message, history: history.slice(-8) }),
+    body: JSON.stringify(body),
   });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+/** Server public PQC keys (ML-KEM-768 KEM + ML-DSA-65 signature) for the E2E v2 handshake. */
+export async function backendPqcKeys(fetcher?: any) {
+  const res = await apiFetch(fetcher, '/pqc/keys', { headers: { 'Cache-Control': 'no-store' } });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
 }

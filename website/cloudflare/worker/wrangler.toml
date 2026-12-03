@@ -24,6 +24,10 @@ id = "7554ee6a95094f139c6a99fd7122e2e1"
 ALLOWED_DOMAINS = "lpnu.ua"
 LLM_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 E2E_ENFORCE = "false"
+# Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed). When "true",
+# /chat requires the pqc envelope. Server secret keys: PQC_KEM_SK / PQC_SIG_SK (b64),
+# otherwise generated once and kept in KV (pqc:kem:sk / pqc:sig:sk).
+E2E_PQC_ENFORCE = "false"
 RAG_TOP_K = "6"
 MOCK = "0"   # test deployment: exercise the agent loop without billing Workers AI
 # system prompt bundled as asset (see assets config below)

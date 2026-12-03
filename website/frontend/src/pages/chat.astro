@@ -33,11 +33,18 @@ if (!token) return Astro.redirect('/login');
   </div>
 
   <script>
-    import { encryptText, decryptText, renderSafe } from '../lib/crypto';
+    import { encryptText, decryptText, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
+    import { fetchPqcKeys } from '../lib/pqc';
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
     const greet = document.getElementById('greet');
+
+    // Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed responses).
+    // Falls back to v1 (HKDF + AES-GCM) if the server exposes no PQC keys.
+    let pqcKeys: any = null;
+    let pendingV2: { ct: string; secret: Uint8Array } | null = null;
+    fetchPqcKeys().then((k) => { pqcKeys = k; });
 
     // suggestion chips fill the input
     document.querySelectorAll('.chip').forEach((b) =>
@@ -68,13 +75,21 @@ if (!token) return Astro.redirect('/login');
       input.style.height = 'auto';
     });
 
-    // 2) Encrypt the prompt in the browser before HTMX sends it
+    // 2) Encrypt the prompt in the browser before HTMX sends it (PQC v2 when available)
     document.body.addEventListener('htmx:configRequest', async (e: any) => {
       if (e.detail.elt?.id !== 'chat-form') return;
       const msg = input.value.trim();
       if (msg && e.detail.parameters) {
-        const enc = await encryptText(msg);
-        e.detail.parameters.enc = JSON.stringify(enc);
+        if (pqcKeys) {
+          const sealed = await encryptTextV2(msg, pqcKeys);
+          e.detail.parameters.enc = JSON.stringify(sealed.enc);
+          e.detail.parameters.pqc = JSON.stringify(sealed.pqc);
+          pendingV2 = { ct: sealed.pqc.ct, secret: sealed.secret };
+        } else {
+          const enc = await encryptText(msg);
+          e.detail.parameters.enc = JSON.stringify(enc);
+          pendingV2 = null;
+        }
         e.detail.parameters.message = ''; // plaintext never leaves the browser
       }
     });
@@ -91,7 +106,11 @@ if (!token) return Astro.redirect('/login');
       for (const el of els as HTMLElement[]) {
         try {
           const blob = JSON.parse(atob(el.dataset.enc!));
-          const payload = JSON.parse(await decryptText(blob));
+          const payload =
+            el.dataset.v === '2' && pqcKeys && pendingV2
+              ? JSON.parse(await decryptTextV2(blob, el.dataset.sig || '', pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
+              : JSON.parse(await decryptText(blob));
+          pendingV2 = null;
           const n = (payload.sources || []).length;
           const sourcesHtml = n
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
