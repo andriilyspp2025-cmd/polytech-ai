@@ -70,6 +70,16 @@ npx wrangler r2 object put polytech-kb/index.json --file ../rag/index/polytech-i
 
 See `worker/` for a minimal deployable API Worker used for the test deployment.
 
+## Deployment status (2026-12-03) — BOTH LIVE
+
+- **Website (Astro on Workers):** `https://polytech-ai-web.aleksandrukzakhar.workers.dev`
+- **API worker:** `https://polytech-ai-api.aleksandrukzakhar.workers.dev`
+- The website calls the API through a **service binding** (`[[services]] binding="API" service="polytech-ai-api"` in `website/frontend/wrangler.toml`) — public worker-to-worker fetch is blocked by the edge (error 1042). `BACKEND_URL` stays as fallback for non-Cloudflare hosting.
+- Deployed with `wrangler deploy` + account API token (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` in the gitignored root `.env`). Frontend `BACKEND_URL` is baked at build time.
+- Verified live on the website: gmail login rejected (@lpnu.ua only), login → httpOnly Secure cookie + sessionStorage token, chat page, HTMX chat with RAG sources from lpnu.ua, **E2E-encrypted prompt round-trip**, security headers (HSTS/CSP/XFO), privacy page.
+- API worker verified live: /health (RAG 89 chunks), 401s, rate-limit 429, E2E chat.
+- R2 bucket `polytech-kb` still dashboard-disabled (error 10042) — KB index is bundled in the worker instead.
+
 ## Test deployment (done 2026-12-02)
 
 - `npx wrangler deploy --dry-run` — build passes, bindings resolve.
