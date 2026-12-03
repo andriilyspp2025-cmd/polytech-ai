@@ -6,6 +6,7 @@ import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
 import { offTopicReply } from './scope';
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
 import { WEB_TOOLS, setWebtoolsKV, executeWebTool } from './webtools';
+import { runChat } from './llm';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
   canonicalEncBlob, signCanonical, unb64,
@@ -310,7 +311,8 @@ app.post('/chat', async (c) => {
 
   let answer: string;
   const toolCalls = [{ name: 'kb_search', args: { query: message, k: parseInt(c.env.RAG_TOP_K || '6', 10) }, ok: true }];
-  if (c.env.MOCK === '1' || !c.env.AI) {
+  const hasLlm = !!c.env.AI || (String(c.env.LLM_BACKEND || '').toLowerCase() === 'nvidia' && !!c.env.NVIDIA_API_KEY);
+  if (c.env.MOCK === '1' || !hasLlm) {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
     const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}`;
@@ -320,26 +322,18 @@ app.post('/chat', async (c) => {
     ];
     // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
     for (let i = 0; i < 6; i++) {
-      const res: any = await c.env.AI.run(c.env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
-        max_tokens: 2048,
-        messages,
-        tools: WEB_TOOLS,
-      });
-      const msg = res?.choices?.[0]?.message;
-      const content: string = res?.response ?? msg?.content ?? '';
-      const tcs: any[] = res?.tool_calls || msg?.tool_calls || [];
-      if (!tcs.length) { answer = content || JSON.stringify(res); break; }
-      // Normalize tool_calls to the strict ChatCompletion shape Workers AI validates:
-      // every call needs { type:'function', id, function:{ name, arguments } }.
-      const normalized = tcs.map((tc: any, i: number) => ({
+      // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
+      const res = await runChat(c.env, { maxTokens: 2048, messages, tools: WEB_TOOLS });
+      const content = res.content || '';
+      const tcs = res.toolCalls;
+      if (!tcs.length) { answer = content || '(порожня відповідь моделі)'; break; }
+      // strict ChatCompletion shape for the follow-up request (id/type/function required)
+      const normalized = tcs.map((tc) => ({
         type: 'function',
-        id: typeof tc.id === 'string' && tc.id ? tc.id : `call_${i}_${Date.now()}`,
-        function: {
-          name: String(tc.function?.name || tc.name || ''),
-          arguments: typeof tc.function?.arguments === 'string' ? tc.function.arguments : JSON.stringify(tc.function?.arguments ?? tc.arguments ?? {}),
-        },
+        id: tc.id,
+        function: { name: tc.name, arguments: tc.arguments },
       }));
-      messages.push({ role: 'assistant', content: content || '', tool_calls: normalized });
+      messages.push({ role: 'assistant', content, tool_calls: normalized });
       for (const tc of normalized) {
         let args: Record<string, unknown> = {};
         try { args = JSON.parse(tc.function.arguments || '{}'); } catch { /* keep {} */ }
@@ -349,11 +343,11 @@ app.post('/chat', async (c) => {
       }
       if (i === 5) {
         // out of iterations: force one final answer without tools
-        const fin: any = await c.env.AI.run(c.env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
-          max_tokens: 2048,
+        const fin = await runChat(c.env, {
+          maxTokens: 2048,
           messages: [...messages, { role: 'user', content: 'Дай фінальну відповідь студенту на основі зібраних джерел. Якщо точних дат не знайдено — скажи чесно і дай посилання, де їх шукати.' }],
         });
-        answer = fin?.choices?.[0]?.message?.content ?? fin?.response ?? content ?? '(досягнуто ліміт ітерацій інструментів)';
+        answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';
       }
     }
   }
