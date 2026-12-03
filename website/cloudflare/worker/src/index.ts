@@ -35,6 +35,7 @@ interface Env {
   /** OTP mail delivery: generic webhook (POST JSON {to,subject,text,code}) and/or Resend. */
   MAIL_WEBHOOK_URL?: string;
   MAIL_WEBHOOK_TOKEN?: string;
+  RESEND_API?: string;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
 }
@@ -143,12 +144,13 @@ async function sendOtpMail(env: Env, to: string, code: string): Promise<boolean>
     }).catch(() => null);
     sent = sent || !!r?.ok;
   }
-  if (env.RESEND_API_KEY) {
+  const resendKey = env.RESEND_API || env.RESEND_API_KEY;
+  if (resendKey) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${resendKey}`,
       },
       body: JSON.stringify({
         from: env.MAIL_FROM || 'Polytech AI <onboarding@resend.dev>',

@@ -47,7 +47,8 @@ binding = "AI"
 name = "polytech-ai-api"
 vars = { ALLOWED_DOMAINS = "lpnu.ua", E2E_ENFORCE = "true" }
 # OTP email in prod/preview: set secrets, e.g.
-#   wrangler secret put RESEND_API_KEY --env prod      (free resend.com key, MAIL_FROM optional)
+#   wrangler secret put RESEND_API --env prod          (free resend.com key, MAIL_FROM optional;
+#                                                       onboarding@resend.dev delivers only to the account email)
 #   wrangler secret put MAIL_WEBHOOK_URL --env prod    (generic JSON webhook {to,subject,text,code})
 #   wrangler secret put MAIL_WEBHOOK_TOKEN --env prod  (optional bearer for the webhook)
 # Without a mailer the code is returned as devCode (dev only).
