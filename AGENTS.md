@@ -1,11 +1,11 @@
 # AGENTS.md — Polytech AI
 
 ## Workflow
-- Never push to `main` directly; work on short, topical branches and open PRs.
-  Branch naming: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>` — one PR per topic
-  (e.g. `feat/pqc-e2e-v2`, `fix/scope-guard`), never a catch-all branch like `feat/post-quantum-e2e`.
-  Merge PRs into `main` (squash or merge commit), then delete the branch (`git push origin --delete <branch>`);
-  keep the remote tidy — only `main` (+ protected default) should remain.
+- Never push to `main` or `develop` directly. Workflow: create a short topical branch
+  `feature/<topic>` (or `fix/<topic>`, `docs/<topic>`, `chore/<topic>`) from `develop`, open a PR
+  **into `develop`**, merge it there and delete the branch; when `develop` is ready, open a PR
+  `develop` → `main` and merge that. Keep the remote tidy — after merging, delete the feature branch
+  (`git push origin --delete <branch>`).
 - Meaningful commits; keep secrets out of git (`.env` is gitignored; use
   `wrangler secret put` for worker secrets).
 
