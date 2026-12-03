@@ -363,6 +363,8 @@ app.post('/chat', async (c) => {
         const fin = await runChat(c.env, {
           maxTokens,
           messages: [...messages, { role: 'user', content: 'Дай фінальну відповідь студенту на основі зібраних джерел. Якщо точних дат не знайдено — скажи чесно і дай посилання, де їх шукати.' }],
+          tools: WEB_TOOLS,
+          toolChoice: 'none', // force a plain answer — small models otherwise emit raw tool-call text
         });
         answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';
       }

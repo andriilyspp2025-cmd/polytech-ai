@@ -35,11 +35,11 @@ function normalizeToolCalls(tcs: any[]): LlmResult['toolCalls'] {
   }));
 }
 
-async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number }): Promise<LlmResult> {
+async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string }): Promise<LlmResult> {
   const res: any = await env.AI.run(env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
     max_tokens: opts.maxTokens,
     messages: opts.messages,
-    ...(opts.tools?.length ? { tools: opts.tools } : {}),
+    ...(opts.tools?.length ? { tools: opts.tools, ...(opts.toolChoice ? { tool_choice: opts.toolChoice } : {}) } : {}),
   });
   const msg = res?.choices?.[0]?.message;
   return {
@@ -48,14 +48,16 @@ async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[
   };
 }
 
-async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number }): Promise<LlmResult> {
+async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string }): Promise<LlmResult> {
   const model = env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
   const body = JSON.stringify({
     model,
     messages: opts.messages,
     max_tokens: opts.maxTokens,
     temperature: 0.3,
-    ...(opts.tools?.length ? { tools: opts.tools, tool_choice: 'auto' } : {}),
+    // tool_choice:'none' forces a plain answer — small reasoning models otherwise
+    // emit raw tool-call text in `content` when no tools are declared
+    ...(opts.tools?.length ? { tools: opts.tools, tool_choice: opts.toolChoice || 'auto' } : {}),
   });
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${env.NVIDIA_API_KEY || env.NVIDIA_API}` };
   // free tier is rate-limited and reasoning calls are slow: retry once on 429/5xx/524
@@ -80,7 +82,7 @@ async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; 
 
 export async function runChat(
   env: any,
-  opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number },
+  opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string },
 ): Promise<LlmResult> {
   const backend = String(env.LLM_BACKEND || 'workers-ai').toLowerCase();
   if (backend === 'nvidia') {
