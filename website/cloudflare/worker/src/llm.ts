@@ -54,7 +54,7 @@ async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; 
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+      Authorization: `Bearer ${env.NVIDIA_API_KEY || env.NVIDIA_API}`,
     },
     body: JSON.stringify({
       model,
@@ -82,7 +82,7 @@ export async function runChat(
 ): Promise<LlmResult> {
   const backend = String(env.LLM_BACKEND || 'workers-ai').toLowerCase();
   if (backend === 'nvidia') {
-    if (env.NVIDIA_API_KEY) return nvidiaChat(env, opts);
+    if (env.NVIDIA_API_KEY || env.NVIDIA_API) return nvidiaChat(env, opts);
     // no key configured — fall back to Workers AI rather than failing
     if (env.AI) return workersAiChat(env, opts);
     throw new Error('LLM_BACKEND=nvidia but NVIDIA_API_KEY is not set and no AI binding');
