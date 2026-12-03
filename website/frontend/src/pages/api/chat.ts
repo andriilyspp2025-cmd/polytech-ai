@@ -37,7 +37,8 @@ export const POST: APIRoute = async (Astro) => {
     // (v2) and decrypts it on beforeSwap
     const encB64 = btoa(JSON.stringify(data.enc));
     const sigAttr = data.v === 2 && data.sig ? ` data-v="2" data-sig="${esc(data.sig)}"` : '';
-    const html = `<div class="msg ai" data-enc="${esc(encB64)}"${sigAttr}>🔒 розшифровка…</div>`;
+    const termAttr = data.terminated ? ' data-terminated="1" data-danger="1"' : '';
+    const html = `<div class="msg ai${data.terminated ? ' danger' : ''}" data-enc="${esc(encB64)}"${sigAttr}${termAttr}>🔒 розшифровка…</div>`;
     return new Response(html, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -50,7 +51,7 @@ export const POST: APIRoute = async (Astro) => {
     ? `<details class="sources"><summary>Джерела (${srcs.length})</summary>${srcs.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s)}</a>`).join('')}</details>`
     : '';
   const html = `
-    <div class="msg ai">
+    <div class="msg ai${data.terminated ? ' danger' : ''}"${data.terminated ? ' data-terminated="1" data-danger="1"' : ''}>
       ${renderAnswer(data.answer || '')}
       ${sources}
     </div>`;

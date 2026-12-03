@@ -45,6 +45,27 @@ if (!token) return Astro.redirect('/login');
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
     const greet = document.getElementById('greet');
 
+    // Danger termination: red banner, lock the chat, revoke the session client-side, redirect.
+    function handleTermination(el: HTMLElement, answer: string) {
+      el.classList.add('danger');
+      el.innerHTML = renderSafe(answer);
+      const overlay = document.createElement('div');
+      overlay.className = 'danger-overlay';
+      overlay.innerHTML = `<div class="danger-card"><h2>⛔ Чат завершено</h2><p>З міркувань безпеки цей діалог припинено, а сесію завершено. Якщо вам потрібна допомога — зверніться за номером <b>112</b> (єдиний номер екстреної допомоги) або <b>102</b> (поліція).</p></div>`;
+      document.body.appendChild(overlay);
+      const form = document.getElementById('chat-form') as HTMLFormElement;
+      form.querySelectorAll('textarea,button').forEach((b) => ((b as any).disabled = true));
+      sessionStorage.removeItem('polytech_token');
+      setTimeout(() => { location.href = '/login?error=' + encodeURIComponent('Сесію завершено з міркувань безпеки.'); }, 4500);
+    }
+    // plaintext path can carry data-terminated directly on the bubble
+    document.body.addEventListener('htmx:beforeSwap', (e: any) => {
+      const frag = e.detail.fragment ?? e.detail.serverResponse;
+      for (const el of Array.from((frag as any).querySelectorAll?.('[data-terminated]') || []) as HTMLElement[]) {
+        handleTermination(el, el.textContent || '');
+      }
+    });
+
     // Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed responses).
     // Falls back to v1 (HKDF + AES-GCM) if the server exposes no PQC keys.
     let pqcKeys: any = null;
@@ -124,6 +145,7 @@ if (!token) return Astro.redirect('/login');
               ? JSON.parse(await decryptTextV2(blob, el.dataset.sig || '', pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
               : JSON.parse(await decryptText(blob));
           pendingV2 = null;
+          if (payload.terminated) handleTermination(el, payload.answer || '');
           const n = (payload.sources || []).length;
           const sourcesHtml = n
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`

@@ -4,6 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
 import { offTopicReply } from './scope';
+import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
   canonicalEncBlob, signCanonical, unb64,
@@ -218,6 +219,9 @@ async function auth(c: any): Promise<string | null> {
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!token) return null;
   if (c.env.KV) {
+    // revoked sessions land on a denylist (KV deletes are eventually consistent,
+    // so a tombstone key is the reliable signal) plus the session key is removed
+    if (await c.env.KV.get(`blocked:sess:${sha256(token)}`)) return null;
     const email = await c.env.KV.get(`sess:${sha256(token)}`);
     if (!email) return null;
   }
@@ -271,6 +275,23 @@ app.post('/chat', async (c) => {
   };
 
   const lang = detectLang(message);
+
+  // DANGER GUARD: harm/illegal requests -> red termination, session revoked, no LLM, no sources.
+  if (isDanger(message)) {
+    if (c.env.KV) {
+      // tombstone (reliable despite KV eventual consistency) + best-effort delete
+      await c.env.KV.put(`blocked:sess:${sha256(token)}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
+      await c.env.KV.delete(`sess:${sha256(token)}`).catch(() => void 0);
+    }
+    const d = dangerReply(lang);
+    return respond({ ...d, sources: [], toolCalls: [], lang });
+  }
+
+  // EXAM/TEST CHEATING: refuse (no termination) — but offer prep help.
+  if (isExamCheat(message)) {
+    const cr = cheatReply(lang);
+    return respond({ ...cr, sources: [], toolCalls: [], lang });
+  }
 
   // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
   // The system prompt (§3) enforces the same rule for ambiguous cases.

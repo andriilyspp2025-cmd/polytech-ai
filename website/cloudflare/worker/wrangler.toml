@@ -43,6 +43,9 @@ name = "polytech-ai-api-preview"
 MOCK = "0"   # real llama-3.3 via Workers AI on preview, so the UI can be tested end-to-end
 [env.preview.ai]
 binding = "AI"
+[[env.preview.kv_namespaces]]
+binding = "KV"
+id = "7554ee6a95094f139c6a99fd7122e2e1"
 [env.prod]
 name = "polytech-ai-api"
 vars = { ALLOWED_DOMAINS = "lpnu.ua", E2E_ENFORCE = "true" }

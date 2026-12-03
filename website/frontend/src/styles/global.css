@@ -132,6 +132,18 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .msg .sources summary { cursor: pointer; font-weight: 600; }
 .msg .sources a { display: block; word-break: break-all; margin-top: 3px; }
 
+/* danger termination */
+.msg.danger { background: #fdecec; border: 1px solid #f5b8b8; color: #8f1d1d; }
+@media (prefers-color-scheme: dark) { .msg.danger { background: #3a1518; border-color: #6e2429; color: #ffb4b4; } }
+.danger-overlay {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: color-mix(in srgb, #8f1d1d 22%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.danger-card { max-width: 460px; margin: 20px; background: var(--panel); border: 2px solid #d92d20; border-radius: var(--r-md); padding: 26px; box-shadow: 0 18px 50px rgba(143, 29, 29, .35); }
+.danger-card h2 { margin: 0 0 10px; color: #b42318; font-size: 21px; }
+.danger-card p { margin: 0; font-size: 14.5px; }
+
 /* greeting: left-aligned on the same axis as the composer below */
 .greet { padding: 9vh 0 4vh; }
 .greet .rule { width: 56px; height: 3px; background: var(--navy); margin: 0 0 24px; border-radius: 2px; }

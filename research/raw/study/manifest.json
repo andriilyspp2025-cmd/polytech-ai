@@ -1,0 +1,107 @@
+{
+  "fetched": [],
+  "programs": [],
+  "subjects": [],
+  "failed": [
+    {
+      "name": "svo0201_edu_process",
+      "url": "https://lpnu.ua/polozhennia-pro-orhanizatsiiu-osvitnoho-protsesu",
+      "code": 0
+    },
+    {
+      "name": "svo0309_semester_control",
+      "url": "https://lpnu.ua/sites/default/files/2020/pages/2028/svo0309polozhennyaproorganizaciyutaprovedennyapotochnogoisemestrovogokontrolyu.pdf",
+      "code": 0
+    },
+    {
+      "name": "svo0310_rating",
+      "url": "https://lpnu.ua/sites/default/files/2020/pages/2029/svo0310polozhennyaproreytyngoveocinyuvannyadosyagnenstudentiv.pdf",
+      "code": 0
+    },
+    {
+      "name": "svo0204_practice",
+      "url": "https://lpnu.ua/sites/default/files/2020/pages/2008/svo0204polozhennyaproorganizaciyuprovedennyapraktyky.pdf",
+      "code": 0
+    },
+    {
+      "name": "cvo0102_individual_plans",
+      "url": "https://lpnu.ua/sites/default/files/2020/pages/2001/cvo0102polozhennyaproformuvannyatarealizaciyuindyvidualnyhnavchalnyhplanivstudentiv.pdf",
+      "code": 0
+    },
+    {
+      "name": "polozhennya_atestatsiia",
+      "url": "https://lpnu.ua/polozhennia-pro-atestatsiiu-zdobuvachiv-vyshchoi-osvity",
+      "code": 0
+    },
+    {
+      "name": "polozhennya_praktyka",
+      "url": "https://lpnu.ua/polozhennia-pro-orhanizatsiiu-provedennia-praktyky-zdobuvachiv-vyshchoi-osvity",
+      "code": 0
+    },
+    {
+      "name": "polozhennya_indyvidualni_plan",
+      "url": "https://lpnu.ua/polozhennia-pro-formuvannia-ta-realizatsiiu-indyvidualnykh-navchalnykh-planiv-studentiv",
+      "code": 0
+    },
+    {
+      "name": "polozhennya_vns",
+      "url": "https://lpnu.ua/polozhennia-pro-informatsiinu-systemu-virtualne-navchalne-seredovyshche",
+      "code": 0
+    },
+    {
+      "name": "rozklad_zaniat_ekzameniv",
+      "url": "https://lpnu.ua/rozklad-zaniat-ta-ekzameniv",
+      "code": 0
+    },
+    {
+      "name": "osvitni_programy",
+      "url": "https://lpnu.ua/osvita/pro-osvitni-programy/pershyi-riven-vyshchoi-osvity",
+      "code": 0
+    },
+    {
+      "name": "news_zalikovo_ekzamenatsiina_sesiia",
+      "url": "https://lpnu.ua/news/zalikovo-ekzamenatsiina-sesiia",
+      "code": 0
+    },
+    {
+      "name": "news_likvidatsiia_zaborgovanostei",
+      "url": "https://lpnu.ua/news/likvidatsiia-akademichnykh-zaborgovanostei-za-zymovu-zalikovo-ekzamenatsiinu-sesiiu",
+      "code": 0
+    },
+    {
+      "name": "news_zakhyst_kursovykh_robit",
+      "url": "https://lpnu.ua/news/zakhyst-kursovykh-robit",
+      "code": 0
+    },
+    {
+      "name": "student_schedule",
+      "url": "https://student.lpnu.ua/students_schedule",
+      "code": 0
+    },
+    {
+      "name": "student_exam",
+      "url": "https://student.lpnu.ua/students_exam",
+      "code": 0
+    },
+    {
+      "name": "student_schedule_selective",
+      "url": "https://student.lpnu.ua/schedule_selective",
+      "code": 0
+    },
+    {
+      "name": "vns_login",
+      "url": "https://vns.lpnu.ua/login/index.php",
+      "code": 0
+    },
+    {
+      "name": "student_cabinet",
+      "url": "https://student.lpnu.ua/",
+      "code": 0
+    },
+    {
+      "name": "pershokursnyk_guide",
+      "url": "https://student.lpnu.ua/putivnyk-po-dlya-pershokursnyka",
+      "code": 0
+    }
+  ]
+}
