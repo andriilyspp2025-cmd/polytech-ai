@@ -84,7 +84,15 @@ export async function runChat(
 ): Promise<LlmResult> {
   const backend = String(env.LLM_BACKEND || 'workers-ai').toLowerCase();
   if (backend === 'nvidia') {
-    if (env.NVIDIA_API_KEY || env.NVIDIA_API) return nvidiaChat(env, opts);
+    if (env.NVIDIA_API_KEY || env.NVIDIA_API) {
+      try {
+        return await nvidiaChat(env, opts);
+      } catch (e: any) {
+        // invalid/expired key (401/403) or NVIDIA unreachable — fall back to Workers AI
+        if (env.AI && /HTTP 40[13]\b|network error/.test(String(e?.message || e))) return workersAiChat(env, opts);
+        throw e;
+      }
+    }
     // no key configured — fall back to Workers AI rather than failing
     if (env.AI) return workersAiChat(env, opts);
     throw new Error('LLM_BACKEND=nvidia but NVIDIA_API_KEY is not set and no AI binding');

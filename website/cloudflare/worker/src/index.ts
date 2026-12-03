@@ -333,6 +333,7 @@ app.post('/chat', async (c) => {
       { role: 'user', content: message },
     ];
     // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
+    try {
     for (let i = 0; i < 6; i++) {
       // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
       const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
@@ -362,6 +363,16 @@ app.post('/chat', async (c) => {
         });
         answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';
       }
+    }
+    } catch (e) {
+      // upstream LLM failure (quota/timeout/5xx) — graceful encrypted error, not a raw 500
+      const why = String((e as any)?.message || e).slice(0, 160);
+      return respond({
+        answer: `⚠️ Не вдалося отримати відповідь від моделі (${why}). Спробуйте ще раз за хвилину — або уточніть запитання.`,
+        sources: [],
+        toolCalls,
+        lang,
+      });
     }
   }
 
