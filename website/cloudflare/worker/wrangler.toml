@@ -55,7 +55,10 @@ binding = "KV"
 id = "7554ee6a95094f139c6a99fd7122e2e1"
 [env.prod]
 name = "polytech-ai-api"
-vars = { ALLOWED_DOMAINS = "lpnu.ua", E2E_ENFORCE = "true" }
+# Single production deployment. LLM: NVIDIA Build free tier (Mistral Large 4) with
+# NVIDIA_API_KEY secret; falls back to Workers AI llama-3.3 when the key is absent.
+# EXPOSE_DEVCODE=false: the OTP is only ever delivered by email, never in a response.
+vars = { ALLOWED_DOMAINS = "lpnu.ua", E2E_ENFORCE = "true", E2E_PQC_ENFORCE = "false", EXPOSE_DEVCODE = "false", RAG_TOP_K = "6", LLM_BACKEND = "nvidia", NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b", LLM_MAX_TOKENS = "1024" }
 # OTP email in prod/preview: set secrets, e.g.
 #   wrangler secret put RESEND_API --env prod          (free resend.com key, MAIL_FROM optional;
 #                                                       onboarding@resend.dev delivers only to the account email)

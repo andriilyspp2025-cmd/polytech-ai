@@ -41,6 +41,8 @@ interface Env {
   RESEND_API?: string;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
+  /** "false" (prod) never returns the OTP in the response — the code only ever goes out by email. */
+  EXPOSE_DEVCODE?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -186,13 +188,18 @@ app.post('/auth/request-code', async (c) => {
     (globalThis as any).__OTP = { email, hash: sha256(code) };
   }
   const mailerConfigured = !!(c.env.MAIL_WEBHOOK_URL || c.env.RESEND_API || c.env.RESEND_API_KEY);
+  // prod sets EXPOSE_DEVCODE=false: the OTP must never appear in an API response
+  const exposeDevCode = (c.env.EXPOSE_DEVCODE ?? 'true') !== 'false';
   const mailed = await sendOtpMail(c.env, email, code);
   if (mailerConfigured && !mailed) {
     // a mailer is configured but delivery failed — never fall back to exposing the code
     return c.json({ error: 'Mail delivery failed — cannot send verification code. Try again later.' }, 502);
   }
-  // devCode is exposed ONLY when no mailer is configured at all (local dev / dry-run)
-  return c.json({ ok: true, email, mailed, ...(mailerConfigured ? {} : { devCode: code }), expiresInSec: 600 });
+  if (!mailerConfigured && !exposeDevCode) {
+    return c.json({ error: 'Mail delivery is not configured on this deployment.' }, 503);
+  }
+  // devCode is exposed ONLY in dev (no mailer configured AND EXPOSE_DEVCODE != "false")
+  return c.json({ ok: true, email, mailed, ...(mailerConfigured || !exposeDevCode ? {} : { devCode: code }), expiresInSec: 600 });
 });
 
 /** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */
