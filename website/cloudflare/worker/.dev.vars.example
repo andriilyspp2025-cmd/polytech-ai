@@ -1,0 +1,22 @@
+# Local development overrides for `wrangler dev` — copy this file to `.dev.vars`.
+# (.dev.vars is gitignored; never commit real secrets.)
+
+# Development mailing mode: no mailer configured => POST /auth/request-code
+# returns the OTP in the response as `devCode` so you can log in locally.
+# Prod sets EXPOSE_DEVCODE=false and never exposes the code.
+EXPOSE_DEVCODE = "true"
+
+# Mock LLM answers without any external calls (fast UI testing):
+# MOCK = "1"
+
+# Real LLM in local dev (optional):
+# LLM_BACKEND = "nvidia"
+# NVIDIA_API_KEY = "nvapi-..."        # free key: https://build.nvidia.com
+# NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b"
+
+# Real OTP email in local dev (optional) — generic JSON webhook {to,subject,text,code}:
+# MAIL_WEBHOOK_URL = "https://your-webhook.example/otp"
+# MAIL_WEBHOOK_TOKEN = "bearer-token"
+# or Resend:
+# RESEND_API = "re_..."               # note: onboarding@resend.dev delivers only to the account email
+# MAIL_FROM = "Polytech AI <onboarding@resend.dev>"
