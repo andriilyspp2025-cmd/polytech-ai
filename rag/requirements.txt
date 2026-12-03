@@ -1,0 +1,12 @@
+# Polytech AI RAG — core runs on the Python 3.10+ standard library only.
+# Optional accelerators / better embeddings (pip install -r requirements.txt):
+
+# Dense multilingual embeddings (best retrieval quality, runs fully locally):
+# sentence-transformers>=2.7
+# torch>=2.0
+
+# Or use any OpenAI-compatible embeddings endpoint (Ollama, vLLM, LM Studio)
+# via config: embedding.backend = "http" + POLYTECH_EMBED_BASE_URL — no extra deps.
+
+# Dev/test only:
+# pytest>=8.0
