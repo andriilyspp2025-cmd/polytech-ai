@@ -45,7 +45,9 @@ MOCK = "0"
 # For nvidia: wrangler secret put NVIDIA_API_KEY --env preview   (key from https://build.nvidia.com)
 # Without the key the worker falls back to Workers AI automatically.
 LLM_BACKEND = "nvidia"
-NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b"   # real llama-3.3 via Workers AI on preview, so the UI can be tested end-to-end
+NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b"
+# Mistral Large 4 reasons heavily; keep completions short so each NVIDIA call stays under the ~100s edge timeout
+LLM_MAX_TOKENS = "1024"   # real llama-3.3 via Workers AI on preview, so the UI can be tested end-to-end
 [env.preview.ai]
 binding = "AI"
 [[env.preview.kv_namespaces]]
