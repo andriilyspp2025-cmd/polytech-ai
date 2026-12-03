@@ -188,18 +188,23 @@ app.post('/auth/request-code', async (c) => {
     (globalThis as any).__OTP = { email, hash: sha256(code) };
   }
   const mailerConfigured = !!(c.env.MAIL_WEBHOOK_URL || c.env.RESEND_API || c.env.RESEND_API_KEY);
-  // prod sets EXPOSE_DEVCODE=false: the OTP must never appear in an API response
+  // EXPOSE_DEVCODE=false (prod, official launch): the OTP must never appear in an API response.
+  // true (dev/preview, and the current pre-launch prod): development mailing mode — if the
+  // email could not be delivered (no mailer, or mailer down e.g. Resend suspended), the
+  // code is returned as devCode so login can still be tested.
   const exposeDevCode = (c.env.EXPOSE_DEVCODE ?? 'true') !== 'false';
   const mailed = await sendOtpMail(c.env, email, code);
-  if (mailerConfigured && !mailed) {
-    // a mailer is configured but delivery failed — never fall back to exposing the code
-    return c.json({ error: 'Mail delivery failed — cannot send verification code. Try again later.' }, 502);
+  if (!exposeDevCode) {
+    if (mailerConfigured && !mailed) {
+      return c.json({ error: 'Mail delivery failed — cannot send verification code. Try again later.' }, 502);
+    }
+    if (!mailerConfigured) {
+      return c.json({ error: 'Mail delivery is not configured on this deployment.' }, 503);
+    }
   }
-  if (!mailerConfigured && !exposeDevCode) {
-    return c.json({ error: 'Mail delivery is not configured on this deployment.' }, 503);
-  }
-  // devCode is exposed ONLY in dev (no mailer configured AND EXPOSE_DEVCODE != "false")
-  return c.json({ ok: true, email, mailed, ...(mailerConfigured || !exposeDevCode ? {} : { devCode: code }), expiresInSec: 600 });
+  // dev mode only: reveal the code in the response solely when it was NOT emailed
+  const devCode = exposeDevCode && !mailed ? code : undefined;
+  return c.json({ ok: true, email, mailed, ...(devCode ? { devCode } : {}), expiresInSec: 600 });
 });
 
 /** OTP step 2: verify the code -> session (proves ownership of the @lpnu.ua mailbox). */
