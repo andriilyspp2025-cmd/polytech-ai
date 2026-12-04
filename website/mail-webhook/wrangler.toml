@@ -1,0 +1,12 @@
+name = "polytech-ai-mail"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Secrets (never committed):
+#   wrangler secret put BREVO_API_KEY   # xkeysib-... from app.brevo.com
+#   wrangler secret put MAIL_FROM       # sender address verified in Brevo
+#   wrangler secret put WEBHOOK_TOKEN   # optional shared secret
+#
+# Then point the API worker at this webhook:
+#   echo "https://polytech-ai-mail.<subdomain>.workers.dev" | wrangler secret put MAIL_WEBHOOK_URL --env prod  (in website/cloudflare/worker)
+#   echo "<token>" | wrangler secret put MAIL_WEBHOOK_TOKEN --env prod
