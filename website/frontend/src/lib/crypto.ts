@@ -46,6 +46,26 @@ export async function encryptText(plaintext: string): Promise<EncBlob> {
   return { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ct.buffer) };
 }
 
+export async function encryptBytes(data: ArrayBuffer): Promise<EncBlob> {
+  const key = await deriveKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  const bytes = new Uint8Array(sealed);
+  const ct = bytes.slice(0, bytes.length - 16);
+  const tag = bytes.slice(bytes.length - 16);
+  return { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ct.buffer) };
+}
+
+export async function decryptBytes(blob: EncBlob): Promise<ArrayBuffer> {
+  const key = await deriveKey();
+  const ct = new Uint8Array(b64.dec(blob.ct));
+  const tag = new Uint8Array(b64.dec(blob.tag));
+  const sealed = new Uint8Array(ct.length + tag.length);
+  sealed.set(ct, 0);
+  sealed.set(tag, ct.length);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64.dec(blob.iv)) }, key, sealed.buffer);
+}
+
 export async function decryptText(blob: EncBlob): Promise<string> {
   const key = await deriveKey();
   const ct = new Uint8Array(b64.dec(blob.ct));

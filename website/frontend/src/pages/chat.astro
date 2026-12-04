@@ -25,6 +25,9 @@ if (!token) return Astro.redirect('/login');
 
       <form class="composer" id="chat-form">
         <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus></textarea>
+        <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
+        </button>
         <button class="send" type="submit" aria-label="Надіслати" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
         </button>
@@ -33,7 +36,7 @@ if (!token) return Astro.redirect('/login');
   </div>
 
   <script>
-    import { encryptText, decryptText, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
+    import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
     import { fetchPqcKeys } from '../lib/pqc';
 
     const messages = document.getElementById('messages')!;
@@ -166,5 +169,60 @@ if (!token) return Astro.redirect('/login');
         syncSend();
       }
     });
+
+    // Voice input: record (MediaRecorder) -> encrypt audio in-browser -> /api/voice
+    // (Voxtral Mini STT) -> decrypt transcript -> fill the input.
+    const recBtn = document.getElementById('rec-btn') as HTMLButtonElement;
+    let mediaRec: MediaRecorder | null = null;
+    let recChunks: Blob[] = [];
+    let recording = false;
+    async function toggleRec() {
+      if (recording) {
+        mediaRec?.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+        mediaRec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          recording = false;
+          recBtn.classList.remove('recording');
+          recBtn.disabled = true;
+          try {
+            const blob = new Blob(recChunks, { type: mediaRec!.mimeType || 'audio/webm' });
+            const buf = await blob.arrayBuffer();
+            const enc = await encryptBytes(buf);
+            const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
+            const d: any = await res.json().catch(() => ({}));
+            if (!res.ok || !d.enc) throw new Error(d.error || 'stt failed');
+            const text = JSON.parse(new TextDecoder().decode(await decryptBytes(d.enc))).text || '';
+            if (text) {
+              input.value = text;
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              input.focus();
+            }
+          } catch {
+            const err = document.createElement('div');
+            err.className = 'msg ai';
+            err.textContent = '⚠️ не вдалося розпізнати голос';
+            messages.appendChild(err);
+          } finally {
+            recBtn.disabled = false;
+          }
+        };
+        mediaRec.start();
+        recording = true;
+        recBtn.classList.add('recording');
+      } catch {
+        const err = document.createElement('div');
+        err.className = 'msg ai';
+        err.textContent = '⚠️ немає доступу до мікрофона';
+        messages.appendChild(err);
+      }
+    }
+    recBtn.addEventListener('click', toggleRec);
   </script>
 </MainLayout>
