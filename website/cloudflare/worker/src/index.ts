@@ -456,7 +456,17 @@ app.post('/chat', async (c) => {
       const res = await runChat(c.env, { maxTokens, messages, tools: WEB_TOOLS });
       const content = res.content || '';
       const tcs = res.toolCalls;
-      if (!tcs.length) { answer = content || '(порожня відповідь моделі)'; break; }
+      if (!tcs.length) {
+        if (content) { answer = content; break; }
+        // reasoning models can answer with a thinking-only part — force one plain retry
+        const retry = await runChat(c.env, {
+          maxTokens,
+          messages: [...messages, { role: 'user', content: 'Дай відповідь студенту простим текстом (без інструментів), на основі наявного контексту.' }],
+          toolChoice: 'none',
+        });
+        answer = retry.content || '(порожня відповідь моделі)';
+        break;
+      }
       // strict ChatCompletion shape for the follow-up request (id/type/function required)
       const normalized = tcs.map((tc) => ({
         type: 'function',
