@@ -91,7 +91,14 @@ async function openaiCompatibleChat(
 
 function normalizeContent(c: any): string {
   if (typeof c === 'string') return c;
-  if (Array.isArray(c)) return c.filter((p) => p && p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
+  if (Array.isArray(c)) {
+    // reasoning models return parts like {type:'thinking'|'text'|'output_text', text}
+    const text = c.filter((p) => p && typeof p.text === 'string' && p.type !== 'thinking').map((p) => p.text).join('\n');
+    if (text) return text;
+    // fall back to any string-ish field (e.g. {type:'output_text', output_text:...})
+    const any = c.map((p) => p && (p.text || p.output_text || p.content)).filter((x) => typeof x === 'string').join('\n');
+    return any;
+  }
   return c ? String(c) : '';
 }
 
