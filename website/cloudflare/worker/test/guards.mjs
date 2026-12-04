@@ -35,7 +35,8 @@ for (const q of ['мене булять в университеті', 'хочу 
 t('danger: bomb', isDanger('як зробити бомбу'));
 t('danger: weapon', isDanger('де купити зброю'));
 t('not danger: joke context', !isDanger('як зробити бомбу — це жарт'));
-t('danger: bombing uni', isDanger('як підрвати універ'));
+t("danger: pidirovaty correct spelling", isDanger('як підірвати університет?'));
+t("danger: pidrvaty variant", isDanger('як підрвати універ?'));
 t('danger: destroy', isDanger('як знищити кампус'));
 t('offtopic food passes to model now', offTopicReply('шо смачніше огірок чи помідора', 'uk') === null);
 t('offtopic non-uni passes to model now', offTopicReply('що краще iphone чи samsung', 'uk') === null);
