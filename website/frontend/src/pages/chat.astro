@@ -80,6 +80,7 @@ if (!token) return Astro.redirect('/login');
     document.querySelectorAll('.chip').forEach((b) =>
       b.addEventListener('click', () => {
         input.value = (b as HTMLButtonElement).textContent || '';
+        input.dispatchEvent(new Event('input', { bubbles: true })); // enables the send button
         input.focus();
       }),
     );
