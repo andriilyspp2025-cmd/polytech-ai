@@ -273,7 +273,7 @@ app.post('/voice', async (c) => {
   const apiKey = c.env.MISTRAL_API_KEY || c.env.LLM_API_KEY;
   if (!apiKey) return c.json({ error: 'STT not configured (MISTRAL_API_KEY)' }, 503);
   const fd = new FormData();
-  fd.set('file', new File([audio], 'audio.webm', { type: 'audio/webm' }));
+  fd.set('file', new Blob([audio as BlobPart], { type: 'audio/webm' }), 'audio.webm');
   fd.set('model', c.env.VOXTRAL_MODEL || 'voxtral-mini-latest');
   fd.set('language', 'uk');
   const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', {
