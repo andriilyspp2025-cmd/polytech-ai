@@ -36,6 +36,7 @@ interface Env {
   LLM_TOOL_ITERATIONS?: string;
   LLM_MAX_TOKENS?: string;
   WORKERS_AI_MODEL?: string;
+  VOXTRAL_MODEL?: string;
   E2E_ENFORCE?: string;
   RAG_TOP_K?: string;
   PROMPT_PATH?: string;
@@ -253,6 +254,39 @@ async function auth(c: any): Promise<string | null> {
   if (!email) return null;
   return token;
 }
+
+/** Voice input: E2E-encrypted audio (v1 AES-GCM blob) -> Mistral Voxtral Mini STT -> encrypted transcript.
+ *  Audio never leaves the browser unencrypted; the server only ever sees ciphertext. */
+app.post('/voice', async (c) => {
+  if (!(await rateLimit(c.env, 'voice', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  if (!body.enc) return c.json({ error: 'Encrypted audio required (enc)' }, 400);
+  let audio: Uint8Array;
+  try {
+    audio = new Uint8Array(decrypt(deriveKey(token), body.enc as EncBlob));
+  } catch {
+    return c.json({ error: 'Cannot decrypt audio' }, 400);
+  }
+  if (audio.length > 10 * 1024 * 1024) return c.json({ error: 'Audio too large (max 10 MB)' }, 413);
+  const apiKey = c.env.MISTRAL_API_KEY || c.env.LLM_API_KEY;
+  if (!apiKey) return c.json({ error: 'STT not configured (MISTRAL_API_KEY)' }, 503);
+  const fd = new FormData();
+  fd.set('file', new File([audio], 'audio.webm', { type: 'audio/webm' }));
+  fd.set('model', c.env.VOXTRAL_MODEL || 'voxtral-mini-latest');
+  fd.set('language', 'uk');
+  const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: fd,
+  }).catch(() => null);
+  if (!r) return c.json({ error: 'STT network error' }, 502);
+  if (!r.ok) return c.json({ error: `STT HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}` }, 502);
+  const d: any = await r.json();
+  const text = String(d.text || '').trim();
+  return c.json({ enc: encrypt(deriveKey(token), JSON.stringify({ text })) });
+});
 
 app.post('/chat', async (c) => {
   if (!(await rateLimit(c.env, 'chat', 60, 60))) return c.json({ error: 'Too many requests' }, 429);
