@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
-import { deriveKey, encrypt, decrypt, EncBlob } from './e2e';
+import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import { offTopicReply } from './scope';
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
 import { WEB_TOOLS, setWebtoolsKV, executeWebTool } from './webtools';
@@ -265,7 +265,7 @@ app.post('/voice', async (c) => {
   if (!body.enc) return c.json({ error: 'Encrypted audio required (enc)' }, 400);
   let audio: Uint8Array;
   try {
-    audio = new Uint8Array(decrypt(deriveKey(token), body.enc as EncBlob));
+    audio = new Uint8Array(decryptBytes(deriveKey(token), body.enc as EncBlob));
   } catch {
     return c.json({ error: 'Cannot decrypt audio' }, 400);
   }
