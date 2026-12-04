@@ -436,7 +436,13 @@ app.post('/chat', async (c) => {
   if (c.env.MOCK === '1' || !hasLlm) {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
-    const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}` +
+    // condensed recap of the current dialog for small models (they follow a
+    // short system-side summary more reliably than a long message list)
+    const recap = history.length
+      ? '\n\nДІАЛОГ ДО ЦЬОГО МОМЕНТУ (коротко): ' +
+        history.slice(-6).map((h) => `${h.role === 'user' ? 'студент запитав' : 'ти відповів'}: ${h.content.replace(/\s+/g, ' ').slice(0, 160)}`).join(' || ')
+      : '';
+    const sys = `${prompt}${recap}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}` +
       (liveContext
         ? `\n\nАКТУАЛЬНІ ДАНІ З ОФІЦІЙНИХ ДЖЕРЕЛ lpnu.ua (зібрано наживо сьогодні, ${new Date().toISOString().slice(0, 10)}):\n\n${liveContext.slice(0, 60000)}\n\nВідповідай на основі цього блоку, наводь конкретні дати й посилання.`
         : '');
