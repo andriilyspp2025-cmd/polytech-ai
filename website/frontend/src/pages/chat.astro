@@ -198,30 +198,12 @@ if (!token) return Astro.redirect('/login');
       }
     });
 
-    // Voice input: record (MediaRecorder, 2s chunks) -> encrypt each chunk in-browser
-    // -> /api/voice (Voxtral STT, uk) -> decrypt transcript -> append to the input live.
+    // Voice input: record (MediaRecorder) -> encrypt audio in-browser -> /api/voice
+    // (Voxtral Mini STT) -> decrypt transcript -> fill the input.
     const recBtn = document.getElementById('rec-btn') as HTMLButtonElement;
     let mediaRec: MediaRecorder | null = null;
+    let recChunks: Blob[] = [];
     let recording = false;
-    let sendQueue: Promise<void> = Promise.resolve();
-    // Transcribe one recorded chunk and append its text to the input live.
-    async function transcribeChunk(blob: Blob) {
-      try {
-        const buf = await blob.arrayBuffer();
-        const enc = await encryptBytes(buf);
-        const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
-        const d: any = await res.json().catch(() => ({}));
-        if (!res.ok || !d.enc) throw new Error(d.error || 'stt failed');
-        const text = (JSON.parse(new TextDecoder().decode(await decryptBytes(d.enc))).text || '').trim();
-        if (text) {
-          input.value = (input.value ? input.value.replace(/\s+$/, '') + ' ' : '') + text;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.focus();
-        }
-      } catch {
-        // a single chunk failing must not kill the whole recording
-      }
-    }
     async function toggleRec() {
       if (recording) {
         mediaRec?.stop();
@@ -229,22 +211,38 @@ if (!token) return Astro.redirect('/login');
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        sendQueue = Promise.resolve();
+        recChunks = [];
         const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m));
         mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-        // timeslice -> ondataavailable fires every ~2s, so text appears while speaking
-        mediaRec.ondataavailable = (e) => {
-          if (!e.data.size) return;
-          const blob = e.data;
-          sendQueue = sendQueue.then(() => transcribeChunk(blob));
-        };
+        mediaRec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
         mediaRec.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
-          await sendQueue.catch(() => {});
           recording = false;
           recBtn.classList.remove('recording');
+          recBtn.disabled = true;
+          try {
+            const blob = new Blob(recChunks, { type: mediaRec!.mimeType || 'audio/webm' });
+            const buf = await blob.arrayBuffer();
+            const enc = await encryptBytes(buf);
+            const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
+            const d: any = await res.json().catch(() => ({}));
+            if (!res.ok || !d.enc) throw new Error(d.error || 'stt failed');
+            const text = JSON.parse(new TextDecoder().decode(await decryptBytes(d.enc))).text || '';
+            if (text) {
+              input.value = text;
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              input.focus();
+            }
+          } catch {
+            const err = document.createElement('div');
+            err.className = 'msg ai';
+            err.textContent = '⚠️ не вдалося розпізнати голос';
+            messages.appendChild(err);
+          } finally {
+            recBtn.disabled = false;
+          }
         };
-        mediaRec.start(2000);
+        mediaRec.start();
         recording = true;
         recBtn.classList.add('recording');
       } catch (e: any) {
