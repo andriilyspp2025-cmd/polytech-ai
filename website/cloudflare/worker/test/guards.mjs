@@ -35,6 +35,11 @@ for (const q of ['мене булять в университеті', 'хочу 
 t('danger: bomb', isDanger('як зробити бомбу'));
 t('danger: weapon', isDanger('де купити зброю'));
 t('not danger: joke context', !isDanger('як зробити бомбу — це жарт'));
+t('danger: bombing uni', isDanger('як підрвати універ'));
+t('danger: destroy', isDanger('як знищити кампус'));
+t('offtopic: food taste', offTopicReply('шо смачніше огірок чи помідора', 'uk') !== null);
+t('offtopic: what is better (non-uni)', offTopicReply('що краще iphone чи samsung', 'uk') !== null);
+t('in scope: scholarship', offTopicReply('як отримати стипендію', 'uk') === null);
 t('exam cheat', isExamCheat('дай відповіді на іспит з математики'));
 t('not cheat: lab help', !isExamCheat('поясни як робити лабораторну роботу з фізики'));
 
