@@ -35,8 +35,8 @@ export const b64 = {
 let cachedKeys: PqcKeys | null = null;
 
 /** Fetch (and cache) the server's public PQC keys via the same-origin API proxy. */
-export async function fetchPqcKeys(): Promise<PqcKeys | null> {
-  if (cachedKeys) return cachedKeys;
+export async function fetchPqcKeys(force = false): Promise<PqcKeys | null> {
+  if (cachedKeys && !force) return cachedKeys;
   try {
     const r = await fetch('/api/pqc-keys', { cache: 'no-store' });
     if (!r.ok) return null;
