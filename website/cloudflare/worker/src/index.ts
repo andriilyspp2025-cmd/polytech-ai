@@ -3,6 +3,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
+import BUNDLED_PROMPT from './prompt.gen';
 import { offTopicReply } from './scope';
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
 import { WEB_TOOLS, setWebtoolsKV, executeWebTool, webSearch, fetchPage } from './webtools';
@@ -95,18 +96,15 @@ async function loadIndex(env: Env): Promise<any> {
 }
 
 async function loadPrompt(env: Env): Promise<string> {
-  const g = globalThis as any;
-  // short TTL cache: warm isolates must pick up prompt changes after a deploy
-  if (g.__PROMPT && g.__PROMPT_AT && Date.now() - g.__PROMPT_AT < 60_000) return g.__PROMPT;
+  // prompt is bundled with the code (Text rule for .md) — no ASSETS.fetch, which
+  // served stale content on warm isolates; falls back to the asset if import failed
+  if (BUNDLED_PROMPT && BUNDLED_PROMPT.length > 100) return BUNDLED_PROMPT;
   try {
     const res = await env.ASSETS!.fetch(`http://assets/${env.PROMPT_PATH || 'prompts/system-prompt.md'}`);
-    g.__PROMPT = await res.text();
-    g.__PROMPT_AT = Date.now();
+    return await res.text();
   } catch {
-    g.__PROMPT = 'You are Polytech AI, an assistant for LPNU students. Follow academic integrity, safety and privacy rules.';
-    g.__PROMPT_AT = Date.now();
+    return 'You are Polytech AI, an assistant for LPNU students. Follow academic integrity, safety and privacy rules.';
   }
-  return g.__PROMPT;
 }
 
 app.get('/health', async (c) => {
