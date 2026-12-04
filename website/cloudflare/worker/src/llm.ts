@@ -36,7 +36,8 @@ function normalizeToolCalls(tcs: any[]): LlmResult['toolCalls'] {
 }
 
 async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string }): Promise<LlmResult> {
-  const res: any = await env.AI.run(env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+  // Workers AI needs its own @cf/... model id — LLM_MODEL holds the API provider's model
+  const res: any = await env.AI.run(env.WORKERS_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
     max_tokens: opts.maxTokens,
     messages: opts.messages,
     ...(opts.tools?.length ? { tools: opts.tools, ...(opts.toolChoice ? { tool_choice: opts.toolChoice } : {}) } : {}),
