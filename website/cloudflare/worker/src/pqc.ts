@@ -100,6 +100,14 @@ export async function loadServerKeys(kv: KvLike | undefined, envSk?: { kem?: str
   if (kv) {
     kemSkB64 = await kv.get('pqc:kem:sk');
     sigSkB64 = await kv.get('pqc:sig:sk');
+    // KV reads are eventually consistent right after a write — if we miss, re-read
+    // once before generating new keys, otherwise isolates would rotate the keypair
+    // and clients holding the old public key would fail decapsulation.
+    if (!kemSkB64 || !sigSkB64) {
+      await new Promise((r) => setTimeout(r, 1000));
+      kemSkB64 = kemSkB64 || (await kv.get('pqc:kem:sk'));
+      sigSkB64 = sigSkB64 || (await kv.get('pqc:sig:sk'));
+    }
   }
   if (!kemSkB64 || !sigSkB64) {
     const k = generateServerKeys();
