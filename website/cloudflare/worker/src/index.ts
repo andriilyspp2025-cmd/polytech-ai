@@ -96,12 +96,15 @@ async function loadIndex(env: Env): Promise<any> {
 
 async function loadPrompt(env: Env): Promise<string> {
   const g = globalThis as any;
-  if (g.__PROMPT) return g.__PROMPT;
+  // short TTL cache: warm isolates must pick up prompt changes after a deploy
+  if (g.__PROMPT && g.__PROMPT_AT && Date.now() - g.__PROMPT_AT < 60_000) return g.__PROMPT;
   try {
     const res = await env.ASSETS!.fetch(`http://assets/${env.PROMPT_PATH || 'prompts/system-prompt.md'}`);
     g.__PROMPT = await res.text();
+    g.__PROMPT_AT = Date.now();
   } catch {
     g.__PROMPT = 'You are Polytech AI, an assistant for LPNU students. Follow academic integrity, safety and privacy rules.';
+    g.__PROMPT_AT = Date.now();
   }
   return g.__PROMPT;
 }
