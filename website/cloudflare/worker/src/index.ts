@@ -35,6 +35,7 @@ interface Env {
   NVIDIA_API?: string;
   LLM_TOOL_ITERATIONS?: string;
   LLM_MAX_TOKENS?: string;
+  WORKERS_AI_MODEL?: string;
   E2E_ENFORCE?: string;
   RAG_TOP_K?: string;
   PROMPT_PATH?: string;
