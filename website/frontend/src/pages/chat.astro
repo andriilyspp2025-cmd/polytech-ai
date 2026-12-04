@@ -112,11 +112,14 @@ if (!token) return Astro.redirect('/login');
         el.removeAttribute('data-enc'); // consume: never re-decrypt this bubble
         try {
           const blob = JSON.parse(atob(encData!));
+          // v2 secret is attached to this bubble (data-v2ct/data-v2sec) at insert time,
+          // so decryption never depends on shared mutable state
+          const v2ct = el.dataset.v2ct || '';
+          const v2sec = el.dataset.v2sec ? Uint8Array.from(atob(el.dataset.v2sec), (c) => c.charCodeAt(0)) : new Uint8Array();
           const payload =
-            encV === '2' && pqcKeys && pendingV2
-              ? JSON.parse(await decryptTextV2(blob, encSig, pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
+            encV === '2' && pqcKeys && v2ct
+              ? JSON.parse(await decryptTextV2(blob, encSig, pqcKeys, { ct: v2ct, secret: v2sec })) // verifies ML-DSA-65 sig first
               : JSON.parse(await decryptText(blob));
-          pendingV2 = null;
           if (payload.terminated) { handleTermination(el, payload.answer || ''); continue; }
           const n = (payload.sources || []).length;
           const sourcesHtml = n
@@ -133,7 +136,9 @@ if (!token) return Astro.redirect('/login');
             try {
               await refreshPqcKeys();
               const blob2 = JSON.parse(atob(encData!));
-              const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: (pendingV2?.ct || ''), secret: (pendingV2?.secret || new Uint8Array()) }));
+              const v2ct2 = el.dataset.v2ct || '';
+              const v2sec2 = el.dataset.v2sec ? Uint8Array.from(atob(el.dataset.v2sec), (c) => c.charCodeAt(0)) : new Uint8Array();
+              const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: v2ct2, secret: v2sec2 }));
               el.innerHTML = renderSafe(payload2.answer || '');
               continue;
             } catch { /* fall through to error */ }
@@ -200,6 +205,13 @@ if (!token) return Astro.redirect('/login');
           html = await res.text();
         }
         messages.insertAdjacentHTML('beforeend', html);
+        // bind this response bubble to the v2 secret used for its request (if v2)
+        const lastBubble = messages.lastElementChild as HTMLElement | null;
+        if (pendingV2 && lastBubble?.dataset?.enc) {
+          lastBubble.dataset.v2ct = pendingV2.ct;
+          lastBubble.dataset.v2sec = btoa(String.fromCharCode(...pendingV2.secret));
+        }
+        pendingV2 = null;
         messages.scrollTop = messages.scrollHeight;
         await decryptBubbles(messages);
       } catch {
