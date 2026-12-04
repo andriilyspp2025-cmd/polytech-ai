@@ -82,9 +82,17 @@ async function openaiCompatibleChat(
   const data: any = await res.json();
   const msg = data?.choices?.[0]?.message || {};
   return {
-    content: msg.content || '',
+    // some models (e.g. mistral-large-4) return content as an array of parts
+    // [{type:'thinking'|'text', ...}] — join the text parts
+    content: normalizeContent(msg.content),
     toolCalls: normalizeToolCalls(msg.tool_calls || []),
   };
+}
+
+function normalizeContent(c: any): string {
+  if (typeof c === 'string') return c;
+  if (Array.isArray(c)) return c.filter((p) => p && p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
+  return c ? String(c) : '';
 }
 
 const mistralCfg = (env: any): OpenAiCfg => ({
