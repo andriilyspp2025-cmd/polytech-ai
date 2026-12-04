@@ -119,12 +119,21 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .msg.user { align-self: flex-end; background: var(--navy); color: var(--navy-ink); border-radius: 14px; border-bottom-right-radius: var(--r-sm); }
 .msg.ai {
   align-self: flex-start;
+  white-space: normal; /* renderSafe emits block HTML; pre-wrap doubled every newline */
   background: color-mix(in srgb, var(--ai-bubble) 78%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
   border-radius: 14px; border-bottom-left-radius: var(--r-sm);
 }
+.msg.ai p { margin: 0 0 8px; }
+.msg.ai p:last-child { margin-bottom: 0; }
+.msg.ai h3, .msg.ai h4, .msg.ai h5, .msg.ai h6 { margin: 12px 0 6px; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+.msg.ai ul, .msg.ai ol { margin: 0 0 8px; padding-left: 20px; }
+.msg.ai li { margin: 3px 0; }
+.msg.ai hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
+.msg.ai code { background: var(--ai-bubble); border: 1px solid var(--border); padding: 1px 5px; border-radius: var(--r-sm); font-size: 13px; }
+.msg.ai strong { font-weight: 700; }
 .msg.ai a { color: var(--navy); }
 @media (prefers-color-scheme: dark) { .msg.ai a { color: #9db8e8; } }
 .msg .sources { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
