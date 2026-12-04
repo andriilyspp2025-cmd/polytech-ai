@@ -20,9 +20,10 @@ export const POST: APIRoute = async (Astro) => {
   const message = String(fd.get('message') || '').trim();
   const encRaw = String(fd.get('enc') || '').trim();
   const pqcRaw = String(fd.get('pqc') || '').trim();
+  const encHistRaw = String(fd.get('encHistory') || '').trim();
   if (!message && !encRaw) return new Response('', { status: 204 });
 
-  const res = await backendChat(token, message, [], getApiFetcher(Astro), encRaw || undefined, pqcRaw || undefined);
+  const res = await backendChat(token, message, [], getApiFetcher(Astro), encRaw || undefined, pqcRaw || undefined, encHistRaw || undefined);
   const data: any = res.data;
   if (!res.ok) {
     return new Response(`<div class="msg ai">⚠️ ${esc(data?.error || `Помилка ${res.status}`)}</div>`, {
