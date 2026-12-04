@@ -6,7 +6,7 @@ import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import BUNDLED_PROMPT from './prompt.gen';
 import { offTopicReply } from './scope';
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
-import { WEB_TOOLS, setWebtoolsKV, executeWebTool, webSearch, fetchPage } from './webtools';
+import { setWebtoolsKV, webSearch, fetchPage } from './webtools';
 import { runChat } from './llm';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
@@ -445,53 +445,21 @@ app.post('/chat', async (c) => {
       ...history,
       { role: 'user', content: message },
     ];
-    // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)
-    // iteration cap is env-driven (LLM_TOOL_ITERATIONS) so slow reasoning models
-    // on free tiers stay under the edge timeout
-    const maxIter = parseInt(c.env.LLM_TOOL_ITERATIONS || '6', 10);
+    // Single-shot generation: live web data is already fetched deterministically
+    // above (forced lookup) and injected into the system context, so the model does
+    // NOT get tools — reasoning models like large-4 otherwise loop tool calls and
+    // return thinking-only (empty) answers, wasting tokens.
+    const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
     try {
-    for (let i = 0; i < maxIter; i++) {
-      // runChat normalizes both Workers AI and NVIDIA Build to { content, toolCalls }
-      const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
-      const res = await runChat(c.env, { maxTokens, messages, tools: WEB_TOOLS });
-      const content = res.content || '';
-      const tcs = res.toolCalls;
-      if (!tcs.length) {
-        if (content) { answer = content; break; }
-        // reasoning models can answer with a thinking-only part — force one plain retry
-        const retry = await runChat(c.env, {
+      let res = await runChat(c.env, { maxTokens, messages });
+      if (!res.content) {
+        // reasoning model answered with a thinking-only part — one plain retry
+        res = await runChat(c.env, {
           maxTokens,
-          messages: [...messages, { role: 'user', content: 'Дай відповідь студенту простим текстом (без інструментів), на основі наявного контексту.' }],
-          toolChoice: 'none',
+          messages: [...messages, { role: 'user', content: 'Дай відповідь студенту простим текстом, на основі наявного контексту.' }],
         });
-        answer = retry.content || '(порожня відповідь моделі)';
-        break;
       }
-      // strict ChatCompletion shape for the follow-up request (id/type/function required)
-      const normalized = tcs.map((tc) => ({
-        type: 'function',
-        id: tc.id,
-        function: { name: tc.name, arguments: tc.arguments },
-      }));
-      messages.push({ role: 'assistant', content, tool_calls: normalized });
-      for (const tc of normalized) {
-        let args: Record<string, unknown> = {};
-        try { args = JSON.parse(tc.function.arguments || '{}'); } catch { /* keep {} */ }
-        const out = await executeWebTool(tc.function.name, args);
-        toolCalls.push({ name: tc.function.name, args, ok: true, resultPreview: out.slice(0, 300) });
-        messages.push({ role: 'tool', tool_call_id: tc.id, name: tc.function.name, content: out.slice(0, 24000) });
-      }
-      if (i === maxIter - 1) {
-        // out of iterations: force one final answer without tools
-        const fin = await runChat(c.env, {
-          maxTokens,
-          messages: [...messages, { role: 'user', content: 'Дай фінальну відповідь студенту на основі зібраних джерел. Якщо точних дат не знайдено — скажи чесно і дай посилання, де їх шукати.' }],
-          tools: WEB_TOOLS,
-          toolChoice: 'none', // force a plain answer — small models otherwise emit raw tool-call text
-        });
-        answer = fin.content || content || '(досягнуто ліміт ітерацій інструментів)';
-      }
-    }
+      answer = res.content || '(порожня відповідь моделі)';
     } catch (e) {
       // upstream LLM failure (quota/timeout/5xx) — graceful encrypted error, not a raw 500
       const why = String((e as any)?.message || e).slice(0, 160);
