@@ -62,6 +62,7 @@ if (!token) return Astro.redirect('/login');
     let pqcKeys: any = null;
     let pendingV2: { ct: string; secret: Uint8Array } | null = null;
     fetchPqcKeys().then((k) => { pqcKeys = k; });
+    async function refreshPqcKeys() { pqcKeys = await fetchPqcKeys(true); }
 
     // suggestion chips fill the input
     document.querySelectorAll('.chip').forEach((b) =>
@@ -120,6 +121,16 @@ if (!token) return Astro.redirect('/login');
             : '';
           el.innerHTML = renderSafe(payload.answer || '') + sourcesHtml;
         } catch {
+          // stale cached server keys (e.g. long-lived tab) — refetch once and retry
+          if (encV === '2' && pqcKeys) {
+            try {
+              await refreshPqcKeys();
+              const blob2 = JSON.parse(atob(encData!));
+              const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: (pendingV2?.ct || ''), secret: (pendingV2?.secret || new Uint8Array()) }));
+              el.innerHTML = renderSafe(payload2.answer || '');
+              continue;
+            } catch { /* fall through to error */ }
+          }
           el.textContent = '⚠️ не вдалося розшифрувати';
         }
       }
@@ -153,8 +164,25 @@ if (!token) return Astro.redirect('/login');
           fd.set('enc', JSON.stringify(await encryptText(msg)));
           pendingV2 = null;
         }
-        const res = await fetch('/api/chat', { method: 'POST', body: fd });
-        const html = await res.text();
+        let res = await fetch('/api/chat', { method: 'POST', body: fd });
+        let html = await res.text();
+        if (!res.ok && html.includes('Cannot decrypt')) {
+          // server keypair rotated since page load — refetch keys, re-encrypt, resend once
+          await refreshPqcKeys();
+          const fd2 = new FormData();
+          fd2.set('message', '');
+          if (pqcKeys) {
+            const s2 = await encryptTextV2(msg, pqcKeys);
+            fd2.set('enc', JSON.stringify(s2.enc));
+            fd2.set('pqc', JSON.stringify(s2.pqc));
+            pendingV2 = { ct: s2.pqc.ct, secret: s2.secret };
+          } else {
+            fd2.set('enc', JSON.stringify(await encryptText(msg)));
+            pendingV2 = null;
+          }
+          res = await fetch('/api/chat', { method: 'POST', body: fd2 });
+          html = await res.text();
+        }
         messages.insertAdjacentHTML('beforeend', html);
         messages.scrollTop = messages.scrollHeight;
         await decryptBubbles(messages);
@@ -184,7 +212,8 @@ if (!token) return Astro.redirect('/login');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recChunks = [];
-        mediaRec = new MediaRecorder(stream);
+        const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m));
+        mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
         mediaRec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
         mediaRec.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
