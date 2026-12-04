@@ -22,6 +22,16 @@
    #   NVIDIA_MODEL = "mistralai/mistral-large-4-1t-a52b"  # Mistral Large 4 (reasoning) — free on build.nvidia.com
    ```
    Без `NVIDIA_API_KEY` worker автоматично відкочується на Workers AI. Промпти йдуть до NVIDIA лише як вхід генерації відповіді (провайдер не тренується на них і не зберігає — див. privacy policy, §6).
+2b. **Mistral La Plateforme** (`LLM_BACKEND="mistral"`, prod default): EU-hosted, GDPR-native, no training on API data.
+   ```bash
+   # key from https://console.mistral.ai -> API keys (sk-...)
+   wrangler secret put MISTRAL_API_KEY --env prod
+   # wrangler.toml [env.prod.vars]:
+   #   LLM_BACKEND = "mistral"
+   #   LLM_BASE_URL = "https://api.mistral.ai/v1"
+   #   LLM_MODEL = "mistral-small-latest"   # fast+cheap; mistral-medium-latest for harder tasks
+   ```
+   Fallback chain on any failure: NVIDIA Build (if NVIDIA_API_KEY set) → Workers AI (AI binding).
 3. **NestJS backend** (альтернативний деплой): будь-який OpenAI-compatible endpoint через
    `LLM_BASE_URL=https://integrate.api.nvidia.com/v1`, `LLM_API_KEY=nvapi-…`, `LLM_MODEL=mistralai/mistral-large-4-1t-a52b`.
 

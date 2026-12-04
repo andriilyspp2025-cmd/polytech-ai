@@ -48,10 +48,16 @@ async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[
   };
 }
 
-async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string }): Promise<LlmResult> {
-  const model = env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
+interface OpenAiCfg { baseUrl: string; apiKey?: string; model: string; label: string }
+
+async function openaiCompatibleChat(
+  env: any,
+  opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string },
+  cfg: OpenAiCfg,
+): Promise<LlmResult> {
+  if (!cfg.apiKey) throw new Error(`${cfg.label}: API key not configured`);
   const body = JSON.stringify({
-    model,
+    model: cfg.model,
     messages: opts.messages,
     max_tokens: opts.maxTokens,
     temperature: 0.3,
@@ -59,18 +65,18 @@ async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; 
     // emit raw tool-call text in `content` when no tools are declared
     ...(opts.tools?.length ? { tools: opts.tools, tool_choice: opts.toolChoice || 'auto' } : {}),
   });
-  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${env.NVIDIA_API_KEY || env.NVIDIA_API}` };
-  // free tier is rate-limited and reasoning calls are slow: retry once on 429/5xx/524
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` };
+  // free/cheap tiers are rate-limited: retry once on 429/5xx/524
   let res: Response | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', headers, body }).catch(() => null);
+    res = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, { method: 'POST', headers, body }).catch(() => null);
     if (res && (res.ok || (res.status !== 429 && res.status < 500))) break;
     if (attempt === 0) await new Promise((r) => setTimeout(r, 5000));
   }
-  if (!res) throw new Error('NVIDIA LLM: network error');
+  if (!res) throw new Error(`${cfg.label}: network error`);
   if (!res.ok) {
     const err = await res.text().catch(() => '');
-    throw new Error(`NVIDIA LLM HTTP ${res.status}: ${err.slice(0, 300)}`);
+    throw new Error(`${cfg.label} HTTP ${res.status}: ${err.slice(0, 300)}`);
   }
   const data: any = await res.json();
   const msg = data?.choices?.[0]?.message || {};
@@ -80,25 +86,42 @@ async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; 
   };
 }
 
+const mistralCfg = (env: any): OpenAiCfg => ({
+  baseUrl: env.LLM_BASE_URL || 'https://api.mistral.ai/v1',
+  apiKey: env.MISTRAL_API_KEY || env.LLM_API_KEY,
+  model: env.LLM_MODEL || 'mistral-small-latest',
+  label: 'Mistral',
+});
+const nvidiaCfg = (env: any): OpenAiCfg => ({
+  baseUrl: 'https://integrate.api.nvidia.com/v1',
+  apiKey: env.NVIDIA_API_KEY || env.NVIDIA_API,
+  model: env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct',
+  label: 'NVIDIA',
+});
+
 export async function runChat(
   env: any,
   opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number; toolChoice?: string },
 ): Promise<LlmResult> {
   const backend = String(env.LLM_BACKEND || 'workers-ai').toLowerCase();
-  if (backend === 'nvidia') {
-    if (env.NVIDIA_API_KEY || env.NVIDIA_API) {
-      try {
-        return await nvidiaChat(env, opts);
-      } catch (e: any) {
-        // invalid/expired key (401/403) or NVIDIA unreachable — fall back to Workers AI
-        if (env.AI && /HTTP 40[13]\b|network error/.test(String(e?.message || e))) return workersAiChat(env, opts);
-        throw e;
-      }
-    }
-    // no key configured — fall back to Workers AI rather than failing
-    if (env.AI) return workersAiChat(env, opts);
-    throw new Error('LLM_BACKEND=nvidia but NVIDIA_API_KEY is not set and no AI binding');
+  // Ordered list of backends to try; on any failure we move to the next one.
+  const attempts: Array<() => Promise<LlmResult>> = [];
+  if (backend === 'mistral' || backend === 'openai-compatible' || backend === 'openai') {
+    attempts.push(() => openaiCompatibleChat(env, opts, mistralCfg(env)));
+    if (env.NVIDIA_API_KEY || env.NVIDIA_API) attempts.push(() => openaiCompatibleChat(env, opts, nvidiaCfg(env)));
+  } else if (backend === 'nvidia') {
+    if (env.NVIDIA_API_KEY || env.NVIDIA_API) attempts.push(() => openaiCompatibleChat(env, opts, nvidiaCfg(env)));
+    if (env.MISTRAL_API_KEY || env.LLM_API_KEY) attempts.push(() => openaiCompatibleChat(env, opts, mistralCfg(env)));
   }
-  if (!env.AI) throw new Error('Workers AI binding missing');
-  return workersAiChat(env, opts);
+  if (env.AI) attempts.push(() => workersAiChat(env, opts));
+  if (!attempts.length) throw new Error(`LLM_BACKEND=${backend} but no API key configured and no AI binding`);
+  let lastErr: any;
+  for (const attempt of attempts) {
+    try {
+      return await attempt();
+    } catch (e) {
+      lastErr = e; // try the next backend (bad key, quota, outage)
+    }
+  }
+  throw lastErr;
 }
