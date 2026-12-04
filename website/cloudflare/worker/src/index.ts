@@ -275,14 +275,13 @@ app.post('/voice', async (c) => {
   const fd = new FormData();
   fd.set('file', new Blob([audio as BlobPart], { type: 'audio/webm' }), 'audio.webm');
   fd.set('model', c.env.VOXTRAL_MODEL || 'voxtral-mini-latest');
-  fd.set('language', 'uk');
   const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}` },
     body: fd,
   }).catch(() => null);
   if (!r) return c.json({ error: 'STT network error' }, 502);
-  if (!r.ok) return c.json({ error: `STT HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}` }, 502);
+  if (!r.ok) return c.json({ error: `STT HTTP ${r.status} (audio ${audio.length}B): ${(await r.text().catch(() => '')).slice(0, 200)}` }, 502);
   const d: any = await r.json();
   const text = String(d.text || '').trim();
   return c.json({ enc: encrypt(deriveKey(token), JSON.stringify({ text })) });
