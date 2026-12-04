@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import BUNDLED_PROMPT from './prompt.gen';
-import { offTopicReply } from './scope';
+
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
 import { setWebtoolsKV, webSearch, fetchPage } from './webtools';
 import { runChat } from './llm';
@@ -376,12 +376,9 @@ app.post('/chat', async (c) => {
     return respond({ ...cr, sources: [], toolCalls: [], lang });
   }
 
-  // Scope guard: clearly off-topic questions get a polite canned decline (no LLM call).
-  // The system prompt (§3) enforces the same rule for ambiguous cases.
-  const declined = offTopicReply(message, lang);
-  if (declined) {
-    return respond({ answer: declined, sources: [], toolCalls: [], lang });
-  }
+  // Scope is enforced by the system prompt only — the deterministic off-topic
+  // decline was removed (false positives on legit study questions like
+  // "як підготуватись…"). Danger guard below stays: deterministic, no LLM call.
 
   setWebtoolsKV(c.env.KV as any);
   const index = await loadIndex(c.env);
