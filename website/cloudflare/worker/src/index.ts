@@ -401,9 +401,13 @@ app.post('/chat', async (c) => {
   if (LIVE_RE.test(liveTest)) {
     const liveParts: string[] = [];
     try {
-      const q1 = await webSearch(message.slice(0, 140), 6);
-      toolCalls.push({ name: 'web_search', args: { query: message.slice(0, 140), forced: true }, ok: true, resultPreview: q1.slice(0, 300) });
-      liveParts.push(`web_search(${message.slice(0, 60)}…): ${q1}`);
+      // for follow-ups ("а для ПЗ?") the bare message is a bad query — prepend the
+      // previous user turn so the search keeps the topic (e.g. "коли сесія … а для ПЗ")
+      const prevUser = [...history].reverse().find((h) => h.role === 'user')?.content || '';
+      const qText = (prevUser + ' ' + message).slice(0, 160);
+      const q1 = await webSearch(qText, 6);
+      toolCalls.push({ name: 'web_search', args: { query: qText, forced: true }, ok: true, resultPreview: q1.slice(0, 300) });
+      liveParts.push(`web_search(${qText.slice(0, 60)}…): ${q1}`);
       const q2 = await webSearch('графік навчального процесу екзаменаційна сесія канікули поточний навчальний рік', 6);
       toolCalls.push({ name: 'web_search', args: { query: 'графік навчального процесу сесія канікули', forced: true }, ok: true, resultPreview: q2.slice(0, 300) });
       liveParts.push(`web_search(графік навчального процесу): ${q2}`);

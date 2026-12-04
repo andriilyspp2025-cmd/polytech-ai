@@ -1,0 +1,92 @@
+/**
+ * LLM provider abstraction for the worker.
+ *
+ * Backends:
+ *  - "workers-ai" (default): Cloudflare Workers AI binding (prompts never leave Cloudflare).
+ *  - "nvidia": NVIDIA Build API (https://build.nvidia.com) — free tier with an nvapi key,
+ *    OpenAI-compatible /v1/chat/completions, hosted open models (meta/llama-3.3-70b-instruct…).
+ *    Used when LLM_BACKEND="nvidia" and the NVIDIA_API_KEY secret is set; otherwise we
+ *    fall back to Workers AI.
+ *
+ * Both are normalized to: { content, toolCalls: [{ id, name, arguments(string) }] }.
+ */
+
+export interface ChatMsg {
+  role: string;
+  content: string;
+  tool_calls?: any[];
+  tool_call_id?: string;
+  name?: string;
+}
+
+export interface LlmResult {
+  content: string;
+  toolCalls: { id: string; name: string; arguments: string }[];
+}
+
+function normalizeToolCalls(tcs: any[]): LlmResult['toolCalls'] {
+  return (tcs || []).map((tc: any, i: number) => ({
+    id: typeof tc.id === 'string' && tc.id ? tc.id : `call_${i}_${Math.random().toString(36).slice(2, 10)}`,
+    name: String(tc.function?.name || tc.name || ''),
+    arguments:
+      typeof tc.function?.arguments === 'string'
+        ? tc.function.arguments
+        : JSON.stringify(tc.function?.arguments ?? tc.arguments ?? {}),
+  }));
+}
+
+async function workersAiChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number }): Promise<LlmResult> {
+  const res: any = await env.AI.run(env.LLM_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+    max_tokens: opts.maxTokens,
+    messages: opts.messages,
+    ...(opts.tools?.length ? { tools: opts.tools } : {}),
+  });
+  const msg = res?.choices?.[0]?.message;
+  return {
+    content: res?.response ?? msg?.content ?? '',
+    toolCalls: normalizeToolCalls(res?.tool_calls || msg?.tool_calls || []),
+  };
+}
+
+async function nvidiaChat(env: any, opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number }): Promise<LlmResult> {
+  const model = env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
+  const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: opts.messages,
+      max_tokens: opts.maxTokens,
+      temperature: 0.3,
+      ...(opts.tools?.length ? { tools: opts.tools, tool_choice: 'auto' } : {}),
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.text().catch(() => '');
+    throw new Error(`NVIDIA LLM HTTP ${res.status}: ${err.slice(0, 300)}`);
+  }
+  const data: any = await res.json();
+  const msg = data?.choices?.[0]?.message || {};
+  return {
+    content: msg.content || '',
+    toolCalls: normalizeToolCalls(msg.tool_calls || []),
+  };
+}
+
+export async function runChat(
+  env: any,
+  opts: { messages: ChatMsg[]; tools?: any[]; maxTokens: number },
+): Promise<LlmResult> {
+  const backend = String(env.LLM_BACKEND || 'workers-ai').toLowerCase();
+  if (backend === 'nvidia') {
+    if (env.NVIDIA_API_KEY) return nvidiaChat(env, opts);
+    // no key configured — fall back to Workers AI rather than failing
+    if (env.AI) return workersAiChat(env, opts);
+    throw new Error('LLM_BACKEND=nvidia but NVIDIA_API_KEY is not set and no AI binding');
+  }
+  if (!env.AI) throw new Error('Workers AI binding missing');
+  return workersAiChat(env, opts);
+}
