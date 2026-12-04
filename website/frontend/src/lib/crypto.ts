@@ -105,38 +105,4 @@ export async function decryptTextV2(
   return new TextDecoder().decode(plain);
 }
 
-export function escHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-/** Inline markdown on already-escaped text: **bold**, *italic*, `code`, links. */
-function mdInline(s: string): string {
-  return s
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`);
-}
-
-/** Safe markdown rendering for assistant answers: escape HTML first, then
- *  structure (### headers, - lists) and inline (**bold**, links, `code`). */
-export function renderSafe(s: string): string {
-  const out: string[] = [];
-  let inList = false;
-  for (const ln of escHtml(s).split('\n')) {
-    let m: RegExpMatchArray | null;
-    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) {
-      if (inList) { out.push('</ul>'); inList = false; }
-      const lvl = Math.min(m[1].length + 2, 6);
-      out.push(`<h${lvl}>${mdInline(m[2])}</h${lvl}>`);
-    } else if ((m = ln.match(/^\s*[-*]\s+(.*)$/))) {
-      if (!inList) { out.push('<ul>'); inList = true; }
-      out.push(`<li>${mdInline(m[1])}</li>`);
-    } else {
-      if (inList) { out.push('</ul>'); inList = false; }
-      out.push(mdInline(ln));
-    }
-  }
-  if (inList) out.push('</ul>');
-  return out.join('\n').replace(/\n/g, '<br/>');
-}
+export { escHtml, renderSafe } from './render';
