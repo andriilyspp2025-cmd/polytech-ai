@@ -216,10 +216,13 @@ if (!token) return Astro.redirect('/login');
         mediaRec.start();
         recording = true;
         recBtn.classList.add('recording');
-      } catch {
+      } catch (e: any) {
         const err = document.createElement('div');
         err.className = 'msg ai';
-        err.textContent = '⚠️ немає доступу до мікрофона';
+        const why = !navigator.mediaDevices?.getUserMedia
+          ? 'браузер не дає доступу до мікрофона (потрібен HTTPS і дозвіл у налаштуваннях сайту)'
+          : `${e?.name || 'Error'}: ${e?.message || ''}`;
+        err.textContent = '⚠️ немає доступу до мікрофона — ' + why;
         messages.appendChild(err);
       }
     }
