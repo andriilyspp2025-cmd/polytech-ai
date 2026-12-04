@@ -166,11 +166,16 @@ if (!token) return Astro.redirect('/login');
       const root: ParentNode = e.detail?.target ?? document;
       const els = Array.from(root.querySelectorAll?.('[data-enc]') || []) as HTMLElement[];
       for (const el of els as HTMLElement[]) {
+        // capture first, then mark processed so later swaps never re-decrypt this bubble
+        const encData = el.dataset.enc;
+        const encV = el.dataset.v;
+        const encSig = el.dataset.sig || '';
+        el.removeAttribute('data-enc');
         try {
-          const blob = JSON.parse(atob(el.dataset.enc!));
+          const blob = JSON.parse(atob(encData!));
           const payload =
-            el.dataset.v === '2' && pqcKeys && pendingV2
-              ? JSON.parse(await decryptTextV2(blob, el.dataset.sig || '', pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
+            encV === '2' && pqcKeys && pendingV2
+              ? JSON.parse(await decryptTextV2(blob, encSig, pqcKeys, pendingV2)) // verifies ML-DSA-65 sig first
               : JSON.parse(await decryptText(blob));
           pendingV2 = null;
           if (payload.terminated) handleTermination(el, payload.answer || '');
