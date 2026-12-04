@@ -37,6 +37,7 @@ interface Env {
   LLM_MAX_TOKENS?: string;
   WORKERS_AI_MODEL?: string;
   VOXTRAL_MODEL?: string;
+  VOXTRAL_LANG?: string;
   E2E_ENFORCE?: string;
   RAG_TOP_K?: string;
   PROMPT_PATH?: string;
@@ -274,7 +275,9 @@ app.post('/voice', async (c) => {
   if (!apiKey) return c.json({ error: 'STT not configured (MISTRAL_API_KEY)' }, 503);
   const fd = new FormData();
   fd.set('file', new Blob([audio as BlobPart], { type: 'audio/webm' }), 'audio.webm');
-  fd.set('model', c.env.VOXTRAL_MODEL || 'voxtral-mini-latest');
+  fd.set('model', c.env.VOXTRAL_MODEL || 'voxtral-mini-transcribe-3-0');
+  // Voxtral 3 supports Ukrainian natively (50 languages incl. uk) — always Ukrainian, auto-detect off
+  fd.set('language', c.env.VOXTRAL_LANG || 'uk');
   const r = await fetch('https://api.mistral.ai/v1/audio/transcriptions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}` },
