@@ -243,13 +243,14 @@ async function auth(c: any): Promise<string | null> {
   const h = c.req.header('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!token) return null;
-  if (c.env.KV) {
-    // revoked sessions land on a denylist (KV deletes are eventually consistent,
-    // so a tombstone key is the reliable signal) plus the session key is removed
-    if (await c.env.KV.get(`blocked:sess:${sha256(token)}`)) return null;
-    const email = await c.env.KV.get(`sess:${sha256(token)}`);
-    if (!email) return null;
-  }
+  // fail closed: without the KV binding we cannot verify the session or the
+  // denylist, so no token is accepted (a missing binding must never disable auth)
+  if (!c.env.KV) return null;
+  // revoked sessions land on a denylist (KV deletes are eventually consistent,
+  // so a tombstone key is the reliable signal) plus the session key is removed
+  if (await c.env.KV.get(`blocked:sess:${sha256(token)}`)) return null;
+  const email = await c.env.KV.get(`sess:${sha256(token)}`);
+  if (!email) return null;
   return token;
 }
 
