@@ -5,7 +5,7 @@ import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import { offTopicReply } from './scope';
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
-import { WEB_TOOLS, setWebtoolsKV, executeWebTool } from './webtools';
+import { WEB_TOOLS, setWebtoolsKV, executeWebTool, webSearch, fetchPage } from './webtools';
 import { runChat } from './llm';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
@@ -368,13 +368,50 @@ app.post('/chat', async (c) => {
   const sources = [...new Set(hits.flatMap((h) => h.sources))];
   const prompt = await loadPrompt(c.env);
 
-  let answer: string;
   const toolCalls = [{ name: 'kb_search', args: { query: message, k: parseInt(c.env.RAG_TOP_K || '6', 10) }, ok: true }];
+
+  // DETERMINISTIC live lookup for current-info questions (session/exam dates, schedules,
+  // deadlines…): don't rely on the small model to call tools — fetch official lpnu.ua
+  // sources ourselves and inject them into the context.
+  const LIVE_RE = /сесі|екзамен|залік|канікул|розклад|графік|дедлайн|строк|наказ|дата|семестр|атестац|практик|вступ|переведення|відрахуван|випуск|news|news/i;
+  let liveContext = '';
+  if (LIVE_RE.test(message)) {
+    const liveParts: string[] = [];
+    try {
+      const q1 = await webSearch(message.slice(0, 140), 6);
+      toolCalls.push({ name: 'web_search', args: { query: message.slice(0, 140), forced: true }, ok: true, resultPreview: q1.slice(0, 300) });
+      liveParts.push(`web_search(${message.slice(0, 60)}…): ${q1}`);
+      const q2 = await webSearch('графік навчального процесу екзаменаційна сесія канікули поточний навчальний рік', 6);
+      toolCalls.push({ name: 'web_search', args: { query: 'графік навчального процесу сесія канікули', forced: true }, ok: true, resultPreview: q2.slice(0, 300) });
+      liveParts.push(`web_search(графік навчального процесу): ${q2}`);
+      // always read the official schedules page directly
+      const pageRaw = await fetchPage('https://lpnu.ua/hrafiky-navchalnoho-protsesu', 16000);
+      toolCalls.push({ name: 'fetch_page', args: { url: 'https://lpnu.ua/hrafiky-navchalnoho-protsesu', forced: true }, ok: true, resultPreview: pageRaw.slice(0, 300) });
+      liveParts.push(`fetch_page(hrafiky-navchalnoho-protsesu): ${pageRaw.slice(0, 12000)}`);
+      // follow official schedule PDFs linked from that page (grafik*.pdf etc.)
+      let pageText = '';
+      try { pageText = JSON.parse(pageRaw)?.text || ''; } catch { pageText = pageRaw; }
+      const pdfUrls = [...new Set([...pageText.matchAll(/https?:\/\/[^)\s"']+\.pdf[^\s)"']*/gi)].map((m) => m[0].replace(/&amp;/g, '&')))]
+        .filter((u) => u.includes('lpnu.ua'))
+        .slice(0, 3);
+      for (const u of pdfUrls) {
+        const pdfRaw = await fetchPage(u, 8000).catch(() => '{}');
+        toolCalls.push({ name: 'fetch_page', args: { url: u, forced: true }, ok: true, resultPreview: pdfRaw.slice(0, 300) });
+        liveParts.push(`fetch_page(${u}): ${pdfRaw.slice(0, 20000)}`);
+      }
+      liveContext = liveParts.join('\n\n');
+    } catch { liveContext = ''; }
+  }
+
+  let answer: string;
   const hasLlm = !!c.env.AI || !!(c.env.MISTRAL_API_KEY || c.env.LLM_API_KEY || c.env.NVIDIA_API_KEY || c.env.NVIDIA_API);
   if (c.env.MOCK === '1' || !hasLlm) {
     answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
-    const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}`;
+    const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}` +
+      (liveContext
+        ? `\n\nАКТУАЛЬНІ ДАНІ З ОФІЦІЙНИХ ДЖЕРЕЛ lpnu.ua (зібрано наживо сьогодні, ${new Date().toISOString().slice(0, 10)}):\n\n${liveContext.slice(0, 60000)}\n\nВідповідай на основі цього блоку, наводь конкретні дати й посилання.`
+        : '');
     const messages: any[] = [
       { role: 'system', content: sys },
       { role: 'user', content: message },
