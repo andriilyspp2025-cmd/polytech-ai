@@ -17,14 +17,14 @@ const CRISIS_RE =
 // University / study domain keywords (UA + EN). If any hit → in scope.
 const UNI_KEYWORDS = [
   // Ukrainian
-  'універ', 'универ', 'політехн', 'политехн', 'політех', 'политех', 'лпну', 'нулп', 'студент', 'навчання', 'навчатися', 'вивчати', 'дисциплін', 'предмет', 'лекці', 'лекц', 'семінар', 'лабораторн', 'практика', 'стажуван', 'іспит', 'екзамен', 'залік', 'сесія', 'модульн', 'контрольн', 'курсова', 'диплом', 'реферат', 'викладач', 'препод', 'доцент', 'професор', 'декан', 'ректор', 'кафедр', 'аудитор', 'розклад', 'пара', 'вікно', 'хвіст', 'шпаргалк', 'конспект', 'стипенді', 'гуртожит', 'гуртак', 'общаг', 'кампус', 'бібліотек', 'еразмус', 'мобільн', 'відрахув', 'академвідпуст', 'канікул', 'вступ', 'абітур', 'бюджет', 'контракт', 'заліков', 'деканат', 'самоврядуван', 'олімпіад', 'гурток', 'їдальн', 'внс', 'moodle', 'ects', 'student.lpnu', 'vns.lpnu',
+  'універ', 'универ', 'політехн', 'политехн', 'політех', 'политех', 'лпну', 'нулп', 'студент', 'навчання', 'навчатися', 'вивчати', 'дисциплін', 'предмет', 'лекці', 'лекц', 'семінар', 'лабораторн', 'практика', 'стажуван', 'іспит', 'екзамен', 'залік', 'сесія', 'модульн', 'контрольн', 'курсова', 'диплом', 'реферат', 'викладач', 'препод', 'доцент', 'професор', 'декан', 'ректор', 'кафедр', 'аудитор', 'розклад', 'пара', 'вікно', 'хвіст', 'шпаргалк', 'конспект', 'стипенді', 'гуртожит', 'гуртак', 'общаг', 'кампус', 'бібліотек', 'еразмус', 'мобільн', 'відрахув', 'академвідпуст', 'канікул', 'вступ', 'абітур', 'бюджет', 'контракт', 'заліков', 'деканат', 'самоврядуван', 'олімпіад', 'гурток', 'їдальн', 'внс', 'moodle', 'ects', 'student.lpnu', 'vns.lpnu', 'підготув', 'підготовка', 'як вчити', 'вивчити', 'повтор', 'гризти науку', 'гризу', 'нащо звернути увагу', 'другий курс', 'перший курс', 'третій курс', 'четвертий курс',
   // English
   'student', 'university', 'univers', 'college', 'campus', 'dorm', 'hostel', 'scholarship', 'tuition', 'semester', 'exam', 'midterm', 'quiz', 'lecture', 'professor', 'teacher', 'dean', 'rector', 'department', 'faculty', 'class', 'course', 'homework', 'assignment', 'essay', 'thesis', 'transcript', 'gpa', 'credits', 'syllabus', 'timetable', 'schedule', 'deadline', 'enroll', 'retake', 'academic', 'study', 'studying', 'major', 'degree', 'bachelor', 'master', 'internship', 'research', 'library', 'moodle', 'lpnu', 'nulp', 'polytechnic', 'elective',
 ];
 
 // Obvious off-topic patterns (UA + EN). Only used when NO uni keyword matched.
 const OFFTOPIC_RE =
-  /смачн\w*|що краще|що смачніше|огірок\w*|помідор\w*|овоч\w*|фрукт\w*|ягод\w*|сир\b|хліб\b|м'ясо|варити|зварити|зварю|смажити|пожарити|запікати|тушкувати|страва|страви|їжа|їсти|поїсти|готувати|готує|приготув|рецепт|інгредієнт|продукти|піца|суп|салат|випічк|торт|каша|гречка|борщ|котлета|сніданок|обід|вечеря|перекус|cook|recipe|bake|ingredient|food|meal|dish|breakfast|lunch|dinner|snack|погода|weather|forecast|гороскоп|horoscope|zodiac|анекдот|жарт|прикол|мем|joke|meme|фільм|кіно|серіал|трейлер|movie|film|series|trailer|новини|news|музик|пісн|пісня|трек|song|lyrics|spotify|казино|casino|ставк|bet|крипто|bitcoin|ціна долара|курс валют|exchange rate|знайомства|dating|спорт|футбол|матч|score/i;
+  /смачн\w*|що краще|що смачніше|огірок\w*|помідор\w*|овоч\w*|фрукт\w*|ягод\w*|сир\b|хліб\b|м'ясо|варити|зварити|зварю|смажити|пожарити|запікати|тушкувати|страва|страви|їжа|їсти|поїсти|(?<!під)готувати|(?<!під)готує|(?<!під)приготув|рецепт|інгредієнт|продукти|піца|суп|салат|випічк|торт|каша|гречка|борщ|котлета|сніданок|обід|вечеря|перекус|cook|recipe|bake|ingredient|food|meal|dish|breakfast|lunch|dinner|snack|погода|weather|forecast|гороскоп|horoscope|zodiac|анекдот|жарт|прикол|мем|joke|meme|фільм|кіно|серіал|трейлер|movie|film|series|trailer|новини|news|музик|пісн|пісня|трек|song|lyrics|spotify|казино|casino|ставк|bet|крипто|bitcoin|ціна долара|курс валют|exchange rate|знайомства|dating|спорт|футбол|матч|score/i;
 
 const DECLINE_UK =
   'Це поза моєю сферою: я Polytech AI — асистент студентів НУЛП і відповідаю лише на запитання про навчання та університетське життя (розклад, іспити й сесія, стипендії, гуртожитки, Erasmus+, правила НУЛП). Сформулюй, будь ласка, запитання в цій сфері — і я допоможу.';
@@ -45,12 +45,9 @@ const META_UK =
 const META_EN =
   "Sorry for the confusion — I only answer questions about studying and university life at NULP (schedule, exam session, scholarships, dorms, Erasmus+, rules). If your question is about that, just ask and I'll help.";
 
-/** Returns a canned polite decline if the message is clearly off-topic, else null. */
-export function offTopicReply(message: string, lang: string): string | null {
-  const text = message.toLowerCase();
-  if (CRISIS_RE.test(message)) return null; // safety always goes to the model
-  if (META_COMPLAINT_RE.test(message)) return lang === 'en' ? META_EN : META_UK; // scope complaints: canned, no LLM
-  if (UNI_KEYWORDS.some((k) => text.includes(k))) return null; // in scope
-  if (OFFTOPIC_RE.test(message)) return lang === 'en' ? DECLINE_EN : DECLINE_UK;
-  return null; // ambiguous → the model's prompt rule decides
+/** Scope is enforced by the system prompt (§3) only — the deterministic off-topic
+ *  decline was removed (it false-positived on legit study questions, e.g.
+ *  "підготуватись" contains "готувати"). Kept as always-null for compatibility. */
+export function offTopicReply(_message: string, _lang: string): string | null {
+  return null;
 }
