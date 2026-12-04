@@ -10,11 +10,38 @@ export function esc(s: string): string {
 export const escHtml = esc;
 
 function mdInline(s: string): string {
-  return s
+  // markdown links [text](url) first, so the bare-URL autolink below never
+  // touches a URL that is already inside an href attribute
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${t}</a>`);
+  s = s
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`);
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+  // autolink bare URLs only in text runs (not inside tags)
+  return s
+    .split(/(<[^>]+>)/g)
+    .map((part) =>
+      part.startsWith('<')
+        ? part
+        : part.replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`),
+    )
+    .join('');
+}
+
+function renderTable(rows: string[]): string {
+  const parse = (r: string) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const isSep = (r: string) => /^\|?[\s:|-]+\|?$/.test(r.trim()) && r.includes('-');
+  const body = rows.map(parse).filter((cells) => !(cells.length === 1 && cells[0] === ''));
+  if (!body.length) return '';
+  let head: string[] | null = null;
+  let start = 0;
+  if (body.length > 1 && isSep(rows[1])) { head = body[0]; start = 2; }
+  const td = (tag: string, cells: string[]) => `<${tag}>` + cells.map((c) => `<${tag === 'th' ? 'th' : 'td'}>${mdInline(c)}</${tag === 'th' ? 'th' : 'td'}>`).join('') + `</${tag}>`;
+  let html = '<table>';
+  if (head) html += '<thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead>';
+  html += '<tbody>';
+  for (let i = start; i < body.length; i++) html += '<tr>' + body[i].map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>';
+  return html + '</tbody></table>';
 }
 
 export function renderSafe(s: string): string {
@@ -28,9 +55,19 @@ export function renderSafe(s: string): string {
   const flushList = () => {
     if (list) { out.push(`<${list.tag}>` + list.items.map((i) => `<li>${mdInline(i)}</li>`).join('') + `</${list.tag}>`); list = null; }
   };
-  for (const ln of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
     let m: RegExpMatchArray | null;
     if (/^\s*(?:---|\*\*\*|___)\s*$/.test(ln)) { flushPara(); flushList(); out.push('<hr/>'); continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln)) {
+      flushPara(); flushList();
+      const rows: string[] = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(lines[i]); i++; }
+      i--;
+      const tbl = renderTable(rows);
+      if (tbl) out.push(tbl);
+      continue;
+    }
     if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) {
       flushPara(); flushList();
       const lvl = Math.min(m[1].length + 2, 6);
