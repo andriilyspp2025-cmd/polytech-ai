@@ -325,6 +325,26 @@ app.post('/chat', async (c) => {
   }
   if (!message.trim()) return c.json({ error: 'message is required' }, 400);
 
+  // Conversation history (client-side, in-memory only — zero retention). Sent as a
+  // second encrypted blob so plaintext history never crosses the wire either.
+  let history: { role: string; content: string }[] = [];
+  if (body.encHistory) {
+    try {
+      const h = JSON.parse(decrypt(key, body.encHistory as EncBlob));
+      if (Array.isArray(h)) {
+        history = h
+          .filter((x) => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string' && x.content.trim())
+          .slice(-8)
+          .map((x) => ({ role: x.role, content: x.content.slice(0, 4000) }));
+      }
+    } catch { history = []; }
+  } else if (!body.enc && Array.isArray(body.history)) {
+    history = body.history
+      .filter((x: any) => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string' && x.content.trim())
+      .slice(-8)
+      .map((x: any) => ({ role: x.role, content: String(x.content).slice(0, 4000) }));
+  }
+
   /** Encrypt (and, for v2, ML-DSA-65-sign) the JSON payload back to the client. */
   const respond = (payloadObj: object) => {
     const payload = JSON.stringify(payloadObj);
@@ -373,9 +393,12 @@ app.post('/chat', async (c) => {
   // DETERMINISTIC live lookup for current-info questions (session/exam dates, schedules,
   // deadlines…): don't rely on the small model to call tools — fetch official lpnu.ua
   // sources ourselves and inject them into the context.
-  const LIVE_RE = /сесі|екзамен|залік|канікул|розклад|графік|дедлайн|строк|наказ|дата|семестр|атестац|практик|вступ|переведення|відрахуван|випуск|news|news/i;
+  const LIVE_RE = /сесі|екзамен|залік|канікул|розклад|графік|дедлайн|строк|наказ|дата|семестр|атестац|практик|вступ|переведення|відрахуван|випуск|news|коли|до якого|коли дедлайн/i;
   let liveContext = '';
-  if (LIVE_RE.test(message)) {
+  // trigger on the current message AND recent history, so follow-ups like
+  // "а для КН СВР конкретніше?" still get a fresh live lookup
+  const liveTest = message + ' ' + history.map((h) => h.content).join(' ');
+  if (LIVE_RE.test(liveTest)) {
     const liveParts: string[] = [];
     try {
       const q1 = await webSearch(message.slice(0, 140), 6);
@@ -414,6 +437,7 @@ app.post('/chat', async (c) => {
         : '');
     const messages: any[] = [
       { role: 'system', content: sys },
+      ...history,
       { role: 'user', content: message },
     ];
     // agent loop with real-time tools (web_search / fetch_page on official lpnu.ua only)

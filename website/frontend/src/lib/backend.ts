@@ -33,9 +33,11 @@ export async function backendChat(
   fetcher?: any,
   enc?: string,
   pqc?: string,
+  encHistory?: string,
 ) {
   const body: any = enc ? { enc: JSON.parse(enc) } : { message, history: history.slice(-8) };
   if (enc && pqc) body.pqc = JSON.parse(pqc); // post-quantum v2 envelope (ML-KEM-768)
+  if (enc && encHistory) body.encHistory = JSON.parse(encHistory); // encrypted chat history (same key)
   const res = await apiFetch(fetcher, '/chat', {
     method: 'POST',
     headers: {

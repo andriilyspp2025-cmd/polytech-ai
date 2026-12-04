@@ -94,6 +94,9 @@ if (!token) return Astro.redirect('/login');
     const form = document.getElementById('chat-form') as HTMLFormElement;
     const typing = document.getElementById('typing')!;
     let sending = false;
+    // In-memory conversation history (never persisted — zero retention).
+    // Sent to the worker as a second E2E-encrypted blob, so plaintext never leaves the browser.
+    const hist: { role: string; content: string }[] = [];
 
     // Decrypt any ciphertext bubbles under root (each exactly once) + handle termination.
     async function decryptBubbles(root: ParentNode) {
@@ -120,6 +123,10 @@ if (!token) return Astro.redirect('/login');
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
             : '';
           el.innerHTML = renderSafe(payload.answer || '') + sourcesHtml;
+          if (!payload.terminated && payload.answer) {
+            hist.push({ role: 'assistant', content: payload.answer });
+            if (hist.length > 8) hist.splice(0, hist.length - 8);
+          }
         } catch {
           // stale cached server keys (e.g. long-lived tab) — refetch once and retry
           if (encV === '2' && pqcKeys) {
@@ -152,6 +159,13 @@ if (!token) return Astro.redirect('/login');
       input.value = '';
       input.style.height = 'auto';
       typing.classList.add('on');
+      hist.push({ role: 'user', content: msg });
+      if (hist.length > 8) hist.splice(0, hist.length - 8);
+      const encHistoryFor = async (): Promise<string> => {
+        const h = JSON.stringify(hist.slice(-8));
+        if (pqcKeys) return JSON.stringify((await encryptTextV2(h, pqcKeys)).enc);
+        return JSON.stringify(await encryptText(h));
+      };
       try {
         const fd = new FormData();
         fd.set('message', '');
@@ -164,6 +178,7 @@ if (!token) return Astro.redirect('/login');
           fd.set('enc', JSON.stringify(await encryptText(msg)));
           pendingV2 = null;
         }
+        fd.set('encHistory', await encHistoryFor());
         let res = await fetch('/api/chat', { method: 'POST', body: fd });
         let html = await res.text();
         if (!res.ok && html.includes('Cannot decrypt')) {
@@ -180,6 +195,7 @@ if (!token) return Astro.redirect('/login');
             fd2.set('enc', JSON.stringify(await encryptText(msg)));
             pendingV2 = null;
           }
+          fd2.set('encHistory', await encHistoryFor());
           res = await fetch('/api/chat', { method: 'POST', body: fd2 });
           html = await res.text();
         }
@@ -187,6 +203,7 @@ if (!token) return Astro.redirect('/login');
         messages.scrollTop = messages.scrollHeight;
         await decryptBubbles(messages);
       } catch {
+        if (hist[hist.length - 1]?.role === 'user' && hist[hist.length - 1]?.content === msg) hist.pop();
         const err = document.createElement('div');
         err.className = 'msg ai';
         err.textContent = '⚠️ не вдалося надіслати (мережа або сесія). Спробуйте ще раз.';
