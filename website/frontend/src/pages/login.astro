@@ -28,7 +28,7 @@ const error = Astro.url.searchParams.get('error');
   </div>
   <script>
     // Prerendered page: if a valid session already exists, go straight to the chat.
-    fetch('/api/me').then((r) => { if (r.ok) location.replace('/chat'); }).catch(() => {});
+    fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) location.replace('/chat'); }).catch(() => {});
 
     const emailForm = document.getElementById('login-form') as HTMLFormElement;
     const codeForm = document.getElementById('code-form') as HTMLFormElement;
