@@ -27,12 +27,25 @@ const { title, loggedIn, description } = Astro.props;
     <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
     <script>
+      // Apply the dyslexia-friendly font before first paint (avoids a font flash).
+      try { if (localStorage.getItem('polytech-dyslexia') === '1') document.documentElement.classList.add('dyslexia'); } catch (e) {}
+    </script>
+    <script>
       // On prerendered (static) pages the nav is rendered logged-out; if a session
       // cookie exists, drop the "Увійти" link — logout lives on /chat (SSR).
       const loginLink = document.querySelector('nav.top a.btn[href="/login"]');
       if (loginLink) {
         fetch('/api/me').then((r) => { if (r.ok) loginLink.remove(); }).catch(() => {});
       }
+      // Inclusion UKR (dyslexia-friendly) font toggle.
+      const fontToggle = document.getElementById('font-toggle');
+      const syncFontToggle = () => fontToggle?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dyslexia')));
+      syncFontToggle();
+      fontToggle?.addEventListener('click', () => {
+        const on = document.documentElement.classList.toggle('dyslexia');
+        try { localStorage.setItem('polytech-dyslexia', on ? '1' : '0'); } catch (e) {}
+        syncFontToggle();
+      });
     </script>
   </head>
   <body>
@@ -41,6 +54,7 @@ const { title, loggedIn, description } = Astro.props;
       <div class="container">
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
         <nav class="top">
+          <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання" title="Шрифт Inclusion UKR (дислексія)">Aa</button>
           <a href="/chat">Чат</a>
           {loggedIn
             ? <a class="btn small" href="/api/logout" onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">Вийти</a>
