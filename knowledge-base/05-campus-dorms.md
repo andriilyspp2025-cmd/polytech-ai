@@ -8,6 +8,7 @@ sources:
   - https://lpnu.ua/studentske-mistechko
   - https://lpnu.ua/studentske-mistechko/pro-studmistechko
   - https://lpnu.ua/karta-studentskoho-mistechka
+  - https://lpnu.ua/news/hurtozhytky-lvivskoi-politekhniky-hotuiut-do-novoho-navchalnoho-roku
   - https://lpnu.ua/studentske-mistechko/poselennia-v-gurtozhytky
   - https://lpnu.ua/studentske-mistechko/poselennia-v-gurtozhytky/alhorytm-poselennia
   - https://lpnu.ua/studentske-mistechko/poselennia-v-gurtozhytky/vartist-prozhyvannia
@@ -20,7 +21,7 @@ sources:
 # Студентське містечко та гуртожитки
 
 ## Що таке студмістечко
-- Студентське містечко НУЛП — великий житловий комплекс поблизу центру Львова та корпусів університету: **12 гуртожитків**, де проживають понад **8 тис. студентів і аспірантів**.
+- Студентське містечко НУЛП — великий житловий комплекс поблизу центру Львова та корпусів університету: **21 будівля, з них 19 студентських гуртожитків** (за офіційною новиною ЛПНУ від 27.08.2026), де проживають понад **8 тис. студентів і аспірантів**.
 - Карта студмістечка: https://lpnu.ua/karta-studentskoho-mistechka
 - Адміністрація студмістечка розміщена в **гуртожитку № 7** (2-й поверх) — https://lpnu.ua/studentske-mistechko/administratsiia
 
@@ -36,7 +37,7 @@ sources:
 6. Питання поселення вирішують відповідальні особи інститутів (перелік на сторінці «Поселення в гуртожитки»).
 
 ## Вартість проживання
-- Актуальна вартість за ліжко-місце (без інтернету) — **станом на 01.09.2026** — таблиця за номерами гуртожитків і адресами: https://lpnu.ua/studentske-mistechko/poselennia-v-gurtozhytky/vartist-prozhyvannia
+- Актуальна вартість за ліжко-місце (без інтернету) — таблиця за номерами гуртожитків і адресами, станом на 01.09.2026: https://lpnu.ua/studentske-mistechko/poselennia-v-gurtozhytky/vartist-prozhyvannia (за новиною від 27.08.2026 — близько **800 грн/міс**, точні суми по кожному гуртожитку — у таблиці за посиланням).
 - Вартість змінюється наказами ректора — завжди звіряй із цією сторінкою.
 - Інтернет/комунальні послуги можуть оплачуватися окремо — уточнюй у адміністрації студмістечка.
 
