@@ -133,7 +133,24 @@ if (!token) return Astro.redirect('/login');
       el.appendChild(row);
     }
 
-    let speaking: SpeechSynthesisUtterance | null = null;
+    let speaking: SpeechSynthesisUtterance | HTMLAudioElement | null = null;
+    const stopSpeaking = () => {
+      try { if (speaking instanceof HTMLAudioElement) speaking.pause(); else speechSynthesis.cancel(); } catch { /* ignore */ }
+      speaking = null;
+    };
+    // Fallback: built-in browser voice (used only if the Voxtral TTS call fails).
+    const speakFallback = (btn: HTMLButtonElement, text: string) => {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'uk-UA';
+      const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith('uk'));
+      if (v) u.voice = v;
+      u.onend = () => { speaking = null; btn.classList.remove('on'); };
+      speaking = u;
+      btn.classList.add('on');
+      speechSynthesis.speak(u);
+    };
     messages.addEventListener('click', async (e) => {
       const btn = (e.target as HTMLElement).closest?.('.act') as HTMLButtonElement | null;
       if (!btn) return;
@@ -148,17 +165,25 @@ if (!token) return Astro.redirect('/login');
       } else if (act === 'copy') {
         try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 600); } catch { /* clipboard unavailable */ }
       } else if (act === 'speak') {
-        if (speaking) { speechSynthesis.cancel(); speaking = null; btn.classList.remove('on'); return; }
-        if (!('speechSynthesis' in window)) return;
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'uk-UA';
-        const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith('uk'));
-        if (v) u.voice = v;
-        u.onend = () => { speaking = null; btn.classList.remove('on'); };
-        speaking = u;
-        btn.classList.add('on');
-        speechSynthesis.speak(u);
+        if (speaking) { stopSpeaking(); btn.classList.remove('on'); return; }
+        // Voxtral TTS 3 (Ukrainian voice "Taras") via E2E-encrypted /api/tts
+        try {
+          const enc = await encryptText(text);
+          const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
+          const d: any = await res.json().catch(() => ({}));
+          if (!res.ok || !d.enc) throw new Error(d.error || 'tts failed');
+          const payload = JSON.parse(await decryptText(d.enc));
+          const bin = Uint8Array.from(atob(payload.audio), (c) => c.charCodeAt(0));
+          const url = URL.createObjectURL(new Blob([bin], { type: d.mime || 'audio/mpeg' }));
+          const audio = new Audio(url);
+          audio.onended = audio.onerror = () => { speaking = null; btn.classList.remove('on'); URL.revokeObjectURL(url); };
+          speaking = audio;
+          btn.classList.add('on');
+          await audio.play();
+        } catch {
+          stopSpeaking();
+          speakFallback(btn, text);
+        }
       } else if (act === 'regen') {
         const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
         if (lastUser) await sendMsg(lastUser);

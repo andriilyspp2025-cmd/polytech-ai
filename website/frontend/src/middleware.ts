@@ -16,6 +16,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self' data:", // some fonts are inlined as data: URIs by the bundler
+      "media-src 'self' blob:", // TTS audio is played from a blob: object URL
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'none'",
