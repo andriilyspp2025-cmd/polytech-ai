@@ -109,6 +109,7 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .alert { background: #fef3f2; color: #b42318; border: 1px solid #fecdca; padding: 10px 12px; border-radius: var(--r-md); font-size: 14px; margin-bottom: 14px; }
 .hint { color: var(--muted); font-size: 12.5px; margin-top: 16px; }
 .hint a { color: var(--navy); }
+@media (prefers-color-scheme: dark) { .hint a { color: #a9c4f2; } }
 
 /* ---------- chat: one aligned column (greeting, messages and input share the axis) ---------- */
 .chat-shell { width: 100%; max-width: 760px; margin: 0 auto; padding: 20px 18px 28px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
@@ -263,9 +264,10 @@ footer.site nav { display: flex; gap: 16px; }
 .msg-actions { display: flex; gap: 4px; margin-top: 8px; opacity: .55; transition: opacity .15s; }
 .msg.ai:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
 @media (hover: none) { .msg-actions { opacity: 1; } }
-.act { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); line-height: 0; display: inline-flex; }
-.act:hover { background: color-mix(in srgb, var(--ai-bubble) 70%, transparent); color: var(--ink); }
-.act.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--navy); }
+.act { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); line-height: 0; display: inline-flex; transition: background-color .12s ease, color .12s ease; }
+@media (hover: hover) { .act:hover { background: color-mix(in srgb, var(--ai-bubble) 70%, transparent); color: var(--ink); } }
+.act.on { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--navy); }
+@media (prefers-color-scheme: dark) { .act.on { background: color-mix(in srgb, var(--accent) 32%, transparent); color: #dbe7ff; } }
 
 /* ---------- accessibility ---------- */
 .skip-link { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 200; }
