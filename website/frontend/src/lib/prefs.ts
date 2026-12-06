@@ -101,7 +101,15 @@ export async function savePrefs(p: Prefs): Promise<void> {
     // 1-byte pre-paint hint — unless the user opted out of even that
     if (p.font === 'dyslexia' && !p.noHint) localStorage.setItem(LS_HINT, '1');
     else localStorage.removeItem(LS_HINT);
+    try { window.dispatchEvent(new Event('polytech-prefs-changed')); } catch { /* ignore */ }
   } catch { /* storage full/blocked → keep in memory only */ }
+}
+
+/** Re-read prefs from the encrypted store and re-apply; call on 'polytech-prefs-changed'. */
+export async function resyncPrefs(): Promise<Prefs> {
+  const p = await loadPrefs();
+  applyPrefs(p);
+  return p;
 }
 
 /** Apply prefs to <html> data attributes (CSS hooks). */

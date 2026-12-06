@@ -67,7 +67,7 @@
 </div>
 
 <script>
-  import { loadPrefs, savePrefs, applyPrefs, type Prefs } from '../lib/prefs';
+  import { loadPrefs, savePrefs, resyncPrefs, type Prefs } from '../lib/prefs';
 
   const toggle = document.getElementById('a11y-toggle') as HTMLButtonElement;
   const panel = document.getElementById('a11y-panel') as HTMLElement;
@@ -138,8 +138,9 @@
       });
     });
 
-    prefs = await loadPrefs();
+    prefs = await resyncPrefs();
     sync();
+    window.addEventListener('polytech-prefs-changed', async () => { prefs = await resyncPrefs(); sync(); });
   }
 </script>
 
