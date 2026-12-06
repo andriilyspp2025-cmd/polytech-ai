@@ -10,7 +10,7 @@ const error = Astro.url.searchParams.get('error');
     <p class="sub">Надішлемо код підтвердження на вашу корпоративну пошту <b>@lpnu.ua</b>.</p>
     {error && <div class="alert">{error}</div>}
     <div class="alert" id="js-error" style="display:none"></div>
-    <div class="alert" id="js-info" style="display:none;background:#ecfdf3;border-color:#a6f4c5;color:#067647"></div>
+    <div class="alert ok" id="js-info" style="display:none"></div>
 
     <form id="login-form">
       <label for="email">Email</label>
