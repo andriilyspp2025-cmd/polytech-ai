@@ -23,7 +23,6 @@ export default defineConfig({
     ],
   },
   vite: {
-    ssr: { noExternal: ['htmx.org'] },
     // bake BACKEND_URL into the bundle at build time (Workers have no runtime process.env unless flagged)
     define: {
       'process.env.BACKEND_URL': JSON.stringify(process.env.BACKEND_URL || 'http://localhost:3000'),

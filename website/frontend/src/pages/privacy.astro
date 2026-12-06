@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { getSessionToken } from '../lib/backend';
+export const prerender = true; // static page; nav login state is fixed client-side via /api/me
 const loggedIn = !!getSessionToken(Astro);
 const updated = '3 грудня 2026';
 ---

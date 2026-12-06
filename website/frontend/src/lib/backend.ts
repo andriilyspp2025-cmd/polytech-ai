@@ -65,6 +65,15 @@ export async function backendHistory(token: string, fetcher?: any) {
   return res.json().catch(() => ({ enabled: false, conversations: [] }));
 }
 
+/** Session check: 200 { email } when the Bearer token is valid, else 401. */
+export async function backendMe(token: string, fetcher?: any) {
+  const res = await apiFetch(fetcher, '/auth/me', {
+    headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-store' },
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
 export async function backendLogout(token: string, fetcher?: any) {
   await apiFetch(fetcher, '/auth/logout', {
     method: 'POST',

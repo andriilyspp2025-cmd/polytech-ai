@@ -14,7 +14,6 @@
     "@astrojs/node": "^9.0.0",
     "@noble/post-quantum": "^0.7.1",
     "astro": "^5.0.0",
-    "htmx.org": "^2.0.4",
     "katex": "^0.19.1"
   },
   "devDependencies": {
