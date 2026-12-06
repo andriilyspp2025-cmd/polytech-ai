@@ -255,6 +255,7 @@ if (!token) return Astro.redirect('/login');
           const bin = await prefetch; // throws if aborted or failed
           if (i + 1 < chunks.length) prefetch = fetchTtsChunk(chunks[i + 1], signal).catch(() => new Uint8Array(0));
           btn.classList.remove('loading');
+          btn.disabled = false; // clickable again → pause/resume works during playback
           btn.classList.add('playing');
           btn.setAttribute('aria-label', 'Пауза');
           btn.title = 'Пауза';
