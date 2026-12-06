@@ -96,7 +96,7 @@ html[data-simplify="on"] .to-bottom { display: none; }
   }
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: clip; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -312,6 +312,10 @@ footer.site nav { display: flex; gap: 16px; }
 
 /* ---------- mobile: keep cards/composer clear of the Safari toolbar ---------- */
 @media (max-width: 480px) {
+  /* big font sizes must not clip the header or cause horizontal scroll */
+  header.site .container { flex-wrap: wrap; height: auto; min-height: 58px; padding-top: 6px; padding-bottom: 6px; row-gap: 6px; }
+  nav.top { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .hero-points { gap: 14px; }
   .chat-shell { padding: 12px 10px 20px; }
   .composer { border-radius: 22px; padding: 8px 8px 8px 16px; align-items: flex-end; }
   .composer textarea { max-height: 72px; }
