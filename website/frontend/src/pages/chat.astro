@@ -145,7 +145,7 @@ if (!token) return Astro.redirect('/login');
         const other = btn.parentElement!.querySelector(`[data-act="${act === 'like' ? 'dislike' : 'like'}"]`) as HTMLButtonElement;
         other?.classList.remove('on');
       } else if (act === 'copy') {
-        try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 1200); } catch { /* clipboard unavailable */ }
+        try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 600); } catch { /* clipboard unavailable */ }
       } else if (act === 'speak') {
         if (speaking) { speechSynthesis.cancel(); speaking = null; btn.classList.remove('on'); return; }
         if (!('speechSynthesis' in window)) return;
