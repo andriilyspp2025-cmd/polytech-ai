@@ -168,7 +168,7 @@
   .switch::after { content: ''; position: absolute; top: 0.12em; left: 0.12em; width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--ink); transition: left .15s, background .15s; }
   .switch[aria-checked="true"] { background: var(--navy); border-color: var(--navy); }
   .switch[aria-checked="true"]::after { left: 1.5em; background: var(--navy-ink); }
-  @media (prefers-color-scheme: dark) { .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); } .switch[aria-checked="true"]::after { background: #0b1f3a; } }
+  @media (prefers-color-scheme: dark) { .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); } .switch[aria-checked="true"]::after { background: var(--on-accent); } }
   .seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .seg button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 6px; padding: 0.3em 0.6em; font-size: 0.9em; cursor: pointer; font-family: inherit; }
   .seg button.sel { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
