@@ -20,7 +20,7 @@ export interface Prefs {
   spacing: boolean;
   ruler: boolean;
   simplify: boolean;
-  palette: 'default'|'sepia'|'darkhc'|'cool';
+  palette: 'default'|'sepia'|'darkhc'|'cool'|'gray';
   highlight: boolean;
   /** Do not store even the 1-byte pre-paint font hint. */
   noHint: boolean;
