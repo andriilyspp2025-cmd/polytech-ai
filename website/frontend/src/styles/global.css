@@ -47,6 +47,18 @@ html[data-motion="reduced"] { scroll-behavior: auto; }
 html[data-spacing="wide"] body { letter-spacing: 0.05em; word-spacing: 0.12em; }
 html[data-spacing="wide"] .msg p, html[data-spacing="wide"] .prose p { line-height: 1.85; margin-bottom: 1.1em; }
 
+/* Reading ruler */
+#reading-ruler { display: none; position: fixed; left: 0; right: 0; top: 0; height: 54px; z-index: 250; pointer-events: none; background: color-mix(in srgb, var(--accent) 14%, transparent); border-top: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); will-change: transform; }
+html[data-ruler="on"] #reading-ruler { display: block; }
+@media (prefers-reduced-motion: reduce) { #reading-ruler { transition: none; } }
+
+/* Simplified reading mode */
+html[data-simplify="on"] .greet .chips { display: none; }
+html[data-simplify="on"] .msg.ai { line-height: 1.85; }
+html[data-simplify="on"] .msg.ai a { text-decoration: underline; }
+html[data-simplify="on"] .msg .sources { opacity: .85; font-size: .85em; }
+html[data-simplify="on"] .to-bottom { display: none; }
+
 :root {
   --paper: #f7f6f2;
   --panel: #ffffff;

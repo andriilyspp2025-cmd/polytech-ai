@@ -49,6 +49,16 @@ const { title, loggedIn, description } = Astro.props;
           sync();
         });
       }
+      // Reading ruler: a translucent band that follows the pointer while enabled.
+      const ruler = document.getElementById('reading-ruler');
+      if (ruler) {
+        const move = (e: PointerEvent) => {
+          if (document.documentElement.getAttribute('data-ruler') !== 'on') return;
+          ruler.style.transform = `translateY(${Math.max(0, e.clientY - 27)}px)`;
+        };
+        document.addEventListener('pointermove', move, { passive: true });
+        document.addEventListener('pointerleave', () => { ruler.style.transform = 'translateY(-100px)'; });
+      }
     </script>
   </head>
   <body>
@@ -78,5 +88,6 @@ const { title, loggedIn, description } = Astro.props;
         </nav>
       </div>
     </footer>
+    <div id="reading-ruler" aria-hidden="true"></div>
   </body>
 </html>

@@ -123,6 +123,19 @@ if (!token) return Astro.redirect('/login');
       if (el.querySelector('.msg-actions')) return;
       const row = document.createElement('div');
       row.className = 'msg-actions';
+      row.setAttribute('role', 'toolbar');
+      row.setAttribute('aria-label', 'Дії з повідомленням');
+      // arrow-key navigation across the action buttons (roving focus)
+      row.addEventListener('keydown', (e) => {
+        const kb = e as KeyboardEvent;
+        if (kb.key !== 'ArrowRight' && kb.key !== 'ArrowLeft') return;
+        const btns = [...row.querySelectorAll('button')] as HTMLButtonElement[];
+        const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+        if (i < 0) return;
+        kb.preventDefault();
+        const n = kb.key === 'ArrowRight' ? (i + 1) % btns.length : (i - 1 + btns.length) % btns.length;
+        btns[n].focus();
+      });
       const ic = (d: string) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       row.innerHTML = `
         <button type="button" class="act" data-act="like" aria-label="Подобається" title="Подобається">${ic('<path d="M7 10v11"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 2 2.4l-1.4 6.9a2 2 0 0 1-2 1.6H7V10l4.2-6.3a1.8 1.8 0 0 1 3.3 1.2Z"/>')}</button>

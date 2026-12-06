@@ -3,7 +3,7 @@
  *  Preferences are stored encrypted (see src/lib/prefs.ts). */
 ---
 <button type="button" id="a11y-toggle" class="font-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y-panel" aria-label="Доступність" title="Доступність">
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
 </button>
 <div id="a11y-panel" role="dialog" aria-modal="false" aria-label="Налаштування доступності" hidden>
   <h2>Доступність</h2>
@@ -34,6 +34,16 @@
   </div>
 
   <div class="a11y-row">
+    <label for="pf-ruler">Читацька лінійка (слідує за курсором)</label>
+    <button type="button" role="switch" aria-checked="false" id="pf-ruler" class="switch"></button>
+  </div>
+
+  <div class="a11y-row">
+    <label for="pf-simplify">Спрощений режим читання</label>
+    <button type="button" role="switch" aria-checked="false" id="pf-simplify" class="switch"></button>
+  </div>
+
+  <div class="a11y-row">
     <label for="pf-nohint">Анонімізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
     <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
   </div>
@@ -55,19 +65,30 @@
       sw('pf-contrast', prefs.contrast === 'high');
       sw('pf-motion', prefs.motion === 'reduced');
       sw('pf-spacing', prefs.spacing);
+      sw('pf-ruler', prefs.ruler);
+      sw('pf-simplify', prefs.simplify);
       sw('pf-nohint', prefs.noHint);
       panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
         b.classList.toggle('sel', Number(b.dataset.size) === prefs!.fontSizePct);
         b.setAttribute('aria-pressed', String(Number(b.dataset.size) === prefs!.fontSizePct));
       });
-      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.noHint));
+      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint));
     };
     const commit = async () => { if (prefs) { await savePrefs(prefs); sync(); } };
 
     const open = () => { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); (panel.querySelector('button') as HTMLButtonElement)?.focus(); };
     const close = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); };
     toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (panel.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') {
+        const f = panel.querySelectorAll<HTMLElement>('button, a[href]');
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
     document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target as Node) && e.target !== toggle && !toggle.contains(e.target as Node)) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); } });
 
     const bindSwitch = (id: string, get: (p: Prefs) => boolean, set: (p: Prefs, v: boolean) => void) => {
@@ -80,6 +101,8 @@
     bindSwitch('pf-contrast', (p) => p.contrast === 'high', (p, v) => { p.contrast = v ? 'high' : 'default'; });
     bindSwitch('pf-motion', (p) => p.motion === 'reduced', (p, v) => { p.motion = v ? 'reduced' : 'full'; });
     bindSwitch('pf-spacing', (p) => p.spacing, (p, v) => { p.spacing = v; });
+    bindSwitch('pf-ruler', (p) => p.ruler, (p, v) => { p.ruler = v; });
+    bindSwitch('pf-simplify', (p) => p.simplify, (p, v) => { p.simplify = v; });
     bindSwitch('pf-nohint', (p) => p.noHint, (p, v) => { p.noHint = v; });
     panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
       b.addEventListener('click', async () => {
@@ -110,4 +133,7 @@
   .seg button.sel { background: var(--navy); border-color: var(--navy); color: #fff; }
   @media (prefers-color-scheme: dark) { .seg button.sel { background: var(--accent); border-color: var(--accent); color: #0b1f3a; } }
   .a11y-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; }
+  .a11y-note a { color: inherit; text-decoration: underline; padding: 0; background: none; border-radius: 0; font-weight: 600; }
+  /* same shape as the Aa button */
+  nav.top .font-toggle { min-width: 40px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; box-sizing: border-box; }
 </style>
