@@ -392,3 +392,23 @@ html[data-contrast="high"] { --ok-bg: #fff; --ok-ink: #000; --ok-border: #000; -
 /* font-size steps up to 200% */
 html[data-fontsize="175"] { font-size: 175%; }
 html[data-fontsize="200"] { font-size: 200%; }
+
+/* High contrast must win over any palette — keep this block LAST in the file */
+html[data-contrast="high"] {
+  --paper: #fff; --panel: #fff; --ink: #000; --muted: #2b2b2b; --border: #000;
+  --ai-bubble: #ececec; --accent: #000; --navy: #000; --navy-ink: #fff;
+  --link: #000; --on-accent: #fff;
+  --ok-bg: #fff; --ok-ink: #000; --ok-border: #000;
+  --err-bg: #fff; --err-ink: #000; --err-border: #000;
+}
+html[data-contrast="high"] a { text-decoration: underline; }
+html[data-contrast="high"] :focus-visible { outline-width: 3px; }
+@media (prefers-color-scheme: dark) {
+  html[data-contrast="high"] {
+    --paper: #000; --panel: #000; --ink: #fff; --muted: #e6e6e6; --border: #fff;
+    --ai-bubble: #141414; --accent: #fff; --navy: #fff; --navy-ink: #000;
+    --link: #fff; --on-accent: #000;
+    --ok-bg: #000; --ok-ink: #fff; --ok-border: #fff;
+    --err-bg: #000; --err-ink: #fff; --err-border: #fff;
+  }
+}
