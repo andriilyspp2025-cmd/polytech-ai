@@ -35,18 +35,16 @@ const { title, loggedIn, description } = Astro.props;
     </script>
     <script>
       // Standalone dyslexia-font (Aa) toggle — stored in the encrypted prefs blob.
-      import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
+      import { loadPrefs, savePrefs, resyncPrefs } from '../lib/prefs';
       const ft = document.getElementById('font-toggle');
       if (ft) {
-        const p = await loadPrefs();
+        let p = await resyncPrefs();
         const sync = () => ft.setAttribute('aria-pressed', String(p.font === 'dyslexia'));
-        applyPrefs(p);
         sync();
+        window.addEventListener('polytech-prefs-changed', async () => { p = await resyncPrefs(); sync(); });
         ft.addEventListener('click', async () => {
           p.font = p.font === 'dyslexia' ? 'default' : 'dyslexia';
-          await savePrefs(p);
-          applyPrefs(p);
-          sync();
+          await savePrefs(p); // fires polytech-prefs-changed → resync+sync
         });
       }
       // Reading ruler: a translucent band that follows the pointer while enabled.
