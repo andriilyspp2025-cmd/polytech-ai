@@ -20,6 +20,8 @@ export interface Prefs {
   spacing: boolean;
   ruler: boolean;
   simplify: boolean;
+  palette: 'default'|'sepia'|'darkhc'|'cool';
+  highlight: boolean;
   /** Do not store even the 1-byte pre-paint font hint. */
   noHint: boolean;
 }
@@ -36,7 +38,7 @@ export function defaultPrefs(): Prefs {
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) motion = 'reduced';
   } catch { /* ignore */ }
-  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, noHint: false };
+  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, palette: 'default', highlight: false, noHint: false };
 }
 
 async function getKey(): Promise<CryptoKey | null> {
@@ -112,4 +114,5 @@ export function applyPrefs(p: Prefs): void {
   if (p.spacing) el.setAttribute('data-spacing', 'wide'); else el.removeAttribute('data-spacing');
   if (p.ruler) el.setAttribute('data-ruler', 'on'); else el.removeAttribute('data-ruler');
   if (p.simplify) el.setAttribute('data-simplify', 'on'); else el.removeAttribute('data-simplify');
+  if (p.palette !== 'default') el.setAttribute('data-palette', p.palette); else el.removeAttribute('data-palette');
 }
