@@ -312,9 +312,16 @@ footer.site nav { display: flex; gap: 16px; }
 
 /* ---------- mobile: keep cards/composer clear of the Safari toolbar ---------- */
 @media (max-width: 480px) {
-  /* big font sizes must not clip the header or cause horizontal scroll */
-  header.site .container { flex-wrap: wrap; height: auto; min-height: 58px; padding-top: 6px; padding-bottom: 6px; row-gap: 6px; }
-  nav.top { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  /* one clean header row on phones: tighter controls, Чат hidden (Увійти leads to /chat) */
+  header.site .container { gap: 8px; height: 58px; }
+  nav.top { gap: 4px; }
+  nav.top a { padding: 6px 8px; font-size: 0.8rem; }
+  nav.top a[href="/chat"] { display: none; }
+  .btn.small { padding: 6px 10px; font-size: 0.8rem; }
+  nav.top .font-toggle { min-width: 38px; height: 30px; }
+  .logo .wordmark { font-size: 0.95rem; }
+  /* only if the font-size pref is huge does the header wrap to a second row */
+  header.site .container { flex-wrap: wrap; height: auto; min-height: 58px; row-gap: 4px; }
   .hero-points { gap: 14px; }
   .chat-shell { padding: 12px 10px 20px; }
   .composer { border-radius: 22px; padding: 8px 8px 8px 16px; align-items: flex-end; }
