@@ -37,11 +37,11 @@ function renderTable(rows: string[]): string {
   let start = 0;
   if (body.length > 1 && isSep(rows[1])) { head = body[0]; start = 2; }
   const td = (tag: string, cells: string[]) => `<${tag}>` + cells.map((c) => `<${tag === 'th' ? 'th' : 'td'}>${mdInline(c)}</${tag === 'th' ? 'th' : 'td'}>`).join('') + `</${tag}>`;
-  let html = '<table>';
+  let html = '<div class="table-wrap"><table>';
   if (head) html += '<thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead>';
   html += '<tbody>';
   for (let i = start; i < body.length; i++) html += '<tr>' + body[i].map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>';
-  return html + '</tbody></table>';
+  return html + '</tbody></table></div>';
 }
 
 export function renderSafe(s: string): string {

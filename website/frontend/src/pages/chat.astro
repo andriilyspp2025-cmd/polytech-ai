@@ -23,6 +23,10 @@ if (!token) return Astro.redirect('/login');
 
       <div id="typing" class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></div>
 
+      <button class="to-bottom" id="to-bottom" type="button" aria-label="До останнього повідомлення" title="Вниз">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      </button>
+
       <form class="composer" id="chat-form">
         <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus></textarea>
         <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
@@ -37,6 +41,7 @@ if (!token) return Astro.redirect('/login');
 
   <script>
     import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
+    import { renderMathInHtml } from '../lib/math';
     import { fetchPqcKeys } from '../lib/pqc';
 
     const messages = document.getElementById('messages')!;
@@ -44,9 +49,9 @@ if (!token) return Astro.redirect('/login');
     const greet = document.getElementById('greet');
 
     // Danger termination: red banner, lock the chat, revoke the session client-side, redirect.
-    function handleTermination(el: HTMLElement, answer: string) {
+    async function handleTermination(el: HTMLElement, answer: string) {
       el.classList.add('danger');
-      el.innerHTML = renderSafe(answer);
+      el.innerHTML = await renderMathInHtml(renderSafe(answer));
       const overlay = document.createElement('div');
       overlay.className = 'danger-overlay';
       overlay.innerHTML = `<div class="danger-card"><h2>⛔ Чат завершено</h2><p>З міркувань безпеки цей діалог припинено, а сесію завершено. Якщо вам потрібна допомога — зверніться за номером <b>112</b> (єдиний номер екстреної допомоги) або <b>102</b> (поліція).</p></div>`;
@@ -78,8 +83,17 @@ if (!token) return Astro.redirect('/login');
     const syncSend = () => { sendBtn.disabled = !input.value.trim(); };
     input.addEventListener('input', () => {
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+      input.style.height = Math.min(input.scrollHeight, 96) + 'px';
       syncSend();
+
+    // scroll-to-bottom arrow when deep in the chat
+    const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
+    const syncToBottom = () => {
+      const deep = messages.scrollHeight - messages.scrollTop - messages.clientHeight > 240;
+      toBottom.classList.toggle('show', deep);
+    };
+    messages.addEventListener('scroll', syncToBottom, { passive: true });
+    toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
@@ -125,7 +139,7 @@ if (!token) return Astro.redirect('/login');
           const sourcesHtml = n
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
             : '';
-          el.innerHTML = renderSafe(payload.answer || '') + sourcesHtml;
+          el.innerHTML = (await renderMathInHtml(renderSafe(payload.answer || ''))) + sourcesHtml;
           if (!payload.terminated && payload.answer) {
             hist.push({ role: 'assistant', content: payload.answer });
             if (hist.length > 8) hist.splice(0, hist.length - 8);
@@ -139,7 +153,7 @@ if (!token) return Astro.redirect('/login');
               const v2ct2 = el.dataset.v2ct || '';
               const v2sec2 = el.dataset.v2sec ? Uint8Array.from(atob(el.dataset.v2sec), (c) => c.charCodeAt(0)) : new Uint8Array();
               const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: v2ct2, secret: v2sec2 }));
-              el.innerHTML = renderSafe(payload2.answer || '');
+              el.innerHTML = await renderMathInHtml(renderSafe(payload2.answer || ''));
               continue;
             } catch { /* fall through to error */ }
           }
