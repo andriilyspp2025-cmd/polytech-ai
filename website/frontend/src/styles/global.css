@@ -250,6 +250,9 @@ footer.site nav { display: flex; gap: 16px; }
 /* ---------- mobile: keep cards/composer clear of the Safari toolbar ---------- */
 @media (max-width: 480px) {
   .chat-shell { padding: 12px 10px 20px; }
+  .composer { border-radius: 22px; padding: 8px 8px 8px 16px; align-items: flex-end; }
+  .composer textarea { max-height: 72px; }
+  .composer .send, .composer .rec { margin-bottom: 2px; }
   .login-wrap { margin: 20px 10px; padding: 22px; }
   .prose { margin: 20px auto; padding: 20px; }
   footer.site { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
