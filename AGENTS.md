@@ -17,6 +17,6 @@
   DESIGN.md supplies the direction.
 
 ## Privacy / security (non-negotiable)
-- GDPR by design: minimum data, zero retention of conversations, E2E-encrypted
+- Privacy by design per the Law of Ukraine "On Personal Data Protection" (No. 2297-VI): minimum data, zero retention of conversations, E2E-encrypted
   prompts (hybrid PQC v2, see `docs/post-quantum.md`), access only for
   @lpnu.ua accounts. Never log prompt content. See `website/frontend/src/pages/privacy.astro`.
