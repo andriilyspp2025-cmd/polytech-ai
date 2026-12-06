@@ -3,7 +3,7 @@
  *  Preferences are stored encrypted (see src/lib/prefs.ts). */
 ---
 <button type="button" id="a11y-toggle" class="font-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y-panel" aria-label="Доступність" title="Доступність">
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
 </button>
 <div id="a11y-panel" role="dialog" aria-modal="false" aria-label="Налаштування доступності" hidden>
   <h2>Доступність</h2>
@@ -34,7 +34,7 @@
   </div>
 
   <div class="a11y-row">
-    <label for="pf-nohint">Аноналізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
+    <label for="pf-nohint">Анонімізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
     <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
   </div>
   <p class="a11y-note">Шрифт для дислексії вмикається кнопкою <b>Aa</b> у шапці. Налаштування зберігаються у localStorage у зашифрованому вигляді (ключ — у IndexedDB, не покидає пристрій). Увімкнений шрифт Aa додатково лишає 1-байтову підказку, щоб шрифт застосувався до першого кадру — цей перемикач прибирає і її (буде коротка зміна шрифту при завантаженні). Деталі — у <a href="/privacy">Політиці приватності</a>.</p>
@@ -95,7 +95,7 @@
 </script>
 
 <style>
-  #a11y-panel { position: fixed; top: 58px; right: 12px; z-index: 300; width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 70px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 16px; }
+  #a11y-panel { position: fixed; top: 66px; right: 12px; z-index: 300; width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 70px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 16px; }
   #a11y-panel h2 { font-size: 15px; margin: 0 0 12px; }
   .a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
   .a11y-row:first-of-type { border-top: 0; }
