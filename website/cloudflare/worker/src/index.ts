@@ -267,6 +267,52 @@ async function auth(c: any): Promise<string | null> {
 
 /** Voice input: E2E-encrypted audio (v1 AES-GCM blob) -> Mistral Voxtral Mini STT -> encrypted transcript.
  *  Audio never leaves the browser unencrypted; the server only ever sees ciphertext. */
+/** Read-aloud (TTS): E2E-encrypted text -> Mistral Voxtral TTS 3 (Ukrainian voice) -> encrypted mp3.
+ *  Text never leaves the browser unencrypted; the server only sees ciphertext. */
+app.post('/tts', async (c) => {
+  if (!(await rateLimit(c.env, 'tts', 20, 60))) return c.json({ error: 'Too many requests' }, 429);
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  if (!body.enc) return c.json({ error: 'Encrypted text required (enc)' }, 400);
+  let text: string;
+  try {
+    text = decrypt(deriveKey(token), body.enc as EncBlob);
+  } catch {
+    return c.json({ error: 'Cannot decrypt text' }, 400);
+  }
+  text = text.trim();
+  if (!text) return c.json({ error: 'Empty text' }, 400);
+  if (text.length > 4000) return c.json({ error: 'Text too long (max 4000 chars)' }, 413);
+  const apiKey = c.env.MISTRAL_API_KEY || c.env.LLM_API_KEY;
+  if (!apiKey) return c.json({ error: 'TTS not configured (MISTRAL_API_KEY)' }, 503);
+  const r = await fetch('https://api.mistral.ai/v1/audio/speech', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: c.env.TTS_MODEL || 'voxtral-mini-tts-3-0', // Voxtral TTS 3 — 35 languages incl. Ukrainian
+      input: text,
+      voice_id: c.env.TTS_VOICE || 'voice_3140', // preset "Taras" — Ukrainian male
+      response_format: 'mp3',
+    }),
+  }).catch(() => null);
+  if (!r) return c.json({ error: 'TTS network error' }, 502);
+  if (!r.ok) return c.json({ error: `TTS HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}` }, 502);
+  const buf = Buffer.from(await r.arrayBuffer());
+  const ct = r.headers.get('content-type') || '';
+  let audioB64: string | null = null;
+  if (ct.includes('application/json')) {
+    const d: any = JSON.parse(buf.toString('utf8'));
+    audioB64 = d.audio_data || d.audio || (Array.isArray(d.data) ? d.data.join('') : null);
+  } else {
+    audioB64 = buf.toString('base64');
+  }
+  if (!audioB64) return c.json({ error: 'TTS returned no audio' }, 502);
+  const audio = Buffer.from(audioB64, 'base64');
+  if (audio.length > 5 * 1024 * 1024) return c.json({ error: 'Audio too large (max 5 MB)' }, 502);
+  return c.json({ enc: encrypt(deriveKey(token), JSON.stringify({ audio: audioB64 })), mime: 'audio/mpeg' });
+});
+
 app.post('/voice', async (c) => {
   if (!(await rateLimit(c.env, 'voice', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
   const token = await auth(c);
