@@ -31,14 +31,8 @@ const { title, loggedIn, description } = Astro.props;
       try { if (localStorage.getItem('polytech-dyslexia') === '1') document.documentElement.classList.add('dyslexia'); } catch (e) {}
     </script>
     <script>
-      // On prerendered (static) pages the nav is rendered logged-out; if a session
-      // cookie exists, drop the "Увійти" link — logout lives on /chat (SSR).
-      // Deferred to idle so the request stays out of the critical render path.
-      const loginLink = document.querySelector('nav.top a.btn[href="/login"]');
-      if (loginLink) {
-        const check = () => fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) loginLink.remove(); }).catch(() => {});
-        ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(check, { timeout: 2000 }) : setTimeout(check, 300);
-      }
+      // Nav is static on prerendered pages: "Увійти" always renders (logout lives on
+      // /chat, which is SSR and knows the session). No flicker, no extra request.
       // Inclusion UKR (dyslexia-friendly) font toggle.
       const fontToggle = document.getElementById('font-toggle');
       const syncFontToggle = () => fontToggle?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dyslexia')));
