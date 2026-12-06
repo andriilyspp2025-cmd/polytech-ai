@@ -33,9 +33,11 @@ const { title, loggedIn, description } = Astro.props;
     <script>
       // On prerendered (static) pages the nav is rendered logged-out; if a session
       // cookie exists, drop the "Увійти" link — logout lives on /chat (SSR).
+      // Deferred to idle so the request stays out of the critical render path.
       const loginLink = document.querySelector('nav.top a.btn[href="/login"]');
       if (loginLink) {
-        fetch('/api/me').then((r) => { if (r.ok) loginLink.remove(); }).catch(() => {});
+        const check = () => fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) loginLink.remove(); }).catch(() => {});
+        ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(check, { timeout: 2000 }) : setTimeout(check, 300);
       }
       // Inclusion UKR (dyslexia-friendly) font toggle.
       const fontToggle = document.getElementById('font-toggle');
