@@ -231,15 +231,17 @@ if (!token) return Astro.redirect('/login');
       const chunks = splitChunks(text);
       const hlOn = (await loadPrefs()).highlight && bubble;
       const spans = hlOn ? wrapWords(bubble!) : null;
-      // map each chunk to a word range (by char offset proportion)
+      // map each chunk to a span range by WORD count proportion (more stable than chars)
       const ranges: [number, number][] = [];
       if (spans && spans.length) {
-        let off = 0;
-        for (const c of chunks) {
-          const start = Math.floor((off / Math.max(1, text.length)) * spans.length);
-          off += c.length;
-          const end = Math.floor((off / Math.max(1, text.length)) * spans.length);
-          ranges.push([start, Math.max(start + 1, end)]);
+        const chunkWords = chunks.map((c) => c.split(/\s+/).filter(Boolean).length);
+        const totalW = Math.max(1, chunkWords.reduce((a, b) => a + b, 0));
+        let acc = 0;
+        for (let i = 0; i < chunks.length; i++) {
+          const from = Math.floor((acc / totalW) * spans.length);
+          acc += chunkWords[i];
+          const to = Math.floor((acc / totalW) * spans.length);
+          ranges.push([from, Math.max(from + 1, to)]);
         }
       }
       ttsBusy = true;
@@ -260,7 +262,7 @@ if (!token) return Astro.redirect('/login');
           btn.setAttribute('aria-label', 'Пауза');
           btn.title = 'Пауза';
           const [wFrom, wTo] = spans ? ranges[i] : [0, 0];
-          await playAudio(bin, signal, spans ? (prog) => setHl(spans, wFrom, wFrom + Math.ceil(prog * (wTo - wFrom))) : undefined);
+          await playAudio(bin, signal, spans ? (prog) => { const idx = Math.min(spans.length - 1, wFrom + Math.floor(prog * (wTo - wFrom))); setHl(spans, idx, idx + 1); } : undefined);
           if (signal.aborted) break;
         }
       } catch {
