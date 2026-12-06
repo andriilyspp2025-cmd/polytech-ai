@@ -27,11 +27,6 @@ const { title, loggedIn, description } = Astro.props;
     <link rel="preload" href="/fonts/e-Ukraine-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
-    <style>
-      /* a11y panel positioning — inlined so it always matches the (no-cache) HTML */
-      #a11y-panel { position: fixed; top: 66px; right: 12px; z-index: 400; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
-      @media (max-width: 480px) { #a11y-panel { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: 62dvh; } }
-    </style>
     <script>
       // Apply the dyslexia-friendly font before first paint (avoids a font flash).
       // 1-byte hint only — disclosed in the Privacy Policy; the a11y panel's
