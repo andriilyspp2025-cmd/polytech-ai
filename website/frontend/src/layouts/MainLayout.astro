@@ -15,6 +15,16 @@ const { title, loggedIn } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} — Polytech AI</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="mask-icon" href="/favicon.svg" color="#0b1f3a" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <link rel="preload" href="/fonts/e-UkraineHead-Bold.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/e-UkraineHead-Medium.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/e-Ukraine-Regular.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
     <script>
       import 'htmx.org';
       // keep HTMX from caching chat responses
@@ -24,6 +34,7 @@ const { title, loggedIn } = Astro.props;
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
     <header class="site">
       <div class="container">
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
@@ -35,7 +46,7 @@ const { title, loggedIn } = Astro.props;
         </nav>
       </div>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="site">
