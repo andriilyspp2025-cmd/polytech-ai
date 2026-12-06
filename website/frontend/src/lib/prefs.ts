@@ -14,7 +14,7 @@
 export interface Prefs {
   v: 1;
   font: 'default' | 'dyslexia';
-  fontSizePct: 100 | 112 | 125 | 150;
+  fontSizePct: 100 | 112 | 125 | 150 | 175 | 200;
   contrast: 'default' | 'high';
   motion: 'full' | 'reduced';
   spacing: boolean;
@@ -103,6 +103,29 @@ export async function savePrefs(p: Prefs): Promise<void> {
     else localStorage.removeItem(LS_HINT);
     try { window.dispatchEvent(new Event('polytech-prefs-changed')); } catch { /* ignore */ }
   } catch { /* storage full/blocked → keep in memory only */ }
+}
+
+/** Delete all accessibility preferences (encrypted blob, 1-byte hint, IndexedDB key). */
+export async function clearPrefs(): Promise<void> {
+  try { localStorage.removeItem(LS_BLOB); } catch { /* ignore */ }
+  try { localStorage.removeItem(LS_HINT); localStorage.removeItem(LS_HINT_LEGACY); } catch { /* ignore */ }
+  try {
+    if (window.indexedDB) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore(STORE); };
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      });
+      await new Promise<void>((resolve) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(KEY_ID);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+  } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event('polytech-prefs-changed')); } catch { /* ignore */ }
 }
 
 /** Re-read prefs from the encrypted store and re-apply; call on 'polytech-prefs-changed'. */
