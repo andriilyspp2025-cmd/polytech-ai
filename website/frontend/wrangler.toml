@@ -6,6 +6,8 @@ compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]   
 [assets]
 directory = "dist"          # @astrojs/cloudflare emits client assets at dist root next to _worker.js
 binding = "ASSETS"
+# serve /login (not /login/index.html) directly — no 307 redirect in the critical path
+html_handling = "drop-trailing-slash"
 
 [vars]
 # live API worker deployed earlier (used as fallback when no service binding)
