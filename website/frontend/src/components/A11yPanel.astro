@@ -44,6 +44,21 @@
   </div>
 
   <div class="a11y-row">
+    <span id="pf-pal-label">Палітра</span>
+    <div class="seg" role="group" aria-labelledby="pf-pal-label">
+      <button type="button" data-pal="default">За замовч.</button>
+      <button type="button" data-pal="sepia">Сепія</button>
+      <button type="button" data-pal="darkhc">Темна HC</button>
+      <button type="button" data-pal="cool">Прохолодна</button>
+    </div>
+  </div>
+
+  <div class="a11y-row">
+    <label for="pf-highlight">Підсвічувати слова при озвучуванні</label>
+    <button type="button" role="switch" aria-checked="false" id="pf-highlight" class="switch"></button>
+  </div>
+
+  <div class="a11y-row">
     <label for="pf-nohint">Анонімізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
     <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
   </div>
@@ -67,12 +82,14 @@
       sw('pf-spacing', prefs.spacing);
       sw('pf-ruler', prefs.ruler);
       sw('pf-simplify', prefs.simplify);
+      sw('pf-highlight', prefs.highlight);
       sw('pf-nohint', prefs.noHint);
       panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
-        b.classList.toggle('sel', Number(b.dataset.size) === prefs!.fontSizePct);
-        b.setAttribute('aria-pressed', String(Number(b.dataset.size) === prefs!.fontSizePct));
+        const on = b.dataset.size ? Number(b.dataset.size) === prefs!.fontSizePct : b.dataset.pal === prefs!.palette;
+        b.classList.toggle('sel', on);
+        b.setAttribute('aria-pressed', String(on));
       });
-      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint));
+      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint || prefs.palette !== 'default' || prefs.highlight));
     };
     const commit = async () => { if (prefs) { await savePrefs(prefs); sync(); } };
 
@@ -103,7 +120,15 @@
     bindSwitch('pf-spacing', (p) => p.spacing, (p, v) => { p.spacing = v; });
     bindSwitch('pf-ruler', (p) => p.ruler, (p, v) => { p.ruler = v; });
     bindSwitch('pf-simplify', (p) => p.simplify, (p, v) => { p.simplify = v; });
+    bindSwitch('pf-highlight', (p) => p.highlight, (p, v) => { p.highlight = v; });
     bindSwitch('pf-nohint', (p) => p.noHint, (p, v) => { p.noHint = v; });
+    panel.querySelectorAll<HTMLButtonElement>('.seg button[data-pal]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!prefs) return;
+        prefs.palette = b.dataset.pal as Prefs['palette'];
+        await commit();
+      });
+    });
     panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
       b.addEventListener('click', async () => {
         if (!prefs) return;
@@ -128,7 +153,7 @@
   .switch[aria-checked="true"] { background: var(--navy); border-color: var(--navy); }
   .switch[aria-checked="true"]::after { left: 20px; background: #fff; }
   @media (prefers-color-scheme: dark) { .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); } .switch[aria-checked="true"]::after { background: #0b1f3a; } }
-  .seg { display: flex; gap: 4px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .seg button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
   .seg button.sel { background: var(--navy); border-color: var(--navy); color: #fff; }
   @media (prefers-color-scheme: dark) { .seg button.sel { background: var(--accent); border-color: var(--accent); color: #0b1f3a; } }

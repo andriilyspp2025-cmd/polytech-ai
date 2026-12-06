@@ -29,7 +29,7 @@ if (!token) return Astro.redirect('/login');
       </button>
 
       <form class="composer" id="chat-form" aria-label="Нове повідомлення">
-        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus></textarea>
+        <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus aria-label="Повідомлення"></textarea></textarea>
         <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
         </button>
@@ -44,6 +44,7 @@ if (!token) return Astro.redirect('/login');
     import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
     import { renderMathInHtml } from '../lib/math';
     import { fetchPqcKeys } from '../lib/pqc';
+    import { loadPrefs } from '../lib/prefs';
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
@@ -57,6 +58,7 @@ if (!token) return Astro.redirect('/login');
       addActions(el);
       const overlay = document.createElement('div');
       overlay.className = 'danger-overlay';
+      overlay.setAttribute('role', 'alert');
       overlay.innerHTML = `<div class="danger-card"><h2>⛔ Чат завершено</h2><p>З міркувань безпеки цей діалог припинено, а сесію завершено. Якщо вам потрібна допомога — зверніться за номером <b>112</b> (єдиний номер екстреної допомоги) або <b>102</b> (поліція).</p></div>`;
       document.body.appendChild(overlay);
       const form = document.getElementById('chat-form') as HTMLFormElement;
@@ -162,6 +164,37 @@ if (!token) return Astro.redirect('/login');
         .replace(/https?:\/\/\S+/g, '')
         .replace(/[ \t]{2,}/g, ' ')
         .trim();
+    // Wrap bubble words in spans once (for synchronized highlighting during TTS).
+    const wordSpans = new WeakMap<HTMLElement, HTMLElement[]>();
+    const wrapWords = (root: HTMLElement): HTMLElement[] => {
+      const cached = wordSpans.get(root);
+      if (cached) return cached;
+      const spans: HTMLElement[] = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n: Node) => {
+          const pe = n.parentElement;
+          if (!pe || pe.closest('.katex, .sources, .msg-actions, script, style')) return NodeFilter.FILTER_REJECT;
+          return /\S/.test(n.textContent || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      } as NodeFilter);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      for (const n of nodes) {
+        const frag = document.createDocumentFragment();
+        for (const w of (n.textContent || '').split(/(\s+)/)) {
+          if (!w) continue;
+          if (/^\s+$/.test(w)) frag.appendChild(document.createTextNode(w));
+          else { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; frag.appendChild(sp); spans.push(sp); }
+        }
+        n.parentNode?.replaceChild(frag, n);
+      }
+      wordSpans.set(root, spans);
+      return spans;
+    };
+    const clearHl = (spans: HTMLElement[]) => spans.forEach((sp) => sp.classList.remove('hl'));
+    const setHl = (spans: HTMLElement[], from: number, to: number) => {
+      spans.forEach((sp, i) => sp.classList.toggle('hl', i >= from && i < to));
+    };
     // Split into sentence chunks so long answers start playing after ~1 chunk instead of waiting for all.
     const splitChunks = (t: string, max = 800): string[] => {
       const parts = t.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+\s*$/g) || [t];
@@ -181,20 +214,34 @@ if (!token) return Astro.redirect('/login');
       const payload = JSON.parse(await decryptText(d.enc));
       return Uint8Array.from(atob(payload.audio), (c) => c.charCodeAt(0));
     };
-    const playAudio = (bin: Uint8Array, signal: AbortSignal) => new Promise<void>((resolve) => {
+    const playAudio = (bin: Uint8Array, signal: AbortSignal, onTick?: (progress: number) => void) => new Promise<void>((resolve) => {
       const url = URL.createObjectURL(new Blob([bin], { type: 'audio/mpeg' }));
       const audio = new Audio(url);
       speaking = audio;
       let settled = false;
-      const done = () => { if (settled) return; settled = true; speaking = null; URL.revokeObjectURL(url); resolve(); };
+      const done = () => { if (settled) return; settled = true; speaking = null; audio.ontimeupdate = null; URL.revokeObjectURL(url); resolve(); };
       audio.onended = done;
       audio.onerror = done;
+      if (onTick) audio.ontimeupdate = () => { if (audio.duration > 0) onTick(audio.currentTime / audio.duration); };
       signal.addEventListener('abort', () => { try { audio.pause(); } catch { /* ignore */ } done(); }, { once: true });
       audio.play().catch(done);
     });
     // Voxtral TTS 3 (Ukrainian voice "Taras") via E2E-encrypted /api/tts, chunked with prefetch.
-    const speakVoxtral = async (btn: HTMLButtonElement, text: string) => {
+    const speakVoxtral = async (btn: HTMLButtonElement, text: string, bubble?: HTMLElement) => {
       const chunks = splitChunks(text);
+      const hlOn = (await loadPrefs()).highlight && bubble;
+      const spans = hlOn ? wrapWords(bubble!) : null;
+      // map each chunk to a word range (by char offset proportion)
+      const ranges: [number, number][] = [];
+      if (spans && spans.length) {
+        let off = 0;
+        for (const c of chunks) {
+          const start = Math.floor((off / Math.max(1, text.length)) * spans.length);
+          off += c.length;
+          const end = Math.floor((off / Math.max(1, text.length)) * spans.length);
+          ranges.push([start, Math.max(start + 1, end)]);
+        }
+      }
       ttsBusy = true;
       ttsAbort = new AbortController();
       const { signal } = ttsAbort;
@@ -211,7 +258,8 @@ if (!token) return Astro.redirect('/login');
           btn.classList.add('playing');
           btn.setAttribute('aria-label', 'Пауза');
           btn.title = 'Пауза';
-          await playAudio(bin, signal);
+          const [wFrom, wTo] = spans ? ranges[i] : [0, 0];
+          await playAudio(bin, signal, spans ? (prog) => setHl(spans, wFrom, wFrom + Math.ceil(prog * (wTo - wFrom))) : undefined);
           if (signal.aborted) break;
         }
       } catch {
@@ -221,6 +269,7 @@ if (!token) return Astro.redirect('/login');
         ttsAbort = null;
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
+        if (spans) clearHl(spans);
         if (!fellBack) {
           speaking = null;
           btn.classList.remove('on', 'loading', 'playing');
@@ -272,7 +321,7 @@ if (!token) return Astro.redirect('/login');
         }
         if (speaking) { stopSpeaking(); btn.classList.remove('on', 'playing'); return; } // browser-TTS fallback playing → stop
         if (ttsBusy) return;                                                        // loading → ignore extra presses
-        await speakVoxtral(btn, ttsText(text));
+        await speakVoxtral(btn, ttsText(text), bubble);
       } else if (act === 'regen') {
         const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
         if (lastUser) await sendMsg(lastUser);
@@ -346,6 +395,7 @@ if (!token) return Astro.redirect('/login');
       input.value = '';
       input.style.height = 'auto';
       typing.classList.add('on');
+      messages.setAttribute('aria-busy', 'true');
       hist.push({ role: 'user', content: msg });
       if (hist.length > 8) hist.splice(0, hist.length - 8);
       const encHistoryFor = async (): Promise<string> => {
@@ -405,6 +455,7 @@ if (!token) return Astro.redirect('/login');
       } finally {
         sending = false;
         typing.classList.remove('on');
+        messages.removeAttribute('aria-busy');
         syncSend();
       }
     }
