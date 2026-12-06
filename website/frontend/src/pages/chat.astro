@@ -8,7 +8,7 @@ if (!token) return Astro.redirect('/login');
 <MainLayout title="Чат" loggedIn={true}>
   <div class="chat-shell">
     <div class="chat-inner">
-      <div id="messages">
+      <div id="messages" role="log" aria-live="polite" aria-label="Історія діалогу">
         <div class="greet" id="greet">
           <div class="rule"></div>
           <h2>Polytech AI</h2>
@@ -27,7 +27,7 @@ if (!token) return Astro.redirect('/login');
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
 
-      <form class="composer" id="chat-form">
+      <form class="composer" id="chat-form" aria-label="Нове повідомлення">
         <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus></textarea>
         <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
@@ -52,6 +52,8 @@ if (!token) return Astro.redirect('/login');
     async function handleTermination(el: HTMLElement, answer: string) {
       el.classList.add('danger');
       el.innerHTML = await renderMathInHtml(renderSafe(answer));
+      bubbleText.set(el, answer);
+      addActions(el);
       const overlay = document.createElement('div');
       overlay.className = 'danger-overlay';
       overlay.innerHTML = `<div class="danger-card"><h2>⛔ Чат завершено</h2><p>З міркувань безпеки цей діалог припинено, а сесію завершено. Якщо вам потрібна допомога — зверніться за номером <b>112</b> (єдиний номер екстреної допомоги) або <b>102</b> (поліція).</p></div>`;
@@ -113,6 +115,54 @@ if (!token) return Astro.redirect('/login');
     const hist: { role: string; content: string }[] = [];
 
     // Decrypt any ciphertext bubbles under root (each exactly once) + handle termination.
+    // decrypted plaintext of each AI bubble (client-side only, for copy/TTS)
+    const bubbleText = new WeakMap<HTMLElement, string>();
+
+    function addActions(el: HTMLElement) {
+      if (el.querySelector('.msg-actions')) return;
+      const row = document.createElement('div');
+      row.className = 'msg-actions';
+      row.innerHTML = `
+        <button type="button" class="act" data-act="like" aria-label="Подобається" title="Подобається">👍</button>
+        <button type="button" class="act" data-act="dislike" aria-label="Не подобається" title="Не подобається">👎</button>
+        <button type="button" class="act" data-act="regen" aria-label="Згенерувати знову" title="Згенерувати знову">⟳</button>
+        <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" title="Прочитати вголос">🔊</button>
+        <button type="button" class="act" data-act="copy" aria-label="Скопіювати" title="Скопіювати">⧉</button>`;
+      el.appendChild(row);
+    }
+
+    let speaking: SpeechSynthesisUtterance | null = null;
+    messages.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest?.('.act') as HTMLButtonElement | null;
+      if (!btn) return;
+      const bubble = btn.closest('.msg') as HTMLElement;
+      const text = bubbleText.get(bubble) || bubble.textContent || '';
+      const act = btn.dataset.act;
+      if (act === 'like' || act === 'dislike') {
+        const on = btn.classList.toggle('on');
+        btn.setAttribute('aria-pressed', String(on));
+        const other = btn.parentElement!.querySelector(`[data-act="${act === 'like' ? 'dislike' : 'like'}"]`) as HTMLButtonElement;
+        other?.classList.remove('on');
+      } else if (act === 'copy') {
+        try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 1200); } catch { /* clipboard unavailable */ }
+      } else if (act === 'speak') {
+        if (speaking) { speechSynthesis.cancel(); speaking = null; btn.classList.remove('on'); return; }
+        if (!('speechSynthesis' in window)) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'uk-UA';
+        const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith('uk'));
+        if (v) u.voice = v;
+        u.onend = () => { speaking = null; btn.classList.remove('on'); };
+        speaking = u;
+        btn.classList.add('on');
+        speechSynthesis.speak(u);
+      } else if (act === 'regen') {
+        const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
+        if (lastUser) await sendMsg(lastUser);
+      }
+    });
+
     async function decryptBubbles(root: ParentNode) {
       for (const el of Array.from(root.querySelectorAll?.('[data-terminated]') || []) as HTMLElement[]) {
         handleTermination(el, el.textContent || '');
@@ -140,6 +190,8 @@ if (!token) return Astro.redirect('/login');
             ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
             : '';
           el.innerHTML = (await renderMathInHtml(renderSafe(payload.answer || ''))) + sourcesHtml;
+          bubbleText.set(el, String(payload.answer || ''));
+          addActions(el);
           if (!payload.terminated && payload.answer) {
             hist.push({ role: 'assistant', content: payload.answer });
             if (hist.length > 8) hist.splice(0, hist.length - 8);
@@ -154,6 +206,8 @@ if (!token) return Astro.redirect('/login');
               const v2sec2 = el.dataset.v2sec ? Uint8Array.from(atob(el.dataset.v2sec), (c) => c.charCodeAt(0)) : new Uint8Array();
               const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: v2ct2, secret: v2sec2 }));
               el.innerHTML = await renderMathInHtml(renderSafe(payload2.answer || ''));
+              bubbleText.set(el, String(payload2.answer || ''));
+              addActions(el);
               continue;
             } catch { /* fall through to error */ }
           }
@@ -162,9 +216,7 @@ if (!token) return Astro.redirect('/login');
       }
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = input.value.trim();
+    async function sendMsg(msg: string) {
       if (!msg || sending) return;
       sending = true;
       syncSend();
@@ -239,6 +291,12 @@ if (!token) return Astro.redirect('/login');
         typing.classList.remove('on');
         syncSend();
       }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = input.value.trim();
+      await sendMsg(msg);
     });
 
     // Voice input: record (MediaRecorder) -> encrypt audio in-browser -> /api/voice
