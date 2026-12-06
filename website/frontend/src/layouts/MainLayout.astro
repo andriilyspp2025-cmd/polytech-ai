@@ -33,6 +33,23 @@ const { title, loggedIn, description } = Astro.props;
       // "anonymize hint" toggle removes even this byte.
       try { if (localStorage.getItem('polytech-d') === '1') document.documentElement.dataset.font = 'dyslexia'; } catch (e) {}
     </script>
+    <script>
+      // Standalone dyslexia-font (Aa) toggle — stored in the encrypted prefs blob.
+      import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
+      const ft = document.getElementById('font-toggle');
+      if (ft) {
+        const p = await loadPrefs();
+        const sync = () => ft.setAttribute('aria-pressed', String(p.font === 'dyslexia'));
+        applyPrefs(p);
+        sync();
+        ft.addEventListener('click', async () => {
+          p.font = p.font === 'dyslexia' ? 'default' : 'dyslexia';
+          await savePrefs(p);
+          applyPrefs(p);
+          sync();
+        });
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -40,6 +57,7 @@ const { title, loggedIn, description } = Astro.props;
       <div class="container">
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
         <nav class="top">
+          <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання (дислексія)" title="Шрифт Inclusion UKR (дислексія)">Aa</button>
           <A11yPanel />
           <a href="/chat">Чат</a>
           {loggedIn
