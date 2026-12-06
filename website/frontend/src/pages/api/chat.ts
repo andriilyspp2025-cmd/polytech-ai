@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { backendChat, getSessionToken, getApiFetcher } from '../../lib/backend';
 import { renderAnswer, esc } from '../../lib/render';
+import { renderMathInHtml } from '../../lib/math';
 
 /**
  * HTMX endpoint. If the browser sent an E2E-encrypted prompt (`enc`), the
@@ -53,7 +54,7 @@ export const POST: APIRoute = async (Astro) => {
     : '';
   const html = `
     <div class="msg ai${data.terminated ? ' danger' : ''}"${data.terminated ? ' data-terminated="1" data-danger="1"' : ''}>
-      ${renderAnswer(data.answer || '')}
+      ${await renderMathInHtml(renderAnswer(data.answer || ''))}
       ${sources}
     </div>`;
   return new Response(html, {
