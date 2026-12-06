@@ -50,6 +50,7 @@
       <button type="button" data-pal="sepia">Сепія</button>
       <button type="button" data-pal="darkhc">Темна HC</button>
       <button type="button" data-pal="cool">Прохолодна</button>
+      <button type="button" data-pal="gray">Сіра</button>
     </div>
   </div>
 
@@ -143,9 +144,12 @@
 </script>
 
 <style>
-  #a11y-panel { position: fixed; top: 66px; right: 12px; z-index: 300; width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 70px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 16px; }
+  #a11y-panel { position: fixed; top: 66px; right: 12px; z-index: 300; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 70px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 16px; }
   #a11y-panel h2 { font-size: 0.938rem; margin: 0 0 12px; }
-  .a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.844rem; }
+  .a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.844rem; flex-wrap: wrap; }
+  .a11y-row:has(.seg) { flex-direction: column; align-items: stretch; }
+  .a11y-row:has(.seg) .seg { width: 100%; }
+  .a11y-row:has(.seg) .seg button { flex: 1; }
   .a11y-row:first-of-type { border-top: 0; }
   .a11y-row label { flex: 1; }
   .switch { flex: none; width: 40px; height: 22px; border-radius: 999px; border: 1px solid var(--border); background: var(--ai-bubble); position: relative; cursor: pointer; padding: 0; }
