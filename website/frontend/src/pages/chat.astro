@@ -134,9 +134,73 @@ if (!token) return Astro.redirect('/login');
     }
 
     let speaking: SpeechSynthesisUtterance | HTMLAudioElement | null = null;
+    let ttsBusy = false;               // a TTS request/playback is in flight — ignore extra presses
+    let ttsAbort: AbortController | null = null;
     const stopSpeaking = () => {
-      try { if (speaking instanceof HTMLAudioElement) speaking.pause(); else speechSynthesis.cancel(); } catch { /* ignore */ }
+      try { ttsAbort?.abort(); } catch { /* ignore */ }
+      ttsAbort = null;
+      try { if (speaking instanceof HTMLAudioElement) speaking.pause(); else if (speaking) speechSynthesis.cancel(); } catch { /* ignore */ }
       speaking = null;
+    };
+    // Split into sentence chunks so long answers start playing after ~1 chunk instead of waiting for all.
+    const splitChunks = (t: string, max = 800): string[] => {
+      const parts = t.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+\s*$/g) || [t];
+      const chunks: string[] = [];
+      let cur = '';
+      for (const p of parts) {
+        if (cur && (cur + p).length > max) { chunks.push(cur.trim()); cur = p; } else cur += p;
+      }
+      if (cur.trim()) chunks.push(cur.trim());
+      return chunks.length ? chunks : [t];
+    };
+    const fetchTtsChunk = async (chunk: string, signal: AbortSignal): Promise<Uint8Array> => {
+      const enc = await encryptText(chunk);
+      const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }), signal });
+      const d: any = await res.json().catch(() => ({}));
+      if (!res.ok || !d.enc) throw new Error(d.error || 'tts failed');
+      const payload = JSON.parse(await decryptText(d.enc));
+      return Uint8Array.from(atob(payload.audio), (c) => c.charCodeAt(0));
+    };
+    const playAudio = (bin: Uint8Array, signal: AbortSignal) => new Promise<void>((resolve) => {
+      const url = URL.createObjectURL(new Blob([bin], { type: 'audio/mpeg' }));
+      const audio = new Audio(url);
+      speaking = audio;
+      let settled = false;
+      const done = () => { if (settled) return; settled = true; speaking = null; URL.revokeObjectURL(url); resolve(); };
+      audio.onended = done;
+      audio.onerror = done;
+      signal.addEventListener('abort', () => { try { audio.pause(); } catch { /* ignore */ } done(); }, { once: true });
+      audio.play().catch(done);
+    });
+    // Voxtral TTS 3 (Ukrainian voice "Taras") via E2E-encrypted /api/tts, chunked with prefetch.
+    const speakVoxtral = async (btn: HTMLButtonElement, text: string) => {
+      const chunks = splitChunks(text);
+      ttsBusy = true;
+      ttsAbort = new AbortController();
+      const { signal } = ttsAbort;
+      btn.disabled = true;
+      btn.classList.add('on', 'loading');
+      btn.setAttribute('aria-busy', 'true');
+      let fellBack = false;
+      try {
+        let prefetch: Promise<Uint8Array> = fetchTtsChunk(chunks[0], signal);
+        for (let i = 0; i < chunks.length; i++) {
+          const bin = await prefetch; // throws if aborted or failed
+          if (i + 1 < chunks.length) prefetch = fetchTtsChunk(chunks[i + 1], signal).catch(() => new Uint8Array(0));
+          btn.classList.remove('loading');
+          await playAudio(bin, signal);
+          if (signal.aborted) break;
+        }
+      } catch {
+        if (!signal.aborted) fellBack = true; // first chunk failed → browser TTS for the whole text
+      } finally {
+        ttsBusy = false;
+        ttsAbort = null;
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        if (!fellBack) { speaking = null; btn.classList.remove('on', 'loading'); }
+      }
+      if (fellBack) { stopSpeaking(); speakFallback(btn, text); }
     };
     // Fallback: built-in browser voice (used only if the Voxtral TTS call fails).
     const speakFallback = (btn: HTMLButtonElement, text: string) => {
@@ -165,25 +229,9 @@ if (!token) return Astro.redirect('/login');
       } else if (act === 'copy') {
         try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 600); } catch { /* clipboard unavailable */ }
       } else if (act === 'speak') {
-        if (speaking) { stopSpeaking(); btn.classList.remove('on'); return; }
-        // Voxtral TTS 3 (Ukrainian voice "Taras") via E2E-encrypted /api/tts
-        try {
-          const enc = await encryptText(text);
-          const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
-          const d: any = await res.json().catch(() => ({}));
-          if (!res.ok || !d.enc) throw new Error(d.error || 'tts failed');
-          const payload = JSON.parse(await decryptText(d.enc));
-          const bin = Uint8Array.from(atob(payload.audio), (c) => c.charCodeAt(0));
-          const url = URL.createObjectURL(new Blob([bin], { type: d.mime || 'audio/mpeg' }));
-          const audio = new Audio(url);
-          audio.onended = audio.onerror = () => { speaking = null; btn.classList.remove('on'); URL.revokeObjectURL(url); };
-          speaking = audio;
-          btn.classList.add('on');
-          await audio.play();
-        } catch {
-          stopSpeaking();
-          speakFallback(btn, text);
-        }
+        if (speaking) { stopSpeaking(); btn.classList.remove('on'); return; } // playing → stop (toggle)
+        if (ttsBusy) return;                                                  // loading → ignore extra presses
+        await speakVoxtral(btn, text);
       } else if (act === 'regen') {
         const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
         if (lastUser) await sendMsg(lastUser);
