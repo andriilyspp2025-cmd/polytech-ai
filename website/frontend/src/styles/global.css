@@ -280,10 +280,16 @@ footer.site nav { display: flex; gap: 16px; }
 .act { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); line-height: 0; display: inline-flex; transition: background-color .12s ease, color .12s ease; }
 @media (hover: hover) { .act:hover { background: color-mix(in srgb, var(--ai-bubble) 70%, transparent); color: var(--ink); } }
 .act.on { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--navy); }
-.act.loading svg { animation: spin .9s linear infinite; }
 .act:disabled { opacity: .6; cursor: default; }
+/* speak button states: default=speaker, .loading=spinner, .playing=pause icon */
+.act .ic { display: inline-flex; line-height: 0; }
+.act .ic-pause, .act .spinner { display: none; }
+.act.playing .ic-speak { display: none; }
+.act.playing .ic-pause { display: inline-flex; }
+.act.loading .ic { display: none; }
+.act.loading .spinner { display: inline-block; width: 15px; height: 15px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .act.loading svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .act.loading .spinner { animation: none; border-top-color: transparent; } }
 @media (prefers-color-scheme: dark) { .act.on { background: color-mix(in srgb, var(--accent) 32%, transparent); color: #dbe7ff; } }
 
 /* ---------- accessibility ---------- */

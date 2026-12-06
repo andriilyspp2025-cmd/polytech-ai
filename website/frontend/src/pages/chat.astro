@@ -128,7 +128,7 @@ if (!token) return Astro.redirect('/login');
         <button type="button" class="act" data-act="like" aria-label="Подобається" title="Подобається">${ic('<path d="M7 10v11"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 2 2.4l-1.4 6.9a2 2 0 0 1-2 1.6H7V10l4.2-6.3a1.8 1.8 0 0 1 3.3 1.2Z"/>')}</button>
         <button type="button" class="act" data-act="dislike" aria-label="Не подобається" title="Не подобається">${ic('<path d="M17 14V3"/><path d="M9 18.1 10 14H4.5a2 2 0 0 1-2-2.4l1.4-6.9a2 2 0 0 1 2-1.6H17v11l-4.2 6.3a1.8 1.8 0 0 1-3.3-1.2Z"/>')}</button>
         <button type="button" class="act" data-act="regen" aria-label="Згенерувати знову" title="Згенерувати знову">${ic('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>')}</button>
-        <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" title="Прочитати вголос">${ic('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>')}</button>
+        <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" title="Прочитати вголос"><span class="ic ic-speak">${ic('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>')}</span><span class="ic ic-pause">${ic('<path d="M8 5v14"/><path d="M16 5v14"/>')}</span><span class="spinner" aria-hidden="true"></span></button>
         <button type="button" class="act" data-act="copy" aria-label="Скопіювати" title="Скопіювати">${ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')}</button>`;
       el.appendChild(row);
     }
@@ -142,6 +142,13 @@ if (!token) return Astro.redirect('/login');
       try { if (speaking instanceof HTMLAudioElement) speaking.pause(); else if (speaking) speechSynthesis.cancel(); } catch { /* ignore */ }
       speaking = null;
     };
+    // Strip sources/URLs from the answer before reading it aloud.
+    const ttsText = (t: string) =>
+      t.replace(/^#{1,3}\s*Джерела[\s\S]*$/im, '')
+        .replace(/\[[^\]]*\]\(([^)]*)\)/g, (m, label) => label)
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
     // Split into sentence chunks so long answers start playing after ~1 chunk instead of waiting for all.
     const splitChunks = (t: string, max = 800): string[] => {
       const parts = t.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+\s*$/g) || [t];
@@ -188,6 +195,9 @@ if (!token) return Astro.redirect('/login');
           const bin = await prefetch; // throws if aborted or failed
           if (i + 1 < chunks.length) prefetch = fetchTtsChunk(chunks[i + 1], signal).catch(() => new Uint8Array(0));
           btn.classList.remove('loading');
+          btn.classList.add('playing');
+          btn.setAttribute('aria-label', 'Пауза');
+          btn.title = 'Пауза';
           await playAudio(bin, signal);
           if (signal.aborted) break;
         }
@@ -198,7 +208,12 @@ if (!token) return Astro.redirect('/login');
         ttsAbort = null;
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
-        if (!fellBack) { speaking = null; btn.classList.remove('on', 'loading'); }
+        if (!fellBack) {
+          speaking = null;
+          btn.classList.remove('on', 'loading', 'playing');
+          btn.setAttribute('aria-label', 'Прочитати вголос');
+          btn.title = 'Прочитати вголос';
+        }
       }
       if (fellBack) { stopSpeaking(); speakFallback(btn, text); }
     };
@@ -229,9 +244,22 @@ if (!token) return Astro.redirect('/login');
       } else if (act === 'copy') {
         try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 600); } catch { /* clipboard unavailable */ }
       } else if (act === 'speak') {
-        if (speaking) { stopSpeaking(); btn.classList.remove('on'); return; } // playing → stop (toggle)
-        if (ttsBusy) return;                                                  // loading → ignore extra presses
-        await speakVoxtral(btn, text);
+        if (speaking instanceof HTMLAudioElement) {
+          // playing → pause/resume toggle (button shows a pause icon while playing)
+          if (speaking.paused) {
+            speaking.play().catch(() => {});
+            btn.classList.add('playing');
+            btn.setAttribute('aria-label', 'Пауза');
+          } else {
+            speaking.pause();
+            btn.classList.remove('playing');
+            btn.setAttribute('aria-label', 'Продовжити читання');
+          }
+          return;
+        }
+        if (speaking) { stopSpeaking(); btn.classList.remove('on', 'playing'); return; } // browser-TTS fallback playing → stop
+        if (ttsBusy) return;                                                        // loading → ignore extra presses
+        await speakVoxtral(btn, ttsText(text));
       } else if (act === 'regen') {
         const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
         if (lastUser) await sendMsg(lastUser);
