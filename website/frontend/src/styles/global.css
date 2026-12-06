@@ -10,13 +10,42 @@
 /* Inclusion UKR — Ukrainian dyslexia-friendly typeface (Social-Synergy/inclusion-UKR, free for non-commercial use); opt-in via the Aa toggle */
 @font-face { font-family: 'Inclusion UKR'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/inclusion.ukr.woff2') format('woff2'); }
 
-/* Dyslexia-friendly mode (html.dyslexia, set pre-paint from localStorage) */
-html.dyslexia body, html.dyslexia h1, html.dyslexia h2, html.dyslexia .wordmark,
-html.dyslexia input, html.dyslexia textarea, html.dyslexia button, html.dyslexia select {
+/* Accessibility modes — driven by data-* attributes on <html> (see src/lib/prefs.ts) */
+html[data-font="dyslexia"] body, html[data-font="dyslexia"] h1, html[data-font="dyslexia"] h2, html[data-font="dyslexia"] .wordmark,
+html[data-font="dyslexia"] input, html[data-font="dyslexia"] textarea, html[data-font="dyslexia"] button, html[data-font="dyslexia"] select {
   font-family: 'Inclusion UKR', 'e-Ukraine', ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0.01em;
 }
-html.dyslexia .msg p, html.dyslexia .prose p { line-height: 1.75; }
+html[data-font="dyslexia"] .msg p, html[data-font="dyslexia"] .prose p { line-height: 1.75; }
+
+html[data-fontsize="112"] { font-size: 112%; }
+html[data-fontsize="125"] { font-size: 125%; }
+html[data-fontsize="150"] { font-size: 150%; }
+
+/* High contrast (light + dark) */
+html[data-contrast="high"] {
+  --ink: #000; --muted: #333; --border: #000; --ai-bubble: #e8e6df;
+  --accent: #0b2e59; --paper: #fff; --panel: #fff;
+}
+html[data-contrast="high"] a { text-decoration: underline; }
+html[data-contrast="high"] :focus-visible { outline-width: 3px; }
+@media (prefers-color-scheme: dark) {
+  html[data-contrast="high"] {
+    --paper: #000; --panel: #000; --ink: #fff; --muted: #d6def0; --border: #9db8e8;
+    --ai-bubble: #101a2e; --accent: #cfe0ff;
+  }
+  html[data-contrast="high"] a { color: #cfe0ff; }
+}
+
+/* Reduced motion */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}
+html[data-motion="reduced"] { scroll-behavior: auto; }
+
+/* Wide text spacing */
+html[data-spacing="wide"] body { letter-spacing: 0.05em; word-spacing: 0.12em; }
+html[data-spacing="wide"] .msg p, html[data-spacing="wide"] .prose p { line-height: 1.85; margin-bottom: 1.1em; }
 
 :root {
   --paper: #f7f6f2;
