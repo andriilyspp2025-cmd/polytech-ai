@@ -263,7 +263,7 @@ footer.site nav { display: flex; gap: 16px; }
 .msg-actions { display: flex; gap: 4px; margin-top: 8px; opacity: .55; transition: opacity .15s; }
 .msg.ai:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
 @media (hover: none) { .msg-actions { opacity: 1; } }
-.act { border: 0; background: transparent; cursor: pointer; font-size: 14px; padding: 4px 7px; border-radius: 8px; color: var(--muted); line-height: 1; }
+.act { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); line-height: 0; display: inline-flex; }
 .act:hover { background: color-mix(in srgb, var(--ai-bubble) 70%, transparent); color: var(--ink); }
 .act.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--navy); }
 
