@@ -268,7 +268,8 @@ footer.site a:hover { color: var(--ink); }
 footer.site nav { display: flex; gap: 16px; }
 
 /* ---------- legal pages ---------- */
-.prose { max-width: 720px; margin: 44px auto; padding: 36px; }
+.prose { max-width: 720px; margin: 44px auto; padding: 36px; overflow-wrap: anywhere; }
+.prose table { display: block; overflow-x: auto; }
 .prose h1 { margin: 0 0 6px; font-size: 1.75rem; }
 .prose .updated { color: var(--muted); font-size: 0.82rem; margin-bottom: 22px; }
 .prose h2 { margin-top: 28px; font-size: 1.2rem; color: var(--navy); }
