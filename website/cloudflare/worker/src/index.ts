@@ -122,10 +122,18 @@ app.get('/privacy', (c) =>
     pqc: { kem: KEM_ALG, sig: 'ML-DSA-65' },
     retention_days: 0,
     allowed_domains: allowedDomains(c.env),
-    llm: 'Workers AI (in-Cloudflare) or configured endpoint',
-    legislation: ['GDPR (EU)', "Закон України «Про захист персональних даних»"],
+    llm: 'Mistral AI (subprocessor; prompts never stored or used for training)',
+    legislation: ["Закон України «Про захист персональних даних» № 2297-VI"],
   }),
 );
+
+/** Lightweight session check — lets the static frontend shell render nav state. */
+app.get('/auth/me', async (c) => {
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'No session' }, 401);
+  const email = await c.env.KV!.get(`sess:${sha256(token)}`);
+  return c.json({ email, ttlSec: 3600 });
+});
 
 /** Public post-quantum keys (ML-KEM-768 KEM + ML-DSA-65 signature) for the E2E v2 handshake. */
 app.get('/pqc/keys', async (c) => {

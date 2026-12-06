@@ -1,13 +1,13 @@
 ---
 import '../styles/global.css';
-import 'katex/dist/katex.min.css';
 
 interface Props {
   title: string;
   /** Never pass tokens here — only a boolean login state. */
   loggedIn?: boolean;
+  description?: string;
 }
-const { title, loggedIn } = Astro.props;
+const { title, loggedIn, description } = Astro.props;
 ---
 <html lang="uk">
   <head>
@@ -20,17 +20,19 @@ const { title, loggedIn } = Astro.props;
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="mask-icon" href="/favicon.svg" color="#0b1f3a" />
     <meta name="theme-color" content="#0b1f3a" />
+    <meta name="description" content={description ?? 'Polytech AI - помічник для студентів НУЛП: розклад, сесія, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету. Доступ лише для @lpnu.ua.'} />
     <link rel="preload" href="/fonts/e-UkraineHead-Bold.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-UkraineHead-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
     <script>
-      import 'htmx.org';
-      // keep HTMX from caching chat responses
-      document.body?.addEventListener('htmx:configRequest', (e: any) => {
-        e.detail.headers['Cache-Control'] = 'no-store';
-      });
+      // On prerendered (static) pages the nav is rendered logged-out; if a session
+      // cookie exists, drop the "Увійти" link — logout lives on /chat (SSR).
+      const loginLink = document.querySelector('nav.top a.btn[href="/login"]');
+      if (loginLink) {
+        fetch('/api/me').then((r) => { if (r.ok) loginLink.remove(); }).catch(() => {});
+      }
     </script>
   </head>
   <body>

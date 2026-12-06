@@ -1,8 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getSessionToken } from '../lib/backend';
 
-if (getSessionToken(Astro)) return Astro.redirect('/chat');
+export const prerender = true; // static shell; if a session exists the client script below bounces to /chat
 const error = Astro.url.searchParams.get('error');
 ---
 <MainLayout title="Вхід">
@@ -28,6 +27,9 @@ const error = Astro.url.searchParams.get('error');
     <p class="hint">Доступ лише для акаунтів @lpnu.ua. Деталі обробки даних — у <a href="/privacy">Політиці приватності</a>.</p>
   </div>
   <script>
+    // Prerendered page: if a valid session already exists, go straight to the chat.
+    fetch('/api/me').then((r) => { if (r.ok) location.replace('/chat'); }).catch(() => {});
+
     const emailForm = document.getElementById('login-form') as HTMLFormElement;
     const codeForm = document.getElementById('code-form') as HTMLFormElement;
     const errEl = document.getElementById('js-error')!;

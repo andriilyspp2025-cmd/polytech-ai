@@ -12,9 +12,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'", // htmx hx-on attributes
+      "script-src 'self' 'unsafe-inline'", // small inline handlers (logout onclick)
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
+      "font-src 'self' data:", // some fonts are inlined as data: URIs by the bundler
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'none'",
