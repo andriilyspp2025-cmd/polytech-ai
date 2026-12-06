@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { getSessionToken } from '../lib/backend';
+import 'katex/dist/katex.min.css';
 
 const token = getSessionToken(Astro);
 if (!token) return Astro.redirect('/login');
