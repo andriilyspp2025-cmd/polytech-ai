@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import A11yPanel from '../components/A11yPanel.astro';
 
 interface Props {
   title: string;
@@ -28,20 +29,9 @@ const { title, loggedIn, description } = Astro.props;
     <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
     <script>
       // Apply the dyslexia-friendly font before first paint (avoids a font flash).
-      try { if (localStorage.getItem('polytech-dyslexia') === '1') document.documentElement.classList.add('dyslexia'); } catch (e) {}
-    </script>
-    <script>
-      // Nav is static on prerendered pages: "Увійти" always renders (logout lives on
-      // /chat, which is SSR and knows the session). No flicker, no extra request.
-      // Inclusion UKR (dyslexia-friendly) font toggle.
-      const fontToggle = document.getElementById('font-toggle');
-      const syncFontToggle = () => fontToggle?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dyslexia')));
-      syncFontToggle();
-      fontToggle?.addEventListener('click', () => {
-        const on = document.documentElement.classList.toggle('dyslexia');
-        try { localStorage.setItem('polytech-dyslexia', on ? '1' : '0'); } catch (e) {}
-        syncFontToggle();
-      });
+      // 1-byte hint only — disclosed in the Privacy Policy; the a11y panel's
+      // "anonymize hint" toggle removes even this byte.
+      try { if (localStorage.getItem('polytech-d') === '1') document.documentElement.dataset.font = 'dyslexia'; } catch (e) {}
     </script>
   </head>
   <body>
@@ -50,7 +40,7 @@ const { title, loggedIn, description } = Astro.props;
       <div class="container">
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
         <nav class="top">
-          <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання" title="Шрифт Inclusion UKR (дислексія)">Aa</button>
+          <A11yPanel />
           <a href="/chat">Чат</a>
           {loggedIn
             ? <a class="btn small" href="/api/logout" onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">Вийти</a>
