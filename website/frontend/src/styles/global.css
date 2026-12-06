@@ -419,3 +419,21 @@ html[data-contrast="high"] :focus-visible { outline-width: 3px; }
     --err-bg: #000; --err-ink: #fff; --err-border: #fff;
   }
 }
+
+/* HC follows the palette's light/dark nature, not just the OS scheme */
+html[data-contrast="high"][data-palette="sepia"],
+html[data-contrast="high"][data-palette="cool"],
+html[data-contrast="high"][data-palette="gray"] {
+  --paper: #fff; --panel: #fff; --ink: #000; --muted: #2b2b2b; --border: #000;
+  --ai-bubble: #ececec; --accent: #000; --navy: #000; --navy-ink: #fff;
+  --link: #000; --on-accent: #fff;
+  --ok-bg: #fff; --ok-ink: #000; --ok-border: #000;
+  --err-bg: #fff; --err-ink: #000; --err-border: #000;
+}
+html[data-contrast="high"][data-palette="darkhc"] {
+  --paper: #000; --panel: #000; --ink: #fff; --muted: #e6e6e6; --border: #fff;
+  --ai-bubble: #141414; --accent: #ffd60a; --navy: #ffd60a; --navy-ink: #000;
+  --link: #ffd60a; --on-accent: #000;
+  --ok-bg: #000; --ok-ink: #4ade80; --ok-border: #22c55e;
+  --err-bg: #000; --err-ink: #f87171; --err-border: #ef4444;
+}
