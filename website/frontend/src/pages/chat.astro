@@ -37,6 +37,7 @@ export const prerender = false;
       </button>
 
       <LiveVoiceDialog />
+      <p class="voice-chat-status" id="live-voice-chat-status" role="status" hidden></p>
 
       <form class="composer" id="chat-form" aria-label="Нове повідомлення">
         <button class="attach" type="button" id="attach-btn" aria-label="Додати файл" title="Додати файл (текст, код, PDF, фото, .docx) — або перетягни файл у вікно">
@@ -66,9 +67,12 @@ export const prerender = false;
     import { readAttachment, composeWithAttachment, attachmentMarker, Attachment } from '../lib/attach';
     import { fetchPqcKeys } from '../lib/pqc';
     import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
-    import { initLiveVoice } from '../lib/live-voice';
+    import { initLiveVoice, type VoiceChatTurn } from '../lib/live-voice';
 
-    const stopLiveVoice = initLiveVoice();
+    let voiceTurns = Promise.resolve();
+    const stopLiveVoice = initLiveVoice((turn) => {
+      voiceTurns = voiceTurns.then(() => appendVoiceTurn(turn)).catch(() => {});
+    });
 
     // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
     const bounceToLogin = () => {
@@ -344,23 +348,40 @@ export const prerender = false;
     // session lives; guarded by a hash of the session token so a different account on the same
     // browser never sees undecipherable blobs. Cleared on logout / account deletion / termination.
     const CHAT_KEY = 'polytech-chat-v1';
+    let saveRevision = 0;
     const sha256hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('');
     async function saveChat() {
+      const revision = ++saveRevision;
       try {
         const token = sessionStorage.getItem('polytech_token') || '';
         const els = Array.from(messages.querySelectorAll('.msg')) as HTMLElement[];
         const out: string[] = [];
         for (const el of els.slice(-40)) {
           if (el.hasAttribute('data-terminated')) continue;
-          if (el.dataset.enc) { out.push(el.outerHTML); continue; } // AI bubble: ciphertext already on it
+          if (el.dataset.enc) {
+            const snapshot = document.createElement('div');
+            snapshot.className = el.classList.contains('user') ? 'msg user' : 'msg ai';
+            for (const key of ['enc', 'v', 'sig', 'v2ct', 'v2sec']) {
+              const value = el.dataset[key];
+              if (value) snapshot.dataset[key] = value;
+            }
+            out.push(snapshot.outerHTML);
+            continue;
+          }
           if (el.classList.contains('user')) {
             const t = el.textContent || '';
             if (!t) continue;
             const encB64 = btoa(JSON.stringify(await encryptText(t))); // v1: key derives from the session token
             out.push(`<div class="msg user" data-enc="${encB64}">🔒 розшифровка…</div>`);
+          } else {
+            const answer = bubbleText.get(el);
+            if (!answer) continue;
+            const encB64 = btoa(JSON.stringify(await encryptText(JSON.stringify({ answer }))));
+            out.push(`<div class="msg ai" data-enc="${encB64}"></div>`);
           }
         }
-        localStorage.setItem(CHAT_KEY, JSON.stringify({ th: await sha256hex(token), bubbles: out }));
+        const th = await sha256hex(token);
+        if (revision === saveRevision) localStorage.setItem(CHAT_KEY, JSON.stringify({ th, bubbles: out }));
       } catch { /* quota/crypto failure — history just won't survive */ }
     }
     async function restoreChat() {
@@ -703,6 +724,29 @@ export const prerender = false;
           el.textContent = '⚠️ не вдалося розшифрувати';
         }
       }
+    }
+
+    async function appendVoiceTurn(turn: VoiceChatTurn) {
+      const follow = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 120;
+      greet?.remove();
+      const question = document.createElement('div');
+      question.className = 'msg user';
+      question.textContent = turn.question;
+      const answer = document.createElement('div');
+      answer.className = 'msg ai';
+      // Render each complete provider answer as one standard chat message.
+      answer.innerHTML = await renderMathInHtml(renderSafe(turn.answer));
+      messages.append(question, answer);
+      if (follow) messages.scrollTop = messages.scrollHeight;
+      if (turn.terminated) {
+        await handleTermination(answer, turn.answer);
+        return;
+      }
+      bubbleText.set(answer, turn.answer);
+      addActions(answer);
+      hist.push({ role: 'user', content: turn.question }, { role: 'assistant', content: turn.answer });
+      if (hist.length > 8) hist.splice(0, hist.length - 8);
+      await saveChat();
     }
 
     async function sendMsg(msg: string) {

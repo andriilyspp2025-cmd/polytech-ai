@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { deriveKeyV2, kemDecapsulate, unb64, type ServerKeys } from './pqc';
+import { liveTurnsFor, type LiveTurns } from './live-turns';
 
 const SAMPLE_RATE = 24000;
 const SESSION_MS = 15 * 60_000;
@@ -41,7 +42,9 @@ function signTicket(apiKey: string, payload: string) {
 export function voiceTicketSession(apiKey: string, header: string) {
   const match = /^Bearer (([a-f0-9]{64})\.(\d{13})\.[a-f0-9]{32})\.([a-f0-9]{64})$/.exec(header);
   if (!match || Number(match[3]) <= Date.now()) return null;
-  return timingSafeEqual(signTicket(apiKey, match[1]), Buffer.from(match[4], 'hex')) ? match[2] : null;
+  return timingSafeEqual(signTicket(apiKey, match[1]), Buffer.from(match[4], 'hex'))
+    ? { hash: match[2], nonce: match[1].split('.')[2] }
+    : null;
 }
 
 export function deepgramSettings(voice: NonNullable<ReturnType<typeof voiceConfig>>, prompt: string, ticket: string) {
@@ -80,6 +83,7 @@ export function openLiveVoice(
   sessionHash: string,
   keys: ServerKeys,
   prompt: string,
+  turns?: DurableObjectNamespace<LiveTurns>,
 ) {
   const [browser, proxy] = Object.values(new WebSocketPair());
   const challenge = randomBytes(16).toString('hex');
@@ -90,6 +94,7 @@ export function openLiveVoice(
   const captionController = new AbortController();
   let upstream: WebSocket | undefined;
   let captions: WebSocket | undefined;
+  let turnSocket: WebSocket | undefined;
   let key: Buffer | undefined;
   let inputSequence = 0;
   let outputSequence = 0;
@@ -97,6 +102,7 @@ export function openLiveVoice(
   let started = false;
   let ready = false;
   let closed = false;
+  let finishing = false;
   let lastAudio = 0;
   let captionBuffer: Buffer[] | undefined = [];
   let captionPrefix = '';
@@ -107,12 +113,15 @@ export function openLiveVoice(
     if (proxy.readyState === WebSocket.OPEN) proxy.send(JSON.stringify({ type }));
   }
 
-  function sendTranscript(role: 'user' | 'assistant', content: string, final: boolean) {
+  function sendText(type: 'Transcript' | 'ChatTurn', content: string) {
     if (!key || closed || proxy.readyState !== WebSocket.OPEN) return;
     const cipher = createCipheriv('aes-256-gcm', key, frameIv(3, transcriptSequence++));
-    const message = JSON.stringify({ role, content: content.slice(0, 6000), final });
-    const frame = Buffer.concat([cipher.update(message, 'utf8'), cipher.final(), cipher.getAuthTag()]);
-    proxy.send(JSON.stringify({ type: 'Transcript', frame: frame.toString('base64') }));
+    const frame = Buffer.concat([cipher.update(content, 'utf8'), cipher.final(), cipher.getAuthTag()]);
+    proxy.send(JSON.stringify({ type, frame: frame.toString('base64') }));
+  }
+
+  function sendTranscript(role: 'user' | 'assistant', content: string, final: boolean) {
+    sendText('Transcript', JSON.stringify({ role, content: content.slice(0, 6000), final }));
   }
 
   function finish(code: number, error?: string) {
@@ -125,6 +134,7 @@ export function openLiveVoice(
     if (proxy.readyState === WebSocket.OPEN) proxy.close(code);
     if (upstream?.readyState === WebSocket.OPEN) upstream.close(1000);
     if (captions?.readyState === WebSocket.OPEN) captions.close(1000);
+    if (turnSocket?.readyState === WebSocket.OPEN) turnSocket.close(1000);
     if (!captions) captionController.abort();
     captionBuffer = undefined;
     if (!upstream) controller.abort();
@@ -196,7 +206,22 @@ export function openLiveVoice(
     }
   }
 
-  async function connect() {
+  async function connect(shareTurns: boolean) {
+    if (turns && shareTurns) {
+      const result = await liveTurnsFor(turns, sessionHash, challenge).fetch('https://voice-relay.internal/', {
+        headers: { Upgrade: 'websocket' },
+      });
+      turnSocket = result.webSocket ?? undefined;
+      if (!turnSocket) throw new Error('Voice relay unavailable');
+      turnSocket.accept();
+      if (closed) {
+        turnSocket.close(1000);
+        return;
+      }
+      turnSocket.addEventListener('message', ({ data }) => {
+        if (typeof data === 'string') sendText('ChatTurn', data);
+      });
+    }
     const response = await fetch(AGENT_URL, {
       headers: { Upgrade: 'websocket', Authorization: 'Token ' + voice.apiKey },
       redirect: 'manual',
@@ -219,7 +244,7 @@ export function openLiveVoice(
       if (closed) return;
       try {
         if (typeof data !== 'string') {
-          if (!ready || !key || !(data instanceof ArrayBuffer)) return;
+          if (finishing || !ready || !key || !(data instanceof ArrayBuffer)) return;
           const cipher = createCipheriv('aes-256-gcm', key, frameIv(2, outputSequence++));
           proxy.send(Buffer.concat([cipher.update(Buffer.from(data)), cipher.final(), cipher.getAuthTag()]));
           return;
@@ -271,6 +296,19 @@ export function openLiveVoice(
   proxy.addEventListener('message', ({ data }) => {
     if (closed) return;
     try {
+      if (started && typeof data === 'string' && data === '{"type":"Finish"}') {
+        if (finishing) return;
+        finishing = true;
+        // Nova finalizes on silence. Flush the captured phrase without keeping
+        // the microphone or the outbound audio active after the user ends.
+        if (ready && upstream?.readyState === WebSocket.OPEN) {
+          const silence = Buffer.alloc(MAX_PCM_BYTES);
+          for (let i = 0; i < 10; i++) upstream.send(silence);
+          lastAudio = Date.now();
+        }
+        return;
+      }
+      if (finishing) return;
       if (!started && typeof data === 'string' && data.length <= 1800) {
         const start = JSON.parse(data);
         if (start.type !== 'Start' || typeof start.kem !== 'string' || !/^[A-Za-z0-9+/]{1451}=$/.test(start.kem)) {
@@ -279,7 +317,7 @@ export function openLiveVoice(
         }
         started = true;
         key = deriveKeyV2(token, kemDecapsulate(keys.kemSk, start.kem), unb64(start.kem), 'polytech-ai/live-voice/v1/' + challenge);
-        void connect().catch(() => finish(1011, 'Error'));
+        void connect(start.chatTurns === true).catch(() => finish(1011, 'Error'));
         void connectCaptions();
         return;
       }

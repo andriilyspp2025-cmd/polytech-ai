@@ -13,6 +13,8 @@ import { runChat } from './llm';
 import { titleFromUrl } from './grafik';
 import { sanitizeAnswer } from './filter';
 import { completionResponse, openLiveVoice, voiceConfig, voiceTicketSession, VOICE_INSTRUCTIONS, type VoiceEnv } from './live-voice';
+import { liveTurnsFor, type LiveTurns } from './live-turns';
+export { LiveTurns } from './live-turns';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
   canonicalEncBlob, signCanonical, unb64,
@@ -27,6 +29,7 @@ import {
  */
 
 interface Env extends VoiceEnv {
+  VOICE_TURNS?: DurableObjectNamespace<LiveTurns>;
   AI?: any;
   KB?: R2Bucket;
   KV?: KVNamespace;
@@ -290,13 +293,13 @@ app.get('/voice/live', async (c) => {
     loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK }),
     loadPrompt(c.env),
   ]);
-  return openLiveVoice(voice, token, sessionHash, keys, prompt);
+  return openLiveVoice(voice, token, sessionHash, keys, prompt, c.env.VOICE_TURNS);
 });
 
 app.post('/voice/live/think', bodyLimit({ maxSize: 128 * 1024 }), async (c) => {
   const voice = voiceConfig(c.env);
-  const hash = voice && voiceTicketSession(voice.apiKey, c.req.header('Authorization') || '');
-  if (!hash || !(await sessionActive(c.env, hash))) return c.json({ error: 'Invalid voice session' }, 401);
+  const session = voice && voiceTicketSession(voice.apiKey, c.req.header('Authorization') || '');
+  if (!session || !(await sessionActive(c.env, session.hash))) return c.json({ error: 'Invalid voice session' }, 401);
   // Only Deepgram receives the signed, expiring callback credential.
   const body = await c.req.json().catch(() => null);
   if (!Array.isArray(body?.messages)) return c.json({ error: 'Missing messages' }, 400);
@@ -310,7 +313,20 @@ app.post('/voice/live/think', bodyLimit({ maxSize: 128 * 1024 }), async (c) => {
     .map((turn: ChatTurn) => ({ role: turn.role, content: turn.content.trim().slice(0, 4000) }));
   const message = messages.pop();
   if (message?.role !== 'user' || !message.content) return c.json({ error: 'Missing user message' }, 400);
-  const result = await answerChat(c.env, hash, message.content, messages, true);
+  const relay = c.env.VOICE_TURNS && liveTurnsFor(c.env.VOICE_TURNS, session.hash, session.nonce);
+  const id = sha256(JSON.stringify([...messages, message]));
+  await relay?.publish({ id, state: 'pending' }).catch(() => {});
+  const result = await answerChat(c.env, session.hash, message.content, messages, true).catch(async (error) => {
+    await relay?.publish({ id, state: 'failed' }).catch(() => {});
+    throw error;
+  });
+  await relay?.publish({
+    id,
+    state: 'complete',
+    question: message.content,
+    answer: result.answer,
+    terminated: 'terminated' in result && result.terminated === true,
+  }).catch(() => {});
   const spoken = result.answer
     .replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g, '$1')
     .replace(/https?:\/\/\S+/g, '')
