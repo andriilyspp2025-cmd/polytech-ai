@@ -1,10 +1,8 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getSessionToken } from '../lib/backend';
 import 'katex/dist/katex.min.css';
 
-const token = getSessionToken(Astro);
-if (!token) return Astro.redirect('/login');
+export const prerender = true; // static shell — auth is enforced by /api/* (cookie) and checked client-side below
 ---
 <MainLayout title="Чат" loggedIn={true}>
   <div class="chat-shell">
@@ -48,6 +46,9 @@ if (!token) return Astro.redirect('/login');
     import { renderMathInHtml } from '../lib/math';
     import { fetchPqcKeys } from '../lib/pqc';
     import { loadPrefs, savePrefs } from '../lib/prefs';
+
+    // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
+    fetch('/api/me').then((r) => r.json()).then((d) => { if (!d?.authenticated) location.replace('/login'); }).catch(() => {});
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
