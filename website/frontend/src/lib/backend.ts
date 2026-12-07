@@ -74,6 +74,16 @@ export async function backendMe(token: string, fetcher?: any) {
   return { ok: res.ok, status: res.status, data };
 }
 
+/** Right to be forgotten: deletes the session server-side and tombstones the token. */
+export async function backendDeleteAccount(token: string, fetcher?: any) {
+  const res = await apiFetch(fetcher, '/auth/delete', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-store' },
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
 export async function backendLogout(token: string, fetcher?: any) {
   await apiFetch(fetcher, '/auth/logout', {
     method: 'POST',

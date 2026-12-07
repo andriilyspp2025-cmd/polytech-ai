@@ -269,6 +269,18 @@ async function auth(c: any): Promise<string | null> {
  *  Audio never leaves the browser unencrypted; the server only ever sees ciphertext. */
 /** Read-aloud (TTS): E2E-encrypted text -> Mistral Voxtral TTS 3 (Ukrainian voice) -> encrypted mp3.
  *  Text never leaves the browser unencrypted; the server only sees ciphertext. */
+/** Right to be forgotten (ст. 15 Закону № 2297-VI): delete the session and any OTP
+ *  remnants for the account, and tombstone the token so it can never be reused. */
+app.post('/auth/delete', async (c) => {
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
+  const email = await c.env.KV!.get(`sess:${sha256(token)}`);
+  if (email) await c.env.KV!.delete(`otp:${email}`).catch(() => void 0);
+  await c.env.KV!.put(`blocked:sess:${sha256(token)}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
+  await c.env.KV!.delete(`sess:${sha256(token)}`).catch(() => void 0);
+  return c.json({ ok: true, deleted: email ?? null });
+});
+
 app.post('/tts', async (c) => {
   if (!(await rateLimit(c.env, 'tts', 20, 60))) return c.json({ error: 'Too many requests' }, 429);
   const token = await auth(c);

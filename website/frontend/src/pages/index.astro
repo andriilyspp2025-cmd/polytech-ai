@@ -5,6 +5,7 @@ export const prerender = true; // static shell; nav login state is fixed client-
 const loggedIn = !!getSessionToken(Astro);
 ---
 <MainLayout title="Головна" loggedIn={loggedIn}>
+  {Astro.url.searchParams.get('deleted') === '1' && <div class="alert ok" style="max-width:560px;margin:18px auto 0">Акаунт і всі пов'язані дані видалено.</div>}
   <section class="hero container">
     <div class="rule"></div>
     <h1>Polytech AI</h1>
