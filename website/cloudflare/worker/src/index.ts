@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { bodyLimit } from 'hono/body-limit';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import BUNDLED_PROMPT from './prompt.gen';
@@ -60,6 +60,7 @@ interface Env extends VoiceEnv {
   MAIL_FROM?: string;
   /** "false" (prod) never returns the OTP in the response — the code only ever goes out by email. */
   EXPOSE_DEVCODE?: string;
+  ENABLE_DEV_LOGIN?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -130,7 +131,7 @@ app.get('/privacy', (c) =>
     pqc: { kem: KEM_ALG, sig: 'ML-DSA-65' },
     retention_days: 0,
     allowed_domains: allowedDomains(c.env),
-    llm: 'Mistral AI (subprocessor; prompts never stored or used for training)',
+    llm: c.env.LLM_BACKEND === 'nvidia' ? 'NVIDIA Build with configured fallback' : 'Configured LLM provider',
     legislation: ["Закон України «Про захист персональних даних» № 2297-VI"],
   }),
 );
@@ -150,6 +151,7 @@ app.get('/pqc/keys', async (c) => {
 });
 
 app.post('/auth/login', async (c) => {
+  if (c.env.ENABLE_DEV_LOGIN !== 'true') return c.json({ error: 'Email verification required' }, 403);
   if (!(await rateLimit(c.env, 'login', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
   const body = await c.req.json().catch(() => ({}));
   const email = String(body.email || '').trim().toLowerCase();
@@ -210,7 +212,7 @@ app.post('/auth/request-code', async (c) => {
   if (!m || !allowedDomains(c.env).includes(m[1])) {
     return c.json({ error: `Access restricted: only accounts @${allowedDomains(c.env).join(' , @')} are allowed` }, 401);
   }
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = String(randomInt(100000, 1000000));
   if (c.env.KV) {
     await c.env.KV.put(`otp:${email}`, sha256(code), { expirationTtl: 600 });
   } else {

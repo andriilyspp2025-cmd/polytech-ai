@@ -6,6 +6,8 @@
 # so you can log in locally. Official-launch prod sets EXPOSE_DEVCODE=false
 # and never exposes the code.
 EXPOSE_DEVCODE = "true"
+# Optional shortcut for local API testing. Hosted deployments use verified email.
+# ENABLE_DEV_LOGIN = "true"
 
 # Voice Agent API and the public HTTPS callback on this API Worker.
 # DEEPGRAM_API_KEY = ""

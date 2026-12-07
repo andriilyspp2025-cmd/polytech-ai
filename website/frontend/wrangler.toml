@@ -37,3 +37,16 @@ BACKEND_URL = "https://polytech-ai-api-preview.aleksandrukzakhar.workers.dev"
 [[env.preview.services]]
 binding = "API"
 service = "polytech-ai-api-preview"
+
+[env.fork]
+name = "polytech-ai-voice-test"
+account_id = "cdde533ed4947af3621ac5cdaa811257"
+workers_dev = true
+preview_urls = false
+
+[env.fork.vars]
+BACKEND_URL = "https://polytech-ai-voice-test-api.2007andrii-lys.workers.dev"
+
+[[env.fork.services]]
+binding = "API"
+service = "polytech-ai-voice-test-api"

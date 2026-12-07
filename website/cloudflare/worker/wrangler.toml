@@ -83,3 +83,31 @@ id = "7554ee6a95094f139c6a99fd7122e2e1"
 #   wrangler secret put MAIL_WEBHOOK_URL --env prod    (generic JSON webhook {to,subject,text,code})
 #   wrangler secret put MAIL_WEBHOOK_TOKEN --env prod  (optional bearer for the webhook)
 # Without a mailer the code is returned as devCode (dev only).
+
+# Isolated deployment for the fork. Use --env fork for both Workers.
+[env.fork]
+name = "polytech-ai-voice-test-api"
+account_id = "cdde533ed4947af3621ac5cdaa811257"
+workers_dev = true
+preview_urls = false
+
+[env.fork.vars]
+ALLOWED_DOMAINS = "lpnu.ua"
+E2E_ENFORCE = "true"
+E2E_PQC_ENFORCE = "true"
+EXPOSE_DEVCODE = "false"
+LLM_BACKEND = "nvidia"
+NVIDIA_MODEL = "openai/gpt-oss-20b"
+LLM_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+LLM_MAX_TOKENS = "1024"
+RAG_TOP_K = "6"
+MOCK = "0"
+PROMPT_PATH = "prompts/system-prompt.md"
+DEEPGRAM_THINK_URL = "https://polytech-ai-voice-test-api.2007andrii-lys.workers.dev/voice/live/think"
+
+[env.fork.ai]
+binding = "AI"
+
+[[env.fork.kv_namespaces]]
+binding = "KV"
+id = "016b289479364dd9b482bef291ae7bf4"

@@ -27,15 +27,24 @@ const error = Astro.url.searchParams.get('error');
     <p class="hint">Доступ лише для акаунтів @lpnu.ua. Деталі обробки даних — у <a href="/privacy">Політиці приватності</a>.</p>
   </div>
   <script>
-    // Prerendered page: if a valid session already exists, go straight to the chat.
-    fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) location.replace('/chat'); }).catch(() => {});
-
     const emailForm = document.getElementById('login-form') as HTMLFormElement;
     const codeForm = document.getElementById('code-form') as HTMLFormElement;
     const errEl = document.getElementById('js-error')!;
     const infoEl = document.getElementById('js-info')!;
     const emailInput = document.getElementById('email') as HTMLInputElement;
     const show = (el: HTMLElement, msg: string) => { el.style.display = 'block'; el.textContent = msg; };
+
+    const invite = new URLSearchParams(location.hash.slice(1));
+    const testCode = invite.get('voice-test');
+    if (testCode) {
+      history.replaceState(null, '', location.pathname + location.search);
+      show(infoEl, 'Перевіряємо одноразове запрошення…');
+      void verify(invite.get('email') || '', testCode)
+        .catch(() => show(errEl, 'Не вдалося перевірити запрошення.'))
+        .finally(() => { infoEl.style.display = 'none'; });
+    } else {
+      fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) location.replace('/chat'); }).catch(() => {});
+    }
 
     emailForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -56,13 +65,12 @@ const error = Astro.url.searchParams.get('error');
       }
     });
 
-    codeForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function verify(email: string, code: string) {
       errEl.style.display = 'none';
       const res = await fetch('/api/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ email: emailInput.value, code: (document.getElementById('code') as HTMLInputElement).value }).toString(),
+        body: new URLSearchParams({ email, code }).toString(),
       });
       const data: any = await res.json().catch(() => ({}));
       if (res.ok && data.ok && data.token) {
@@ -71,6 +79,11 @@ const error = Astro.url.searchParams.get('error');
       } else {
         show(errEl, data.error || 'Невірний код');
       }
+    }
+
+    codeForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await verify(emailInput.value, (document.getElementById('code') as HTMLInputElement).value);
     });
   </script>
 </MainLayout>
