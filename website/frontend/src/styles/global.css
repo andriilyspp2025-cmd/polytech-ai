@@ -260,34 +260,6 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .composer .send:active:not(:disabled) { transform: scale(.92); }
 .composer .send:disabled { opacity: .35; cursor: default; }
 
-.live-voice {
-  margin: 0 0 8px;
-  padding: 10px 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  font-size: .875rem;
-}
-.live-voice p { margin: 0 0 8px; }
-#live-voice-disclosure { color: var(--muted); }
-#live-voice-status { min-height: 1.4em; font-weight: 500; }
-.live-voice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.live-voice-actions button {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.live-voice-actions button:hover:not(:disabled) { border-color: var(--accent); }
-.live-voice-actions button:active:not(:disabled) { background: var(--ai-bubble); }
-.live-voice-actions button:disabled { opacity: .55; cursor: default; }
-.live-voice-actions button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-
-
 .chat-foot { display: flex; justify-content: center; padding: 10px 0 2px; }
 .linklike { border: 0; background: none; color: var(--muted); font-size: 0.78rem; cursor: pointer; text-decoration: underline; font-family: inherit; padding: 4px 8px; }
 .linklike:hover { color: var(--accent); }

@@ -42,7 +42,7 @@ const updated = '7 грудня 2026';
 
     <h2>6. Підпроцесори</h2>
     <p>Залежно від налаштувань розгортання запити до моделі обробляють NVIDIA Build, Mistral AI або Cloudflare Workers AI. У розгортаннях із Mistral AI він також обробляє диктування й озвучування окремих повідомлень. Дивіться <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" rel="noopener">політику NVIDIA</a> та <a href="https://legal.mistral.ai/terms/privacy-policy" rel="noopener">політику Mistral AI</a>.</p>
-    <p>Після запуску Live-режиму <b>Deepgram</b> отримує аудіо для розпізнавання мовлення й текст відповідей для озвучування. Аудіопотік зашифровано між браузером і Polytech AI. Сервер розшифровує його в пам’яті та передає Deepgram захищеним з’єднанням. Polytech AI не зберігає аудіо й транскрипти цієї сесії та вимикає їх використання для поліпшення моделей Deepgram. Дивіться <a href="https://developers.deepgram.com/trust-security/your-data" rel="noopener">умови обробки даних Deepgram</a>.</p>
+    <p>Після запуску Live-режиму <b>Deepgram</b> обробляє аудіо для розпізнавання мовлення й проміжних субтитрів, а також текст відповідей для озвучування. Аудіопотік і субтитри зашифровано між браузером і Polytech AI. Сервер обробляє їх у пам’яті та вимикає використання для поліпшення моделей Deepgram. Текст розмови доступний до перезавантаження або закриття вкладки. Дивіться <a href="https://developers.deepgram.com/trust-security/your-data" rel="noopener">умови обробки даних Deepgram</a>.</p>
 
     <h2>7. Cookies та локальне сховище</h2>
     <p>Трекінгових cookie немає. Сесійний токен — у httpOnly-cookie (зникає при закритті вкладки).</p>

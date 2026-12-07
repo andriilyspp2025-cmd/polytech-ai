@@ -1,0 +1,110 @@
+<dialog class="voice-dialog" id="live-voice" aria-labelledby="live-voice-title" aria-describedby="live-voice-disclosure">
+  <div class="voice-layout">
+    <header class="voice-header">
+      <div>
+        <h2 id="live-voice-title">Голосова розмова</h2>
+        <p id="live-voice-disclosure">Аудіо для субтитрів і відповіді обробляє Deepgram.</p>
+      </div>
+      <button class="voice-close" type="button" id="live-voice-close" aria-label="Закрити голосову розмову" title="Закрити">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <section class="voice-scroll" id="live-voice-scroll" aria-label="Текст розмови" tabindex="0">
+      <p class="voice-empty" id="live-voice-empty">Почніть говорити. Тут з’являться ваші репліки та відповіді асистента.</p>
+      <ol class="voice-turns" id="live-voice-turns" role="log" aria-label="Репліки розмови"></ol>
+      <div class="voice-turn voice-turn-user voice-draft" id="live-voice-draft" hidden>
+        <span>Ви · розпізнавання</span>
+        <p id="live-voice-interim"></p>
+      </div>
+    </section>
+
+    <footer class="voice-footer">
+      <div class="voice-state">
+        <span class="voice-dot" aria-hidden="true"></span>
+        <p id="live-voice-status" role="status"></p>
+      </div>
+      <p id="live-voice-captions" class="voice-note" role="status" hidden>Проміжні субтитри недоступні. Завершені репліки з’являться після паузи.</p>
+      <div class="voice-actions">
+        <button class="voice-primary" type="button" id="live-voice-start">Почати розмову</button>
+        <button type="button" id="live-voice-mute" aria-pressed="false" hidden>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg>
+          <span>Вимкнути мікрофон</span>
+        </button>
+        <button class="voice-primary" type="button" id="live-voice-stop" hidden>Завершити</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<style is:global>
+  .voice-dialog {
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    inline-size: min(680px, calc(100% - 36px));
+    block-size: min(740px, calc(100dvh - 48px));
+    max-inline-size: none;
+    max-block-size: none;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .voice-dialog::backdrop { background: rgb(8 15 27 / .55); }
+  .voice-layout { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; block-size: 100%; }
+  .voice-header, .voice-footer { padding: 16px 24px; background: var(--panel); }
+  .voice-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; border-block-end: 1px solid var(--border); }
+  .voice-header h2 { margin: 0 0 7px; font-size: clamp(1.15rem, 4vw, 1.45rem); line-height: 1.35; }
+  .voice-header p, .voice-note { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  .voice-dialog button {
+    min-block-size: 44px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+  }
+  .voice-dialog button:hover:not(:disabled) { border-color: var(--accent); }
+  .voice-dialog button:active:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent); }
+  .voice-dialog button:disabled { color: var(--muted); cursor: default; }
+  .voice-dialog .voice-close { padding: 0; inline-size: 44px; flex: none; }
+  .voice-scroll { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 24px; }
+  .voice-empty { max-inline-size: 330px; margin: min(14vh, 110px) auto 0; color: var(--muted); text-align: center; line-height: 1.7; }
+  .voice-turns { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .voice-turn { inline-size: fit-content; max-inline-size: min(100%, 540px); min-inline-size: 0; overflow-wrap: anywhere; }
+  .voice-turn-user { margin-inline-start: auto; }
+  .voice-turn span { display: block; margin: 0 0 5px; color: var(--muted); font-size: .78rem; font-weight: 500; }
+  .voice-turn-user span { text-align: end; }
+  .voice-turn p { margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); line-height: 1.6; white-space: pre-wrap; }
+  .voice-turn-user p { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+  .voice-draft { margin-block-start: 16px; }
+  .voice-draft p { background: var(--panel); border: 1px dashed var(--accent); color: var(--ink); }
+  .voice-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .75rem; }
+  .voice-divider::before, .voice-divider::after { content: ''; flex: 1; border-block-start: 1px solid var(--border); }
+  .voice-footer { border-block-start: 1px solid var(--border); }
+  .voice-state { display: flex; align-items: center; gap: 8px; }
+  .voice-state p { margin: 0; line-height: 1.5; font-size: .88rem; }
+  .voice-dot { inline-size: 8px; block-size: 8px; background: var(--muted); border-radius: 50%; flex: none; }
+  .voice-dialog:is([data-state="listening"], [data-state="speaking"]):not([data-muted]) .voice-dot { background: var(--accent); }
+  .voice-note { margin-block-start: 5px; }
+  .voice-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-start: 12px; }
+  .voice-actions svg { flex: none; }
+  .voice-dialog .voice-primary, .voice-dialog button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .voice-dialog .voice-primary:hover, .voice-dialog button[aria-pressed="true"]:hover { filter: brightness(1.15); }
+  .voice-dialog .voice-primary:active { filter: brightness(.95); }
+  @media (max-width: 600px) {
+    .voice-dialog { inline-size: 100%; block-size: 100dvh; border: 0; border-radius: 0; }
+    .voice-header { padding: max(14px, env(safe-area-inset-top)) 16px 14px; }
+    .voice-scroll { padding: 18px 16px; }
+    .voice-footer { padding: 12px 16px max(14px, env(safe-area-inset-bottom)); }
+  }
+</style>

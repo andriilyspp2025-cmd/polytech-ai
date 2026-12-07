@@ -9,6 +9,7 @@ const states = {
   speaking: 'Говорю',
 };
 type State = keyof typeof states;
+type Transcript = { role: 'user' | 'assistant'; content: string; final: boolean };
 
 function frameIv(direction: number, sequence: number) {
   const iv = new DataView(new ArrayBuffer(12));
@@ -29,6 +30,7 @@ class LiveVoiceSession {
   private ready = false;
   private inputSequence = 0;
   private outputSequence = 0;
+  private transcriptSequence = 0;
   private pendingFrames = 0;
   private input = Promise.resolve();
   private output = Promise.resolve();
@@ -42,6 +44,8 @@ class LiveVoiceSession {
   constructor(
     private readonly onState: (state: State) => void,
     private readonly onEnd: (message: string) => void,
+    private readonly onTranscript: (entry: Transcript) => void = () => {},
+    private readonly onCaptionsUnavailable: () => void = () => {},
   ) {}
 
   async start() {
@@ -97,7 +101,7 @@ class LiveVoiceSession {
           }).catch(() => this.stop('Не вдалося відтворити голосову відповідь.'));
           return;
         }
-        const { type, nonce } = JSON.parse(data);
+        const { type, nonce, frame } = JSON.parse(data);
         switch (type) {
           case 'Challenge': {
             const { ct, secret } = encapsulate(keys.kemPk);
@@ -117,6 +121,23 @@ class LiveVoiceSession {
             break;
           case 'AgentThinking':
             this.onState('thinking');
+            break;
+          case 'Transcript': {
+            const sequence = this.transcriptSequence++;
+            this.output = this.output.then(async () => {
+              if (this.closed || !this.key || typeof frame !== 'string') return;
+              const encrypted = new Uint8Array(b64.dec(frame));
+              const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frameIv(3, sequence) }, this.key, encrypted);
+              if (this.closed) return;
+              const entry: Transcript = JSON.parse(new TextDecoder().decode(plain));
+              if ((entry.role === 'user' || entry.role === 'assistant') && typeof entry.content === 'string') {
+                this.onTranscript(entry);
+              }
+            }).catch(() => this.onCaptionsUnavailable());
+            break;
+          }
+          case 'CaptionsUnavailable':
+            this.onCaptionsUnavailable();
             break;
           case 'UserStartedSpeaking':
             this.clearPlayback();
@@ -224,55 +245,108 @@ class LiveVoiceSession {
 }
 
 export function initLiveVoice() {
-  const panel = document.querySelector<HTMLElement>('#live-voice')!;
+  const panel = document.querySelector<HTMLDialogElement>('#live-voice')!;
   const toggle = document.querySelector<HTMLButtonElement>('#live-voice-toggle')!;
   const start = document.querySelector<HTMLButtonElement>('#live-voice-start')!;
+  const close = document.querySelector<HTMLButtonElement>('#live-voice-close')!;
   const mute = document.querySelector<HTMLButtonElement>('#live-voice-mute')!;
   const stop = document.querySelector<HTMLButtonElement>('#live-voice-stop')!;
   const status = document.querySelector<HTMLElement>('#live-voice-status')!;
+  const scroll = document.querySelector<HTMLElement>('#live-voice-scroll')!;
+  const turns = document.querySelector<HTMLOListElement>('#live-voice-turns')!;
+  const empty = document.querySelector<HTMLElement>('#live-voice-empty')!;
+  const draft = document.querySelector<HTMLElement>('#live-voice-draft')!;
+  const interim = document.querySelector<HTMLElement>('#live-voice-interim')!;
+  const captions = document.querySelector<HTMLElement>('#live-voice-captions')!;
   let session: LiveVoiceSession | undefined;
   let state: State = 'connecting';
+  let pendingDivider = false;
 
   function showStatus() {
     const text = states[state] + (session?.muted ? ' · Мікрофон вимкнено' : '');
     if (status.textContent !== text) status.textContent = text;
     mute.disabled = state === 'connecting';
+    panel.dataset.state = state;
+    panel.toggleAttribute('data-muted', session?.muted === true);
+    const label = session?.muted ? 'Увімкнути мікрофон' : 'Вимкнути мікрофон';
+    mute.querySelector('span')!.textContent = label;
+    // Keep the accessible toggle name stable while its visible label offers the next action.
+    mute.setAttribute('aria-label', 'Вимкнути мікрофон');
   }
 
-  function closePanel() {
-    session?.stop();
-    status.textContent = '';
-    panel.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
+  function showTranscript(entry: Transcript) {
+    const follow = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 72;
+    empty.hidden = true;
+    if (!entry.final) {
+      interim.textContent = entry.content;
+      draft.hidden = false;
+    } else {
+      if (pendingDivider) {
+        const divider = document.createElement('li');
+        divider.className = 'voice-divider';
+        divider.textContent = 'Нова сесія';
+        turns.append(divider);
+        pendingDivider = false;
+      }
+      if (entry.role === 'user') {
+        draft.hidden = true;
+        interim.textContent = '';
+      }
+      const turn = document.createElement('li');
+      turn.className = 'voice-turn voice-turn-' + entry.role;
+      const speaker = document.createElement('span');
+      speaker.textContent = entry.role === 'user' ? 'Ви' : 'Polytech AI';
+      const text = document.createElement('p');
+      text.textContent = entry.content;
+      turn.append(speaker, text);
+      turns.append(turn);
+    }
+    if (follow) scroll.scrollTop = scroll.scrollHeight;
   }
 
-  toggle.addEventListener('click', () => {
-    if (!panel.hidden) return closePanel();
-    panel.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-    start.focus();
-  });
-  start.addEventListener('click', () => {
+  function startConversation() {
     if (session) return;
+    pendingDivider = turns.children.length > 0;
+    captions.hidden = true;
     state = 'connecting';
     session = new LiveVoiceSession((next) => {
       state = next;
       showStatus();
     }, (message) => {
       session = undefined;
+      if (interim.textContent) {
+        // Keep what arrived before ending, even if Deepgram never finalized the turn.
+        showTranscript({ role: 'user', final: true, content: interim.textContent });
+      }
       status.textContent = message;
+      delete panel.dataset.state;
+      panel.removeAttribute('data-muted');
       const wasFocused = panel.contains(document.activeElement);
       start.hidden = false;
       mute.hidden = stop.hidden = true;
       mute.setAttribute('aria-pressed', 'false');
       if (wasFocused) start.focus();
-    });
+    }, showTranscript, () => { captions.hidden = false; });
     start.hidden = true;
     mute.hidden = stop.hidden = false;
     showStatus();
     stop.focus();
     void session.start();
+  }
+
+  toggle.addEventListener('click', () => {
+    if (panel.open) return;
+    panel.showModal();
+    toggle.setAttribute('aria-expanded', 'true');
+    if (!turns.children.length && !status.textContent) startConversation();
+    else scroll.focus();
+  });
+  start.addEventListener('click', startConversation);
+  close.addEventListener('click', () => panel.close());
+  panel.addEventListener('close', () => {
+    session?.stop();
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus();
   });
   mute.addEventListener('click', () => {
     if (!session) return;
@@ -281,9 +355,6 @@ export function initLiveVoice() {
     showStatus();
   });
   stop.addEventListener('click', () => session?.stop());
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) closePanel();
-  });
   window.addEventListener('pagehide', () => session?.stop());
   return () => session?.stop();
 }

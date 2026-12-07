@@ -95,6 +95,10 @@ Hono Worker. Worker відкриває WebSocket до Deepgram, а запити 
 пошуком у базі знань і правилами безпеки. Deepgram отримує короткочасний
 підписаний доступ лише до маршруту Think.
 
+Вікно розмови показує проміжне розпізнавання мовлення та завершені репліки
+обох сторін. Проміжні субтитри надходять через окремий потік Deepgram Nova-3.
+Після завершення сесії текст можна перечитати у тій самій вкладці.
+
 1. Скопіюйте `website/cloudflare/worker/.dev.vars.example` у
    `website/cloudflare/worker/.dev.vars`. У ньому задайте `DEEPGRAM_API_KEY`,
    `DEEPGRAM_THINK_URL` та, за потреби, `DEEPGRAM_TTS_MODEL`. За замовчуванням

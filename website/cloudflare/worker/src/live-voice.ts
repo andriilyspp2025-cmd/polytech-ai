@@ -5,6 +5,10 @@ const SAMPLE_RATE = 24000;
 const SESSION_MS = 15 * 60_000;
 const MAX_PCM_BYTES = SAMPLE_RATE * 2 / 10;
 const AGENT_URL = 'https://agent.deepgram.com/v1/agent/converse';
+const CAPTIONS_URL = 'https://api.deepgram.com/v1/listen?' + new URLSearchParams({
+  model: 'nova-3', language: 'uk', encoding: 'linear16',
+  sample_rate: String(SAMPLE_RATE), interim_results: 'true', mip_opt_out: 'true',
+});
 export const VOICE_INSTRUCTIONS =
   'Ти спілкуєшся голосом у реальному часі. Відповідай коротко, природно, розмовною українською, без маркдауну, списків, емодзі та спецсимволів. ' +
   'Пиши числа і дати словами. Називай джерела словами й не зачитуй вебадреси. Ці правила формату мають перевагу над правилами оформлення текстового чату.';
@@ -83,17 +87,32 @@ export function openLiveVoice(
   const payload = [sessionHash, expiry, challenge].join('.');
   const ticket = payload + '.' + signTicket(voice.apiKey, payload).toString('hex');
   const controller = new AbortController();
+  const captionController = new AbortController();
   let upstream: WebSocket | undefined;
+  let captions: WebSocket | undefined;
   let key: Buffer | undefined;
   let inputSequence = 0;
   let outputSequence = 0;
+  let transcriptSequence = 0;
   let started = false;
   let ready = false;
   let closed = false;
   let lastAudio = 0;
+  let captionBuffer: Buffer[] | undefined = [];
+  let captionPrefix = '';
+  let captionTurn = true;
+  let captionFailed = false;
 
   function notify(type: string) {
     if (proxy.readyState === WebSocket.OPEN) proxy.send(JSON.stringify({ type }));
+  }
+
+  function sendTranscript(role: 'user' | 'assistant', content: string, final: boolean) {
+    if (!key || closed || proxy.readyState !== WebSocket.OPEN) return;
+    const cipher = createCipheriv('aes-256-gcm', key, frameIv(3, transcriptSequence++));
+    const message = JSON.stringify({ role, content: content.slice(0, 6000), final });
+    const frame = Buffer.concat([cipher.update(message, 'utf8'), cipher.final(), cipher.getAuthTag()]);
+    proxy.send(JSON.stringify({ type: 'Transcript', frame: frame.toString('base64') }));
   }
 
   function finish(code: number, error?: string) {
@@ -105,16 +124,77 @@ export function openLiveVoice(
     if (error) notify(error);
     if (proxy.readyState === WebSocket.OPEN) proxy.close(code);
     if (upstream?.readyState === WebSocket.OPEN) upstream.close(1000);
+    if (captions?.readyState === WebSocket.OPEN) captions.close(1000);
+    if (!captions) captionController.abort();
+    captionBuffer = undefined;
     if (!upstream) controller.abort();
   }
 
   const connectTimer = setTimeout(() => finish(1011, 'Error'), 15_000);
   const sessionTimer = setTimeout(() => finish(1000, 'SessionExpired'), SESSION_MS);
   const keepAlive = setInterval(() => {
-    if (ready && upstream?.readyState === WebSocket.OPEN && Date.now() - lastAudio >= 4000) {
-      upstream.send(JSON.stringify({ type: 'KeepAlive' }));
-    }
+    if (!ready || Date.now() - lastAudio < 4000) return;
+    const keep = JSON.stringify({ type: 'KeepAlive' });
+    if (upstream?.readyState === WebSocket.OPEN) upstream.send(keep);
+    sendToCaptions(keep);
   }, 5000);
+
+  function disableCaptions() {
+    if (closed || captionFailed) return;
+    captionFailed = true;
+    captionBuffer = undefined;
+    if (captions?.readyState === WebSocket.OPEN) captions.close(1000);
+    notify('CaptionsUnavailable');
+  }
+
+  function sendToCaptions(data: string | Buffer) {
+    if (captions?.readyState !== WebSocket.OPEN) return;
+    try {
+      captions.send(data);
+    } catch {
+      disableCaptions();
+    }
+  }
+
+  async function connectCaptions() {
+    const timeout = setTimeout(() => captionController.abort(), 10_000);
+    try {
+      const response = await fetch(CAPTIONS_URL, {
+        headers: { Upgrade: 'websocket', Authorization: 'Token ' + voice.apiKey },
+        redirect: 'manual',
+        signal: captionController.signal,
+      });
+      captions = response.webSocket ?? undefined;
+      if (!captions) {
+        await response.body?.cancel();
+        disableCaptions();
+        return;
+      }
+      captions.accept();
+      if (closed) {
+        captions.close(1000);
+        return;
+      }
+      captions.addEventListener('close', disableCaptions);
+      captions.addEventListener('error', disableCaptions);
+      captions.addEventListener('message', ({ data }) => {
+        if (typeof data !== 'string' || closed || !captionTurn) return;
+        let result;
+        try { result = JSON.parse(data); } catch { return; }
+        const text = result.channel?.alternatives?.[0]?.transcript;
+        if (result.type !== 'Results' || typeof text !== 'string' || !text.trim()) return;
+        const combined = (captionPrefix + ' ' + text.trim()).trim().slice(-6000);
+        if (result.is_final) captionPrefix = combined;
+        sendTranscript('user', combined, false);
+      });
+      for (const frame of captionBuffer || []) sendToCaptions(frame);
+      captionBuffer = undefined;
+    } catch {
+      disableCaptions();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 
   async function connect() {
     const response = await fetch(AGENT_URL, {
@@ -144,7 +224,7 @@ export function openLiveVoice(
           proxy.send(Buffer.concat([cipher.update(Buffer.from(data)), cipher.final(), cipher.getAuthTag()]));
           return;
         }
-        const { type, role } = JSON.parse(data);
+        const { type, role, content } = JSON.parse(data);
         switch (type) {
           case 'Welcome':
             upstream!.send(JSON.stringify(deepgramSettings(voice, prompt, ticket)));
@@ -157,9 +237,19 @@ export function openLiveVoice(
             break;
           case 'ConversationText':
             // Deepgram can omit AgentThinking for custom Think providers.
-            if (role === 'user') notify('AgentThinking');
+            if (role === 'user') {
+              captionTurn = false;
+              captionPrefix = '';
+              notify('AgentThinking');
+            }
+            if ((role === 'user' || role === 'assistant') && typeof content === 'string' && content.trim()) {
+              sendTranscript(role, content.trim(), true);
+            }
             break;
           case 'UserStartedSpeaking':
+            captionTurn = true;
+            notify(type);
+            break;
           case 'AgentThinking':
           case 'AgentAudioDone':
             notify(type);
@@ -190,6 +280,7 @@ export function openLiveVoice(
         started = true;
         key = deriveKeyV2(token, kemDecapsulate(keys.kemSk, start.kem), unb64(start.kem), 'polytech-ai/live-voice/v1/' + challenge);
         void connect().catch(() => finish(1011, 'Error'));
+        void connectCaptions();
         return;
       }
       if (!ready || !key || upstream?.readyState !== WebSocket.OPEN ||
@@ -201,7 +292,10 @@ export function openLiveVoice(
       const frame = Buffer.from(data);
       const decipher = createDecipheriv('aes-256-gcm', key, frameIv(1, inputSequence++));
       decipher.setAuthTag(frame.subarray(-16));
-      upstream.send(Buffer.concat([decipher.update(frame.subarray(0, -16)), decipher.final()]));
+      const pcm = Buffer.concat([decipher.update(frame.subarray(0, -16)), decipher.final()]);
+      upstream.send(pcm);
+      if (captions?.readyState === WebSocket.OPEN) sendToCaptions(pcm);
+      else if (captionBuffer && captionBuffer.length < 50) captionBuffer.push(pcm);
       lastAudio = Date.now();
     } catch {
       finish(1008, 'Error');
