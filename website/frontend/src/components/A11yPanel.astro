@@ -59,6 +59,11 @@
   </div>
 
   <div class="a11y-row">
+    <label for="pf-slow">Повільне озвучування (0,7×, черепаха)</label>
+    <button type="button" role="switch" aria-checked="false" id="pf-slow" class="switch"></button>
+  </div>
+
+  <div class="a11y-row">
     <label for="pf-nohint">Анонімізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
     <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
   </div>
@@ -86,13 +91,14 @@
       sw('pf-ruler', prefs.ruler);
       sw('pf-simplify', prefs.simplify);
       sw('pf-highlight', prefs.highlight);
+      sw('pf-slow', prefs.slowAudio);
       sw('pf-nohint', prefs.noHint);
       panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
         const on = b.dataset.size ? Number(b.dataset.size) === prefs!.fontSizePct : b.dataset.pal === prefs!.palette;
         b.classList.toggle('sel', on);
         b.setAttribute('aria-pressed', String(on));
       });
-      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint || prefs.palette !== 'default' || prefs.highlight));
+      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint || prefs.palette !== 'default' || prefs.highlight || prefs.slowAudio));
     };
     const commit = async () => { if (prefs) { await savePrefs(prefs); sync(); } };
 
@@ -124,6 +130,7 @@
     bindSwitch('pf-ruler', (p) => p.ruler, (p, v) => { p.ruler = v; });
     bindSwitch('pf-simplify', (p) => p.simplify, (p, v) => { p.simplify = v; });
     bindSwitch('pf-highlight', (p) => p.highlight, (p, v) => { p.highlight = v; });
+    bindSwitch('pf-slow', (p) => p.slowAudio, (p, v) => { p.slowAudio = v; });
     bindSwitch('pf-nohint', (p) => p.noHint, (p, v) => { p.noHint = v; });
     panel.querySelectorAll<HTMLButtonElement>('.seg button[data-pal]').forEach((b) => {
       b.addEventListener('click', async () => {
