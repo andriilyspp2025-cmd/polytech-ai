@@ -130,7 +130,7 @@ nav.top a { color: var(--muted); text-decoration: none; font-weight: 600; font-s
 nav.top a:hover { color: var(--ink); background: var(--ai-bubble); }
 nav.top a.btn, nav.top a.btn:hover { color: var(--navy-ink); background: var(--navy); }
 nav.top .font-toggle { border: 1px solid var(--border); background: transparent; color: var(--muted); font-weight: 700; font-size: 0.844rem; padding: 0; min-width: 44px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-sm); cursor: pointer; font-family: inherit; line-height: 1.3; box-sizing: border-box; }
-nav.top .font-toggle:hover { color: var(--ink); background: var(--ai-bubble); }
+nav.top .font-toggle:hover { color: var(--accent); background: var(--ai-bubble); }
 nav.top .font-toggle[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
 @media (prefers-color-scheme: dark) { nav.top .font-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
 
@@ -230,7 +230,7 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
   color: var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 0.844rem; font-family: inherit; cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.chip:hover { border-color: var(--navy); color: var(--navy); }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* typing dots (the only ambient motion) */
 .typing-dots { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 28px; padding: 6px 0; opacity: 0; transition: opacity .15s; }
@@ -286,7 +286,7 @@ footer.site nav { display: flex; gap: 16px; }
 
 /* voice input button */
 .rec { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; flex: none; }
-.rec:hover { color: var(--navy); border-color: var(--navy); }
+.rec:hover { color: var(--accent); border-color: var(--accent); }
 .rec.recording { color: #fff; background: #c0392b; border-color: #c0392b; animation: pulse 1.2s infinite; }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,.5); } 50% { box-shadow: 0 0 0 7px rgba(192,57,43,0); } }
 
@@ -309,7 +309,7 @@ footer.site nav { display: flex; gap: 16px; }
   cursor: pointer; place-items: center; box-shadow: var(--shadow-composer);
 }
 .to-bottom.show { display: grid; }
-.to-bottom:hover { border-color: var(--navy); color: var(--navy); }
+.to-bottom:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------- mobile: keep cards/composer clear of the Safari toolbar ---------- */
 @media (max-width: 480px) {
@@ -335,6 +335,12 @@ footer.site nav { display: flex; gap: 16px; }
 }
 
 /* ---------- message action buttons ---------- */
+.act { position: relative; }
+.act:hover::after, .act:focus-visible::after, .act:active::after {
+  content: attr(title); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); font-size: 0.72rem; line-height: 1.3; padding: 4px 8px;
+  border-radius: 6px; white-space: nowrap; pointer-events: none; z-index: 60;
+}
 .msg-actions { display: flex; gap: 4px; margin-top: 8px; opacity: .55; transition: opacity .15s; }
 .msg.ai:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
 @media (hover: none) { .msg-actions { opacity: 1; } }
