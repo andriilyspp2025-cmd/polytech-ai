@@ -144,7 +144,7 @@ export function openLiveVoice(
           proxy.send(Buffer.concat([cipher.update(Buffer.from(data)), cipher.final(), cipher.getAuthTag()]));
           return;
         }
-        const { type } = JSON.parse(data);
+        const { type, role } = JSON.parse(data);
         switch (type) {
           case 'Welcome':
             upstream!.send(JSON.stringify(deepgramSettings(voice, prompt, ticket)));
@@ -154,6 +154,10 @@ export function openLiveVoice(
             lastAudio = Date.now();
             clearTimeout(connectTimer);
             notify(type);
+            break;
+          case 'ConversationText':
+            // Deepgram can omit AgentThinking for custom Think providers.
+            if (role === 'user') notify('AgentThinking');
             break;
           case 'UserStartedSpeaking':
           case 'AgentThinking':
