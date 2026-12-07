@@ -22,6 +22,7 @@ export interface Prefs {
   simplify: boolean;
   palette: 'default'|'sepia'|'darkhc'|'cool'|'gray';
   highlight: boolean;
+  slowAudio: boolean;
   /** Do not store even the 1-byte pre-paint font hint. */
   noHint: boolean;
 }
@@ -38,7 +39,7 @@ export function defaultPrefs(): Prefs {
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) motion = 'reduced';
   } catch { /* ignore */ }
-  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, palette: 'default', highlight: false, noHint: false };
+  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, palette: 'default', highlight: false, slowAudio: false, noHint: false };
 }
 
 async function getKey(): Promise<CryptoKey | null> {
