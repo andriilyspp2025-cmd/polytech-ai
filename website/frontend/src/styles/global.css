@@ -260,6 +260,11 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .composer .send:disabled { opacity: .35; cursor: default; }
 
 
+.chat-foot { display: flex; justify-content: center; padding: 10px 0 2px; }
+.linklike { border: 0; background: none; color: var(--muted); font-size: 0.78rem; cursor: pointer; text-decoration: underline; font-family: inherit; padding: 4px 8px; }
+.linklike:hover { color: var(--accent); }
+.linklike.danger-text { color: var(--err-ink); }
+
 /* ---------- footer ---------- */
 footer.site { border-top: 1px solid var(--border); padding: 18px 0; color: var(--muted); font-size: 0.781rem; }
 footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
@@ -329,6 +334,7 @@ footer.site nav { display: flex; gap: 16px; }
   .composer textarea { max-height: 72px; }
   .composer .send, .composer .rec { margin-bottom: 2px; }
   .login-wrap { margin: 20px 10px; padding: 22px; }
+  .panel.prose { margin: 12px; padding: 20px; max-width: none; }
   .prose { margin: 20px auto; padding: 20px; }
   footer.site { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .msg { max-width: 88%; }
