@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { bodyLimit } from 'hono/body-limit';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import BUNDLED_PROMPT from './prompt.gen';
@@ -64,6 +64,7 @@ interface Env extends VoiceEnv {
   /** "false" (prod) never returns the OTP in the response — the code only ever goes out by email. */
   EXPOSE_DEVCODE?: string;
   ENABLE_DEV_LOGIN?: string;
+  DEV_LOGIN_GRANT?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -154,17 +155,31 @@ app.get('/pqc/keys', async (c) => {
 });
 
 app.post('/auth/login', async (c) => {
-  if (c.env.ENABLE_DEV_LOGIN !== 'true') return c.json({ error: 'Email verification required' }, 403);
-  if (!(await rateLimit(c.env, 'login', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
+  const protectedDev = c.env.DEV_LOGIN_GRANT;
+  if (!protectedDev && c.env.ENABLE_DEV_LOGIN !== 'true') return c.json({ error: 'Email verification required' }, 403);
+  if (!c.env.KV) return c.json({ error: 'Session storage unavailable' }, 503);
   const body = await c.req.json().catch(() => ({}));
-  const email = String(body.email || '').trim().toLowerCase();
+  let email = String(body?.email || '').trim().toLowerCase();
+  let ttlSec = 3600;
+  if (protectedDev) {
+    const match = /^(\d{13})\.([a-f0-9]{64})$/.exec(protectedDev);
+    const grant = body?.grant;
+    const remaining = match ? Math.floor((Number(match[1]) - Date.now()) / 1000) : 0;
+    if (!match || remaining < 60 || typeof grant !== 'string' || !/^[a-f0-9]{48}$/.test(grant) ||
+        !timingSafeEqual(Buffer.from(match[2], 'hex'), Buffer.from(sha256(grant), 'hex'))) {
+      return c.json({ error: 'Тестове посилання недійсне або прострочене.' }, 403);
+    }
+    email = 'voice-test+' + randomBytes(6).toString('hex') + '@lpnu.ua';
+    ttlSec = Math.min(ttlSec, remaining);
+  }
+  if (!(await rateLimit(c.env, 'login', 10, 60))) return c.json({ error: 'Too many requests' }, 429);
   const m = EMAIL_RE.exec(email);
   if (!m || !allowedDomains(c.env).includes(m[1])) {
     return c.json({ error: `Access restricted: only accounts @${allowedDomains(c.env).join(' , @')} are allowed` }, 401);
   }
   const token = randomBytes(32).toString('base64url');
-  if (c.env.KV) await c.env.KV.put(`sess:${sha256(token)}`, email, { expirationTtl: 3600 });
-  return c.json({ sessionToken: token, email, ttlSec: 3600 });
+  await c.env.KV.put(`sess:${sha256(token)}`, email, { expirationTtl: ttlSec });
+  return c.json({ sessionToken: token, email, ttlSec });
 });
 
 /** Deliver the OTP by real email: generic webhook (MAIL_WEBHOOK_URL, optional Bearer

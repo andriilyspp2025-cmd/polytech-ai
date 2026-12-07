@@ -36,7 +36,14 @@ const error = Astro.url.searchParams.get('error');
 
     const invite = new URLSearchParams(location.hash.slice(1));
     const testCode = invite.get('voice-test');
-    if (testCode) {
+    const grant = invite.get('dev-access');
+    if (grant) {
+      history.replaceState(null, '', location.pathname + location.search);
+      show(infoEl, 'Вхід до тестового чату…');
+      void openTestSession(grant)
+        .catch(() => show(errEl, 'Не вдалося відкрити тестовий чат.'))
+        .finally(() => { infoEl.style.display = 'none'; });
+    } else if (testCode) {
       history.replaceState(null, '', location.pathname + location.search);
       show(infoEl, 'Перевіряємо одноразове запрошення…');
       void verify(invite.get('email') || '', testCode)
@@ -44,6 +51,21 @@ const error = Astro.url.searchParams.get('error');
         .finally(() => { infoEl.style.display = 'none'; });
     } else {
       fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) location.replace('/chat'); }).catch(() => {});
+    }
+
+    async function openTestSession(grant: string) {
+      const session = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant }),
+      });
+      const data = await session.json().catch(() => ({}));
+      if (session.ok && data.ok && data.token) {
+        sessionStorage.setItem('polytech_token', data.token);
+        location.replace('/chat');
+      } else {
+        show(errEl, data.error || 'Тестове посилання не спрацювало.');
+      }
     }
 
     emailForm?.addEventListener('submit', async (e) => {

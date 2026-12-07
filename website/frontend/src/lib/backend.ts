@@ -16,11 +16,11 @@ function apiFetch(fetcher: any, path: string, init?: any): Promise<Response> {
   return fetch(`${BACKEND_URL}${path}`, init);
 }
 
-export async function backendLogin(email: string, fetcher?: any) {
+export async function backendLogin(email: string, fetcher?: any, grant?: string) {
   const res = await apiFetch(fetcher, '/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(grant ? { grant } : { email }),
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
