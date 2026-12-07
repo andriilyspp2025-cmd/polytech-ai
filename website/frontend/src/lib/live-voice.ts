@@ -35,8 +35,7 @@ class LiveVoiceSession {
   private readonly playing = new Set<AudioBufferSourceNode>();
   private nextStart = 0;
   private generation = 0;
-  private audioDone = false;
-  private acceptAudio = true;
+  private playbackIdleTimer?: number;
   private muteRevision = 0;
   muted = false;
 
@@ -92,7 +91,7 @@ class LiveVoiceSession {
           const generation = this.generation;
           const sequence = this.outputSequence++;
           this.output = this.output.then(async () => {
-            if (this.closed || !this.key || !this.acceptAudio || this.generation !== generation) return;
+            if (this.closed || !this.key || this.generation !== generation) return;
             const pcm = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frameIv(2, sequence) }, this.key, data);
             if (!this.closed && this.generation === generation) this.playAudio(pcm);
           }).catch(() => this.stop('Не вдалося відтворити голосову відповідь.'));
@@ -117,12 +116,9 @@ class LiveVoiceSession {
             this.onState('listening');
             break;
           case 'AgentThinking':
-            this.acceptAudio = true;
-            this.audioDone = false;
             this.onState('thinking');
             break;
           case 'UserStartedSpeaking':
-            this.acceptAudio = false;
             this.clearPlayback();
             this.onState('listening');
             break;
@@ -130,8 +126,10 @@ class LiveVoiceSession {
             const generation = this.generation;
             this.output = this.output.then(() => {
               if (this.closed || generation !== this.generation) return;
-              this.audioDone = true;
-              if (!this.playing.size) this.onState('listening');
+              if (!this.playing.size) {
+                clearTimeout(this.playbackIdleTimer);
+                this.onState('listening');
+              }
             });
             break;
           }
@@ -176,6 +174,7 @@ class LiveVoiceSession {
 
   private playAudio(pcm: ArrayBuffer) {
     const context = this.context!;
+    clearTimeout(this.playbackIdleTimer);
     const samples = new DataView(pcm);
     const length = Math.floor(samples.byteLength / 2);
     if (!length) return;
@@ -188,7 +187,9 @@ class LiveVoiceSession {
     this.playing.add(source);
     source.onended = () => {
       source.disconnect();
-      if (this.playing.delete(source) && this.audioDone && !this.playing.size) this.onState('listening');
+      if (this.playing.delete(source) && !this.playing.size) {
+        this.playbackIdleTimer = window.setTimeout(() => this.onState('listening'), 160);
+      }
     };
     const start = this.nextStart > context.currentTime ? this.nextStart : context.currentTime + 0.05;
     source.start(start);
@@ -198,7 +199,7 @@ class LiveVoiceSession {
 
   private clearPlayback() {
     this.generation++;
-    this.audioDone = false;
+    clearTimeout(this.playbackIdleTimer);
     for (const source of this.playing) {
       source.onended = null;
       source.stop();
