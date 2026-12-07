@@ -10,6 +10,8 @@ const states = {
 };
 type State = keyof typeof states;
 type Transcript = { role: 'user' | 'assistant'; content: string; final: boolean };
+export type VoiceChatTurn = { question: string; answer: string; terminated?: boolean };
+type TurnNotice = ({ state: 'pending' | 'failed' } | (VoiceChatTurn & { state: 'complete' })) & { id: string };
 
 function frameIv(direction: number, sequence: number) {
   const iv = new DataView(new ArrayBuffer(12));
@@ -38,6 +40,10 @@ class LiveVoiceSession {
   private nextStart = 0;
   private generation = 0;
   private playbackIdleTimer?: number;
+  private finishTimer?: number;
+  private pendingTurns = new Set<string>();
+  private completedTurns = new Set<string>();
+  private finishing = false;
   private muteRevision = 0;
   muted = false;
 
@@ -46,6 +52,7 @@ class LiveVoiceSession {
     private readonly onEnd: (message: string) => void,
     private readonly onTranscript: (entry: Transcript) => void = () => {},
     private readonly onCaptionsUnavailable: () => void = () => {},
+    private readonly onChatTurn: (turn: VoiceChatTurn) => void = () => {},
   ) {}
 
   async start() {
@@ -95,9 +102,9 @@ class LiveVoiceSession {
           const generation = this.generation;
           const sequence = this.outputSequence++;
           this.output = this.output.then(async () => {
-            if (this.closed || !this.key || this.generation !== generation) return;
+            if (this.closed || this.finishing || !this.key || this.generation !== generation) return;
             const pcm = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frameIv(2, sequence) }, this.key, data);
-            if (!this.closed && this.generation === generation) this.playAudio(pcm);
+            if (!this.closed && !this.finishing && this.generation === generation) this.playAudio(pcm);
           }).catch(() => this.stop('Не вдалося відтворити голосову відповідь.'));
           return;
         }
@@ -109,7 +116,7 @@ class LiveVoiceSession {
               .then((key) => {
                 if (this.closed) return;
                 this.key = key;
-                socket.send(JSON.stringify({ type: 'Start', kem: ct }));
+                socket.send(JSON.stringify({ type: 'Start', kem: ct, chatTurns: true }));
               }).catch(() => this.stop('Не вдалося встановити захищене з’єднання.'));
             break;
           }
@@ -122,16 +129,19 @@ class LiveVoiceSession {
           case 'AgentThinking':
             this.onState('thinking');
             break;
-          case 'Transcript': {
+          case 'Transcript':
+          case 'ChatTurn': {
             const sequence = this.transcriptSequence++;
             this.output = this.output.then(async () => {
               if (this.closed || !this.key || typeof frame !== 'string') return;
               const encrypted = new Uint8Array(b64.dec(frame));
               const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frameIv(3, sequence) }, this.key, encrypted);
               if (this.closed) return;
-              const entry: Transcript = JSON.parse(new TextDecoder().decode(plain));
-              if ((entry.role === 'user' || entry.role === 'assistant') && typeof entry.content === 'string') {
-                this.onTranscript(entry);
+              const entry = JSON.parse(new TextDecoder().decode(plain));
+              if (type === 'ChatTurn') {
+                this.acceptTurn(entry);
+              } else if ((entry.role === 'user' || entry.role === 'assistant') && typeof entry.content === 'string') {
+                this.onTranscript(entry as Transcript);
               }
             }).catch(() => this.onCaptionsUnavailable());
             break;
@@ -230,21 +240,59 @@ class LiveVoiceSession {
     this.nextStart = 0;
   }
 
-  stop(message = 'Голосову сесію завершено.') {
-    if (this.closed) return;
-    this.closed = true;
-    clearTimeout(this.timer);
+  private acceptTurn(notice: TurnNotice) {
+    if (typeof notice.id !== 'string' || this.completedTurns.has(notice.id)) return;
+    if (notice.state === 'pending') {
+      this.pendingTurns.add(notice.id);
+    } else {
+      this.pendingTurns.delete(notice.id);
+      if (notice.state === 'complete' && typeof notice.question === 'string' && typeof notice.answer === 'string') {
+        this.completedTurns.add(notice.id);
+        this.onChatTurn(notice);
+      }
+    }
+    if (this.finishing) this.waitForTurns();
+  }
+
+  private waitForTurns() {
+    clearTimeout(this.finishTimer);
+    this.finishTimer = window.setTimeout(() => {
+      this.stop(this.pendingTurns.size ? 'Не вдалося дочекатися повної відповіді.' : undefined);
+    }, this.pendingTurns.size ? 90_000 : 5000);
+  }
+
+  private releaseMedia() {
+    this.muteRevision++;
     this.clearPlayback();
-    this.socket?.close();
     this.stream?.getTracks().forEach((track) => track.stop());
     this.microphone?.disconnect();
     this.capture?.port.close();
     void this.context?.close().catch(() => {});
+    this.stream = this.microphone = this.capture = this.context = undefined;
+  }
+
+  finish() {
+    if (this.closed || this.finishing) return;
+    if (!this.ready || this.socket?.readyState !== WebSocket.OPEN) return this.stop();
+    this.finishing = true;
+    this.ready = false;
+    this.releaseMedia();
+    this.socket.send(JSON.stringify({ type: 'Finish' }));
+    this.waitForTurns();
+  }
+
+  stop(message = 'Голосову сесію завершено.') {
+    if (this.closed) return;
+    this.closed = true;
+    clearTimeout(this.timer);
+    clearTimeout(this.finishTimer);
+    this.releaseMedia();
+    this.socket?.close();
     this.onEnd(message);
   }
 }
 
-export function initLiveVoice() {
+export function initLiveVoice(onChatTurn: (turn: VoiceChatTurn) => void) {
   const panel = document.querySelector<HTMLDialogElement>('#live-voice')!;
   const toggle = document.querySelector<HTMLButtonElement>('#live-voice-toggle')!;
   const start = document.querySelector<HTMLButtonElement>('#live-voice-start')!;
@@ -258,9 +306,11 @@ export function initLiveVoice() {
   const draft = document.querySelector<HTMLElement>('#live-voice-draft')!;
   const interim = document.querySelector<HTMLElement>('#live-voice-interim')!;
   const captions = document.querySelector<HTMLElement>('#live-voice-captions')!;
+  const chatStatus = document.querySelector<HTMLElement>('#live-voice-chat-status')!;
   let session: LiveVoiceSession | undefined;
   let state: State = 'connecting';
   let pendingDivider = false;
+  let finishing = false;
 
   function showStatus() {
     const text = states[state] + (session?.muted ? ' · Мікрофон вимкнено' : '');
@@ -308,12 +358,20 @@ export function initLiveVoice() {
     if (session) return;
     pendingDivider = turns.children.length > 0;
     captions.hidden = true;
+    chatStatus.hidden = true;
+    finishing = false;
     state = 'connecting';
     session = new LiveVoiceSession((next) => {
+      if (finishing) return;
       state = next;
       showStatus();
     }, (message) => {
+      if (finishing) {
+        chatStatus.hidden = message === 'Голосову сесію завершено.';
+        chatStatus.textContent = chatStatus.hidden ? '' : message;
+      }
       session = undefined;
+      finishing = false;
       if (interim.textContent) {
         // Keep what arrived before ending, even if Deepgram never finalized the turn.
         showTranscript({ role: 'user', final: true, content: interim.textContent });
@@ -326,7 +384,7 @@ export function initLiveVoice() {
       mute.hidden = stop.hidden = true;
       mute.setAttribute('aria-pressed', 'false');
       if (wasFocused) start.focus();
-    }, showTranscript, () => { captions.hidden = false; });
+    }, showTranscript, () => { captions.hidden = false; }, onChatTurn);
     start.hidden = true;
     mute.hidden = stop.hidden = false;
     showStatus();
@@ -342,9 +400,20 @@ export function initLiveVoice() {
     else scroll.focus();
   });
   start.addEventListener('click', startConversation);
+  function finishConversation() {
+    if (!session || finishing) return;
+    finishing = true;
+    status.textContent = 'Завершую розмову. Повна відповідь з’явиться в чаті.';
+    chatStatus.textContent = status.textContent;
+    chatStatus.hidden = false;
+    delete panel.dataset.state;
+    mute.hidden = stop.hidden = true;
+    if (panel.open) close.focus();
+    session.finish();
+  }
   close.addEventListener('click', () => panel.close());
   panel.addEventListener('close', () => {
-    session?.stop();
+    finishConversation();
     toggle.setAttribute('aria-expanded', 'false');
     toggle.focus();
   });
@@ -354,7 +423,7 @@ export function initLiveVoice() {
     mute.setAttribute('aria-pressed', String(session.muted));
     showStatus();
   });
-  stop.addEventListener('click', () => session?.stop());
+  stop.addEventListener('click', finishConversation);
   window.addEventListener('pagehide', () => session?.stop());
   return () => session?.stop();
 }
