@@ -150,6 +150,7 @@ export const prerender = false;
       input.style.height = 'auto';
       input.style.height = Math.min(input.scrollHeight, 96) + 'px';
       syncSend();
+    });
 
     // scroll-to-bottom arrow when deep in the chat
     const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
@@ -159,7 +160,6 @@ export const prerender = false;
     };
     messages.addEventListener('scroll', syncToBottom, { passive: true });
     toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
-    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
     });
