@@ -210,3 +210,10 @@
 @media (max-width: 720px) {
   .editorial-masthead strong { font-size: .85rem; }
 }
+
+#chat-workspace .composer-wrap {
+  background: var(--paper);
+  padding-top: .25rem;
+  padding-bottom: .15rem;
+}
+#chat-workspace .attach-chip { background: var(--paper); }
