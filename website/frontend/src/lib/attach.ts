@@ -110,8 +110,7 @@ async function extractPdfText(f: File): Promise<string | string> {
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
     const data = new Uint8Array(await f.arrayBuffer());
     // pdfjs-dist v6: PDFDocumentProxy has NO .destroy() — teardown lives on
-    // the loading task. Calling doc.destroy() threw on every PDF and the
-    // catch below discarded already-extracted text as a hard error.
+    // the loading task, and it must never discard already-extracted text.
     task = pdfjs.getDocument({ data });
     const doc = await task.promise;
     const parts: string[] = [];
@@ -123,8 +122,6 @@ async function extractPdfText(f: File): Promise<string | string> {
       if (parts.join('\n').length > MAX_TEXT_CHARS) break; // stop early — we cap anyway
     }
     const text = parts.join('\n');
-    // teardown is best-effort: never throw away extracted text because the
-    // worker refused to shut down
     try { await task?.destroy?.(); } catch { /* worker already gone */ }
     return text;
   } catch (e: any) {
@@ -139,16 +136,6 @@ export function composeWithAttachment(userText: string, att: Attachment): string
   return (
     `${userText.trim()}\n\n` +
     `[СТУДЕНТ ДОДАВ ФАЙЛ «${att.name}»${note}. Зміст файлу нижче — використовуй його як контекст запиту.]\n` +
-    `<файл ${att.name}>\n${att.text}\n</файл>`
-  );
-}
-
-/** Pinned variant: same sealed envelope, but marked as conversation-scoped so
- *  the model knows the file applies to the whole conversation, not one turn. */
-export function composePinnedAttachment(att: Attachment): string {
-  const note = att.truncated ? ` (обрізано до перших ${MAX_TEXT_CHARS} символів)` : '';
-  return (
-    `\n\n[СТУДЕНТ ДОДАВ ФАЙЛ «${att.name}» — ЗАКРІПЛЕНИЙ ЗА РОЗМОВОЮ${note}. Зміст файлу нижче. Цей файл стосується ВСІЄЇ цієї розмови — використовуй його як контекст і в наступних запитах, поки студент не змінить тему.]\n` +
     `<файл ${att.name}>\n${att.text}\n</файл>`
   );
 }
