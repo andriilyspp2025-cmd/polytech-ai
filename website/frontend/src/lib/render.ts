@@ -44,20 +44,68 @@ function renderTable(rows: string[]): string {
   return html + '</tbody></table></div>';
 }
 
-export function renderSafe(s: string): string {
-  const lines = esc(s).split('\n');
+/** Markdown block parsing over ALREADY-escaped HTML (math spans must be rendered before this). */
+export function renderBlocks(escapedHtml: string): string {
+  const lines = escapedHtml.split('\n');
   const out: string[] = [];
   let para: string[] = [];
-  let list: { tag: 'ul' | 'ol'; items: string[] } | null = null;
+  let list: { tag: 'ul' | 'ol'; items: Array<{ n?: number; text: string }> } | null = null;
   const flushPara = () => {
     if (para.length) { out.push('<p>' + para.map(mdInline).join('<br/>') + '</p>'); para = []; }
   };
   const flushList = () => {
-    if (list) { out.push(`<${list.tag}>` + list.items.map((i) => `<li>${mdInline(i)}</li>`).join('') + `</${list.tag}>`); list = null; }
+    if (list) {
+      // value="N" preserves the model's own numbering — when a numbered list is
+      // interrupted by a continuation paragraph, the next <ol> resumes at the
+      // written number instead of restarting the visual count at 1
+      out.push(
+        `<${list.tag}>` +
+        list.items.map((i) => (list!.tag === 'ol' && i.n ? `<li value="${i.n}">${mdInline(i.text)}</li>` : `<li>${mdInline(i.text)}</li>`)).join('') +
+        `</${list.tag}>`,
+      );
+      list = null;
+    }
   };
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i];
     let m: RegExpMatchArray | null;
+    // fenced code block ```lang ... ``` (input is already escaped, so buf is safe)
+    if (/^\s*```/.test(ln)) {
+      flushPara(); flushList();
+      // ```collapse Заголовок ... ``` → collapsible <details> for long secondary
+      // content (literature lists, extended examples). Content is recursively
+      // block-rendered; nested fences are not supported (the scan stops at the
+      // first closing fence line), which the prompt discourages anyway.
+      const cm = ln.trim().match(/^```\s*collapse\b[\s:—-]*(.*)$/i);
+      // ```timeline — key dates of a schedule answer, one per line:
+      // "період | назва | кому/примітка" → compact date card
+      const tm = ln.trim().match(/^```\s*timeline\b/i);
+      const buf: string[] = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      if (tm) {
+        const items = buf
+          .map((l) => l.split('|').map((c) => c.trim()))
+          .filter((c) => c.length && c[0]);
+        out.push(
+          `<div class="timeline">` +
+          items.map((c) => (
+            `<div class="tl-item"><span class="tl-date">${mdInline(c[0])}</span>` +
+            `<span class="tl-title">${mdInline(c[1] || '')}</span>` +
+            (c[2] ? `<span class="tl-note">${mdInline(c[2])}</span>` : '') +
+            `</div>`
+          )).join('') +
+          `</div>`,
+        );
+      } else if (cm) {
+        const title = mdInline(cm[1].trim()) || 'Додатково';
+        out.push(`<details class="collapse"><summary>${title}</summary><div class="collapse-body">${renderBlocks(buf.join('\n'))}</div></details>`);
+      } else {
+        const lang = esc(ln.trim().slice(3).trim().replace(/[^a-zA-Z0-9+-]/g, ''));
+        out.push(`<pre class="code-block"><code${lang ? ` class="lang-${lang}"` : ''}>${buf.join('\n')}</code></pre>`);
+      }
+      continue;
+    }
     if (/^\s*(?:---|\*\*\*|___)\s*$/.test(ln)) { flushPara(); flushList(); out.push('<hr/>'); continue; }
     if (/^\s*\|.*\|\s*$/.test(ln)) {
       flushPara(); flushList();
@@ -68,7 +116,7 @@ export function renderSafe(s: string): string {
       if (tbl) out.push(tbl);
       continue;
     }
-    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) {
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) {
       flushPara(); flushList();
       const lvl = Math.min(m[1].length + 2, 6);
       out.push(`<h${lvl}>${mdInline(m[2])}</h${lvl}>`);
@@ -77,13 +125,13 @@ export function renderSafe(s: string): string {
     if ((m = ln.match(/^\s*[-*]\s+(.*)$/))) {
       flushPara();
       if (!list || list.tag !== 'ul') { flushList(); list = { tag: 'ul', items: [] }; }
-      list.items.push(m[1]);
+      list.items.push({ text: m[1] });
       continue;
     }
-    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) {
+    if ((m = ln.match(/^\s*(\d+)[.)]\s+(.*)$/))) {
       flushPara();
       if (!list || list.tag !== 'ol') { flushList(); list = { tag: 'ol', items: [] }; }
-      list.items.push(m[1]);
+      list.items.push({ n: parseInt(m[1], 10), text: m[2] });
       continue;
     }
     flushList();
@@ -97,3 +145,8 @@ export function renderSafe(s: string): string {
 
 /** Back-compat name used by the API route. */
 export const renderAnswer = renderSafe;
+
+/** Escape + block-parse (no math). Kept for callers that handle math separately. */
+export function renderSafe(s: string): string {
+  return renderBlocks(esc(s));
+}

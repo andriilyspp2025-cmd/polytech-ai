@@ -1,13 +1,20 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
+import { streamSSE } from 'hono/streaming';
+import { bodyLimit } from 'hono/body-limit';
 import { createHash, randomBytes } from 'node:crypto';
 import { search, buildContext, detectLang, Hit } from './rag';
 import { deriveKey, encrypt, decrypt, decryptBytes, EncBlob } from './e2e';
 import BUNDLED_PROMPT from './prompt.gen';
 
 import { isDanger, isExamCheat, dangerReply, cheatReply } from './danger';
-import { setWebtoolsKV, webSearch, fetchPage } from './webtools';
+import { setWebtoolsKV, setWebtoolsEnv, webSearch, fetchPage, fetchGrafikSummary, ocrDataUrl } from './webtools';
 import { runChat } from './llm';
+import { titleFromUrl } from './grafik';
+import { sanitizeAnswer } from './filter';
+import { completionResponse, openLiveVoice, voiceConfig, voiceTicketSession, VOICE_INSTRUCTIONS, type VoiceEnv } from './live-voice';
+import { liveTurnsFor, type LiveTurns } from './live-turns';
+export { LiveTurns } from './live-turns';
 import {
   KEM_ALG, loadServerKeys, publicKeysJson, kemDecapsulate, deriveKeyV2,
   canonicalEncBlob, signCanonical, unb64,
@@ -21,7 +28,8 @@ import {
  * - LLM via Workers AI binding (prompts stay in Cloudflare) or MOCK
  */
 
-interface Env {
+interface Env extends VoiceEnv {
+  VOICE_TURNS?: DurableObjectNamespace<LiveTurns>;
   AI?: any;
   KB?: R2Bucket;
   KV?: KVNamespace;
@@ -39,6 +47,8 @@ interface Env {
   WORKERS_AI_MODEL?: string;
   VOXTRAL_MODEL?: string;
   VOXTRAL_LANG?: string;
+  TTS_MODEL?: string;
+  TTS_VOICE?: string;
   E2E_ENFORCE?: string;
   RAG_TOP_K?: string;
   PROMPT_PATH?: string;
@@ -59,7 +69,11 @@ interface Env {
 }
 
 const app = new Hono<{ Bindings: Env }>();
-app.use('*', secureHeaders());
+const securityHeaders = secureHeaders();
+app.use('*', (c, next) =>
+  c.req.path === '/voice/live' && c.req.header('Upgrade')?.toLowerCase() === 'websocket'
+    ? next()
+    : securityHeaders(c, next));
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$/;
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -256,14 +270,73 @@ async function auth(c: any): Promise<string | null> {
   if (!token) return null;
   // fail closed: without the KV binding we cannot verify the session or the
   // denylist, so no token is accepted (a missing binding must never disable auth)
-  if (!c.env.KV) return null;
+  return await sessionActive(c.env, sha256(token)) ? token : null;
+}
+
+async function sessionActive(env: Env, hash: string) {
+  if (!env.KV) return false;
   // revoked sessions land on a denylist (KV deletes are eventually consistent,
   // so a tombstone key is the reliable signal) plus the session key is removed
-  if (await c.env.KV.get(`blocked:sess:${sha256(token)}`)) return null;
-  const email = await c.env.KV.get(`sess:${sha256(token)}`);
-  if (!email) return null;
-  return token;
+  if (await env.KV.get(`blocked:sess:${hash}`)) return false;
+  return !!(await env.KV.get(`sess:${hash}`));
 }
+
+app.get('/voice/live', async (c) => {
+  if (c.req.header('Upgrade')?.toLowerCase() !== 'websocket') return c.json({ error: 'Expected WebSocket upgrade' }, 426);
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'Missing session' }, 401);
+  const voice = voiceConfig(c.env);
+  if (!voice) return c.json({ error: 'Live voice unavailable' }, 503);
+  const sessionHash = sha256(token);
+  if (!(await rateLimit(c.env, 'live-voice:' + sessionHash, 6, 60))) return c.json({ error: 'Too many connections' }, 429);
+  const [keys, prompt] = await Promise.all([
+    loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK }),
+    loadPrompt(c.env),
+  ]);
+  return openLiveVoice(voice, token, sessionHash, keys, prompt, c.env.VOICE_TURNS);
+});
+
+app.post('/voice/live/think', bodyLimit({ maxSize: 128 * 1024 }), async (c) => {
+  const voice = voiceConfig(c.env);
+  const session = voice && voiceTicketSession(voice.apiKey, c.req.header('Authorization') || '');
+  if (!session || !(await sessionActive(c.env, session.hash))) return c.json({ error: 'Invalid voice session' }, 401);
+  // Only Deepgram receives the signed, expiring callback credential.
+  const body = await c.req.json().catch(() => null);
+  if (!Array.isArray(body?.messages)) return c.json({ error: 'Missing messages' }, 400);
+  const messages = body.messages
+    .filter((entry: unknown): entry is ChatTurn => {
+      if (!entry || typeof entry !== 'object') return false;
+      const turn = entry as Partial<ChatTurn>;
+      return (turn.role === 'user' || turn.role === 'assistant') && typeof turn.content === 'string';
+    })
+    .slice(-9)
+    .map((turn: ChatTurn) => ({ role: turn.role, content: turn.content.trim().slice(0, 4000) }));
+  const message = messages.pop();
+  if (message?.role !== 'user' || !message.content) return c.json({ error: 'Missing user message' }, 400);
+  const relay = c.env.VOICE_TURNS && liveTurnsFor(c.env.VOICE_TURNS, session.hash, session.nonce);
+  const id = sha256(JSON.stringify([...messages, message]));
+  await relay?.publish({ id, state: 'pending' }).catch(() => {});
+  const result = await answerChat(c.env, session.hash, message.content, messages, true).catch(async (error) => {
+    await relay?.publish({ id, state: 'failed' }).catch(() => {});
+    throw error;
+  });
+  await relay?.publish({
+    id,
+    state: 'complete',
+    question: message.content,
+    answer: result.answer,
+    terminated: 'terminated' in result && result.terminated === true,
+  }).catch(() => {});
+  const spoken = result.answer
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/^\s*(?:#{1,6}|[-*]|\d+\.)\s+/gm, '')
+    .replace(/[*_~`]/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return completionResponse(spoken || 'Спробуйте сформулювати запитання інакше.', body.stream === true);
+});
 
 /** Voice input: E2E-encrypted audio (v1 AES-GCM blob) -> Mistral Voxtral Mini STT -> encrypted transcript.
  *  Audio never leaves the browser unencrypted; the server only ever sees ciphertext. */
@@ -279,6 +352,65 @@ app.post('/auth/delete', async (c) => {
   await c.env.KV!.put(`blocked:sess:${sha256(token)}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
   await c.env.KV!.delete(`sess:${sha256(token)}`).catch(() => void 0);
   return c.json({ ok: true, deleted: email ?? null });
+});
+
+// OCR for chat file attachments (photos/scans of tasks, scanned PDFs).
+// E2E: the file arrives sealed (same PQC v2 envelope as /chat), is OCRed once
+// by the Mistral OCR subprocessor and is never stored or logged — only the
+// extracted text goes back, sealed+signed with the same session key.
+app.post('/ocr', async (c) => {
+  setWebtoolsKV(c.env.KV as any);
+  setWebtoolsEnv(c.env); // ocrDataUrl reads MISTRAL_KEY from this module state
+  const token = await auth(c);
+  if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
+  if (!(await rateLimit(c.env, 'ocr', 20, 60))) return c.json({ error: 'Too many requests' }, 429);
+
+  const body = await c.req.json().catch(() => ({}));
+  let key = deriveKey(token);
+  let payloadStr = '';
+  let isV2 = false;
+  let serverKeys: Awaited<ReturnType<typeof loadServerKeys>> | null = null;
+
+  if (body.enc && body.pqc?.alg === KEM_ALG && typeof body.pqc?.ct === 'string') {
+    serverKeys = await loadServerKeys(c.env.KV, { kem: c.env.PQC_KEM_SK, sig: c.env.PQC_SIG_SK });
+    try {
+      const pqSecret = kemDecapsulate(serverKeys.kemSk, body.pqc.ct);
+      key = deriveKeyV2(token, pqSecret, unb64(body.pqc.ct));
+      payloadStr = decrypt(key, body.enc as EncBlob);
+      isV2 = true;
+    } catch {
+      return c.json({ error: 'Cannot decrypt attachment (PQC v2)' }, 400);
+    }
+  } else if (body.enc) {
+    if (c.env.E2E_PQC_ENFORCE === 'true') return c.json({ error: 'E2E_PQC_ENFORCE=true: send pqc with enc' }, 400);
+    try { payloadStr = decrypt(key, body.enc as EncBlob); } catch { return c.json({ error: 'Cannot decrypt attachment' }, 400); }
+  } else {
+    if (c.env.E2E_ENFORCE === 'true' || c.env.E2E_PQC_ENFORCE === 'true')
+      return c.json({ error: 'Encrypted attachment required (enc' + (c.env.E2E_PQC_ENFORCE === 'true' ? ' + pqc' : '') + ')' }, 400);
+    payloadStr = JSON.stringify({ name: String(body.name || ''), mime: String(body.mime || ''), data: String(body.data || '') });
+  }
+
+  let payload: any = null;
+  try { payload = JSON.parse(payloadStr); } catch { return c.json({ error: 'Bad payload' }, 400); }
+  const mime = String(payload.mime || '').toLowerCase();
+  const dataB64 = String(payload.data || '');
+  // 8 MB decoded cap; only images and PDFs — nothing else reaches the subprocessor
+  if (!/^(image\/(png|jpe?g|webp|gif|heic|heif))$|^application\/pdf$/.test(mime) || !dataB64)
+    return c.json({ error: 'Unsupported attachment type' }, 415);
+  if (dataB64.length > (8 * 1024 * 1024 * 4) / 3)
+    return c.json({ error: 'Attachment too large (max 8 MB)' }, 413);
+
+  const dataUrl = `data:${mime};base64,${dataB64}`;
+  const text = await ocrDataUrl(dataUrl, mime);
+  if (!text) return c.json({ error: 'Не вдалося розпізнати текст (OCR). Спробуй чіткіше фото або текстовий файл.' }, 502);
+  const capped = text.slice(0, 20000);
+
+  if (isV2 && serverKeys) {
+    const enc = encrypt(key, JSON.stringify({ text: capped }));
+    const sig = signCanonical(serverKeys.sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+    return c.json({ v: 2, enc, sig, sigAlg: 'ML-DSA-65' });
+  }
+  return body.enc ? c.json({ enc: encrypt(key, JSON.stringify({ text: capped })) }) : c.json({ text: capped });
 });
 
 app.post('/tts', async (c) => {
@@ -358,9 +490,9 @@ app.post('/voice', async (c) => {
 });
 
 app.post('/chat', async (c) => {
-  if (!(await rateLimit(c.env, 'chat', 60, 60))) return c.json({ error: 'Too many requests' }, 429);
   const token = await auth(c);
   if (!token) return c.json({ error: 'Missing session. Sign in with your @lpnu.ua account.' }, 401);
+  if (!(await rateLimit(c.env, 'chat', 60, 60))) return c.json({ error: 'Too many requests' }, 429);
 
   const body = await c.req.json().catch(() => ({}));
   let key = deriveKey(token);
@@ -391,6 +523,8 @@ app.post('/chat', async (c) => {
     message = String(body.message || '');
   }
   if (!message.trim()) return c.json({ error: 'message is required' }, 400);
+  // client asks for SSE streaming (each event sealed+signed with the session key)
+  const wantStream = body.stream === true || body.stream === '1';
 
   // Conversation history (client-side, in-memory only — zero retention). Sent as a
   // second encrypted blob so plaintext history never crosses the wire either.
@@ -401,14 +535,16 @@ app.post('/chat', async (c) => {
       if (Array.isArray(h)) {
         history = h
           .filter((x) => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string' && x.content.trim())
-          .slice(-8)
+          // parse up to 12: only the LAST 3 go to the LLM verbatim (below), the
+          // rest is a cheap вижимка digest + the deterministic live-lookup trigger
+          .slice(-12)
           .map((x) => ({ role: x.role, content: x.content.slice(0, 4000) }));
       }
     } catch { history = []; }
   } else if (!body.enc && Array.isArray(body.history)) {
     history = body.history
       .filter((x: any) => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string' && x.content.trim())
-      .slice(-8)
+      .slice(-12)
       .map((x: any) => ({ role: x.role, content: String(x.content).slice(0, 4000) }));
   }
 
@@ -423,136 +559,275 @@ app.post('/chat', async (c) => {
     return body.enc ? c.json({ enc: encrypt(key, payload) }) : c.json(JSON.parse(payload));
   };
 
-  const lang = detectLang(message);
+  const result = await answerChat(c.env, sha256(token), message, history, false, wantStream ? streamAnswer : undefined);
+  return result instanceof Response ? result : respond(result);
+
+  function streamAnswer(messages: ChatTurn[], maxTokens: number, sources: string[], toolCalls: ToolCall[], lang: string) {
+    // deltas are AES-GCM sealed ONLY (the session key comes from the client's
+    // ML-KEM encapsulation — GCM auth tags make every event tamper-proof);
+    // the expensive ML-DSA-65 signature is reserved for the FINAL event, so a
+    // long answer does not burn the free-plan CPU budget on hundreds of
+    // signatures and die mid-stream
+    const encEvent = (payload: any, sign = false): string => {
+      const p = JSON.stringify(payload);
+      if (isV2 && serverKeys) {
+        const enc = encrypt(key, p);
+        if (sign) {
+          const sig = signCanonical(serverKeys.sigSk, canonicalEncBlob(enc.iv, enc.tag, enc.ct));
+          return JSON.stringify({ enc, sig });
+        }
+        return JSON.stringify({ enc });
+      }
+      return body.enc ? JSON.stringify({ enc: encrypt(key, p) }) : p;
+    };
+    c.header('Cache-Control', 'no-cache');
+    c.header('X-Accel-Buffering', 'no');
+    return streamSSE(c, async (stream) => {
+      let full = '';
+      // writeSSE is async: serialize through a promise chain to preserve order.
+      // Deltas are coalesced (~every 150ms / 400 chars) — token-level deltas would
+      // mean hundreds of events per answer (CPU + framing overhead)
+      let chain: Promise<void> = Promise.resolve();
+      let pendingText = '';
+      let lastFlush = 0;
+      const flush = () => {
+        if (!pendingText) return;
+        const data = encEvent({ t: 'd', x: pendingText });
+        pendingText = '';
+        lastFlush = Date.now();
+        chain = chain.then(() => stream.writeSSE({ data }).catch(() => {}));
+      };
+      const onDelta = (t: string) => {
+        full += t;
+        pendingText += t;
+        if (Date.now() - lastFlush >= 150 || pendingText.length >= 400) flush();
+      };
+      try {
+        let res = await runChat(c.env, { maxTokens, messages, onDelta });
+        flush();
+        await chain;
+        if (!res.content) {
+          // reasoning model answered with a thinking-only part — one plain retry,
+          // delivered as a single delta (no upstream streaming needed)
+          res = await runChat(c.env, {
+            maxTokens,
+            messages: [...messages, { role: 'user', content: 'Дай відповідь студенту простим текстом, на основі наявного контексту.' }],
+          });
+          full = res.content || '';
+          if (full) await stream.writeSSE({ data: encEvent({ t: 'd', x: full }) });
+        }
+        // hard allowlist filter on the FINAL text (deltas may briefly show a
+        // foreign URL; the client swaps the preview for this sanitized answer)
+        const { answer: cleanAnswer, droppedHosts, redactedSecrets } = sanitizeAnswer(full);
+        if (droppedHosts.length || redactedSecrets)
+          console.log(`sanitize: droppedHosts=${droppedHosts.join(',')} redactedSecrets=${redactedSecrets}`);
+        const cited = sources.filter((u) => cleanAnswer.includes(u));
+        const usedSources = cited.length ? cited : sources.slice(0, 1);
+        await stream.writeSSE({ data: encEvent({ t: 'final', answer: cleanAnswer, sources: usedSources, toolCalls, lang }, true) });
+      } catch (e) {
+        const why = String((e as any)?.message || e).slice(0, 160);
+        await stream.writeSSE({ data: encEvent({ t: 'err', m: why }) }).catch(() => {});
+      }
+    });
+  }
+});
+
+type ChatTurn = { role: string; content: string };
+
+type ToolCall = { name: string; args: Record<string, string | number | boolean>; ok: boolean; resultPreview?: string };
+type ChatAnswer = { answer: string; sources: string[]; toolCalls: ToolCall[]; lang: string; terminated?: boolean };
+type StreamAnswer = (messages: ChatTurn[], maxTokens: number, sources: string[], toolCalls: ToolCall[], lang: string) => Response;
+
+function answerChat(env: Env, sessionHash: string, message: string, history: ChatTurn[], voice: true): Promise<ChatAnswer>;
+function answerChat(env: Env, sessionHash: string, message: string, history: ChatTurn[], voice: false, streamAnswer?: StreamAnswer): Promise<ChatAnswer | Response>;
+async function answerChat(env: Env, sessionHash: string, message: string, history: ChatTurn[], voice: boolean, streamAnswer?: StreamAnswer): Promise<ChatAnswer | Response> {
+  const lang = voice ? 'uk' : detectLang(message);
 
   // DANGER GUARD: harm/illegal requests -> red termination, session revoked, no LLM, no sources.
   if (isDanger(message)) {
-    if (c.env.KV) {
+    if (env.KV) {
       // tombstone (reliable despite KV eventual consistency) + best-effort delete
-      await c.env.KV.put(`blocked:sess:${sha256(token)}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
-      await c.env.KV.delete(`sess:${sha256(token)}`).catch(() => void 0);
+      await env.KV.put(`blocked:sess:${sessionHash}`, '1', { expirationTtl: 3600 }).catch(() => void 0);
+      await env.KV.delete(`sess:${sessionHash}`).catch(() => void 0);
     }
     const d = dangerReply(lang);
-    return respond({ ...d, sources: [], toolCalls: [], lang });
+    return { ...d, sources: [], toolCalls: [], lang };
   }
 
   // EXAM/TEST CHEATING: refuse (no termination) — but offer prep help.
   if (isExamCheat(message)) {
     const cr = cheatReply(lang);
-    return respond({ ...cr, sources: [], toolCalls: [], lang });
+    return { ...cr, sources: [], toolCalls: [], lang };
   }
 
   // Scope is enforced by the system prompt only — the deterministic off-topic
   // decline was removed (false positives on legit study questions like
   // "як підготуватись…"). Danger guard below stays: deterministic, no LLM call.
 
-  setWebtoolsKV(c.env.KV as any);
-  const index = await loadIndex(c.env);
-  const hits: Hit[] = index ? search(index, message, parseInt(c.env.RAG_TOP_K || '6', 10)) : [];
+  setWebtoolsKV(env.KV as any);
+  setWebtoolsEnv(env);
+  const index = await loadIndex(env);
+  const hits: Hit[] = index ? search(index, message, parseInt(env.RAG_TOP_K || '6', 10)) : [];
   const sources = [...new Set(hits.flatMap((h) => h.sources))];
-  const prompt = await loadPrompt(c.env);
+  const prompt = await loadPrompt(env);
 
-  const toolCalls = [{ name: 'kb_search', args: { query: message, k: parseInt(c.env.RAG_TOP_K || '6', 10) }, ok: true }];
+  const toolCalls: ToolCall[] = [
+    { name: 'kb_search', args: { query: message, k: parseInt(env.RAG_TOP_K || '6', 10) }, ok: true },
+  ];
 
   // DETERMINISTIC live lookup for current-info questions (session/exam dates, schedules,
   // deadlines…): don't rely on the small model to call tools — fetch official lpnu.ua
   // sources ourselves and inject them into the context.
   const LIVE_RE = /сесі|екзамен|залік|канікул|розклад|графік|дедлайн|строк|наказ|дата|семестр|атестац|практик|вступ|переведення|відрахуван|випуск|news|коли|до якого|коли дедлайн/i;
   let liveContext = '';
-  // trigger on the current message AND recent history, so follow-ups like
-  // "а для КН СВР конкретніше?" still get a fresh live lookup
-  const liveTest = message + ' ' + history.map((h) => h.content).join(' ');
+  // trigger on the TYPED text only (current message minus any attached file block —
+  // a lab report full of «дата»/«строк» words must NOT launch a schedule lookup),
+  // plus recent history, so follow-ups like "а для КН СВР конкретніше?" still get
+  // a fresh live lookup
+  const typedText = message.replace(/\[СТУДЕНТ ДОДАВ ФАЙЛ[\s\S]*?<\/файл>\s*/g, ' ').trim();
+  const liveTest = typedText + ' ' + history.map((h) => h.content).join(' ');
   if (LIVE_RE.test(liveTest)) {
     const liveParts: string[] = [];
     try {
       // for follow-ups ("а для ПЗ?") the bare message is a bad query — prepend the
       // previous user turn so the search keeps the topic (e.g. "коли сесія … а для ПЗ")
       const prevUser = [...history].reverse().find((h) => h.role === 'user')?.content || '';
-      const qText = (prevUser + ' ' + message).slice(0, 160);
+      const qText = (prevUser + ' ' + typedText).slice(0, 160);
       const q1 = await webSearch(qText, 6);
       toolCalls.push({ name: 'web_search', args: { query: qText, forced: true }, ok: true, resultPreview: q1.slice(0, 300) });
       liveParts.push(`web_search(${qText.slice(0, 60)}…): ${q1}`);
       const q2 = await webSearch('графік навчального процесу екзаменаційна сесія канікули поточний навчальний рік', 6);
       toolCalls.push({ name: 'web_search', args: { query: 'графік навчального процесу сесія канікули', forced: true }, ok: true, resultPreview: q2.slice(0, 300) });
       liveParts.push(`web_search(графік навчального процесу): ${q2}`);
-      // always read the official schedules page directly
-      const pageRaw = await fetchPage('https://lpnu.ua/hrafiky-navchalnoho-protsesu', 16000);
-      toolCalls.push({ name: 'fetch_page', args: { url: 'https://lpnu.ua/hrafiky-navchalnoho-protsesu', forced: true }, ok: true, resultPreview: pageRaw.slice(0, 300) });
+      // always read the official schedules page directly — ONE fetch serves both
+      // the context text and the link extraction (was two sequential fetches)
+      const SCHED_URL = 'https://lpnu.ua/hrafiky-navchalnoho-protsesu';
+      let schedHtml = '';
+      try { schedHtml = await fetch(SCHED_URL, { headers: { 'User-Agent': 'polytech-ai/1.0' } }).then((r) => r.text()); } catch { /* empty */ }
+      // links from the raw HTML first (titles carry level/form — «для магістратури»
+      // reads grafikmag*.pdf, «заочна» reads *zao*.pdf)
+      let links: { url: string; title: string }[] = [];
+      for (const m of schedHtml.matchAll(/<a[^>]+href="(https?:\/\/[^"]+?\.pdf[^"]*)"[^>]*>([^<]+)<\/a>/gi)) {
+        links.push({ url: m[1].replace(/&amp;/g, '&'), title: m[2].trim() });
+      }
+      // readable text for the context block: strip tags/scripts/styles from the same HTML
+      let pageText = schedHtml
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+      if (!links.length && pageText) {
+        links = [...new Set([...pageText.matchAll(/https?:\/\/[^\s"']+\.pdf[^\s"']*/gi)].map((m) => m[0].replace(/&amp;/g, '&')))]
+          .filter((u) => u.includes('lpnu.ua'))
+          .map((url) => ({ url, title: titleFromUrl(url) }));
+      }
+      const pageRaw = JSON.stringify({ ok: !!pageText, url: SCHED_URL, kind: 'html', text: pageText.slice(0, 16000) });
+      toolCalls.push({ name: 'fetch_page', args: { url: SCHED_URL, forced: true }, ok: true, resultPreview: pageRaw.slice(0, 300) });
       liveParts.push(`fetch_page(hrafiky-navchalnoho-protsesu): ${pageRaw.slice(0, 12000)}`);
-      // follow official schedule PDFs linked from that page (grafik*.pdf etc.)
-      let pageText = '';
-      try { pageText = JSON.parse(pageRaw)?.text || ''; } catch { pageText = pageRaw; }
-      const pdfUrls = [...new Set([...pageText.matchAll(/https?:\/\/[^)\s"']+\.pdf[^\s)"']*/gi)].map((m) => m[0].replace(/&amp;/g, '&')))]
-        .filter((u) => u.includes('lpnu.ua'))
-        .slice(0, 3);
+      const qLow = `${typedText} ${prevUser}`.toLowerCase();
+      const pick = (re: RegExp) => links.filter((l) => re.test(`${l.url} ${l.title}`.toLowerCase()));
+      let chosen: typeof links = [];
+      if (/магіст|магistr/.test(qLow)) chosen = pick(/mag/);
+      else if (/аспірант|докторант|phd/.test(qLow)) chosen = pick(/aspi/);
+      else if (/заочн/.test(qLow)) chosen = pick(/zao|заочн/);
+      if (!chosen.length) chosen = pick(/bac/);        // default: бакалаври
+      if (!chosen.length) chosen = links.slice(0, 2);   // last resort
+      const pdfUrls = [...new Set(chosen.map((l) => l.url))].slice(0, 2);
       for (const u of pdfUrls) {
+        // schedule grids (grafik*.pdf): deterministic layout-aware parse, KV-cached
+        // by URL+ETag — inject the tiny structured block instead of raw table text
+        if (/grafik/i.test(u)) {
+          const parsed = await fetchGrafikSummary(u).catch(() => null);
+          toolCalls.push({ name: 'fetch_page', args: { url: u, forced: true }, ok: true, resultPreview: (parsed || '').slice(0, 300) });
+          liveParts.push(
+            parsed
+              ? `РОЗПАРСЕНІ ДАТИ ГРАФІКА (детерміновано з PDF, ${new Date().toISOString().slice(0, 10)}):\n${parsed}`
+              : `fetch_page(${u}) — графік не вдалося розпарсити; див. сторінку hrafiky-navchalnoho-protsesu`,
+          );
+          continue;
+        }
         const pdfRaw = await fetchPage(u, 8000).catch(() => '{}');
         toolCalls.push({ name: 'fetch_page', args: { url: u, forced: true }, ok: true, resultPreview: pdfRaw.slice(0, 300) });
-        liveParts.push(`fetch_page(${u}): ${pdfRaw.slice(0, 20000)}`);
+        liveParts.push(`fetch_page(${u}): ${pdfRaw.slice(0, 6000)}`);
       }
       liveContext = liveParts.join('\n\n');
     } catch { liveContext = ''; }
   }
 
   let answer: string;
-  const hasLlm = !!c.env.AI || !!(c.env.MISTRAL_API_KEY || c.env.LLM_API_KEY || c.env.NVIDIA_API_KEY || c.env.NVIDIA_API);
-  if (c.env.MOCK === '1' || !hasLlm) {
-    answer = `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
+  const hasLlm = !!env.AI || !!(env.MISTRAL_API_KEY || env.LLM_API_KEY || env.NVIDIA_API_KEY || env.NVIDIA_API);
+  if (env.MOCK === '1' || !hasLlm) {
+    answer = voice
+      ? (hits.length ? 'У базі знань є матеріали за вашим запитом. Це тестовий голосовий режим.' : 'У базі знань нічого не знайдено. Це тестовий голосовий режим.')
+      : `[MOCK LLM — worker agent loop]\nЗапит: ${message}\n\nЗнайдено фрагментів KB: ${hits.length} (${hits.map((h) => h.doc_id).join(', ')})`;
   } else {
     // condensed recap of the current dialog, delivered as its OWN system message
     // right before the conversation (small models weight context near the last
-    // user message far more than a paragraph buried in a 28KB prompt)
-    const recapMsg = history.length
+    // user message far more than a paragraph buried in a 28KB prompt).
+    // Memory budget (review decision): only the LAST 3 messages go to the LLM
+    // verbatim; everything older is compressed into this вижимка digest — the
+    // model keeps the thread without drowning in stale context.
+    const recentHistory = history.slice(-3);
+    const earlierHistory = history.slice(0, -3);
+    const recapMsg = earlierHistory.length
       ? {
           role: 'system',
           content:
-            'КОНТЕКСТ ПОТОЧНОГО ДІАЛОГУ (це продовження розмови, не нове питання): ' +
-            history.slice(-6).map((h) => `${h.role === 'user' ? 'студент запитав' : 'ти відповів'}: ${h.content.replace(/\s+/g, ' ').slice(0, 200)}`).join(' || ') +
-            '\nЗапит студента нижче треба читати саме в цьому контексті.',
+            'КОНТЕКСТ ПОТОЧНОГО ДІАЛОГУ (це продовження розмови, не нове питання). ВИЖИМКА раніших реплік (стисло): ' +
+            earlierHistory.slice(-6).map((h) => `${h.role === 'user' ? 'студент запитав' : 'ти відповів'}: ${h.content.replace(/\s+/g, ' ').slice(0, 200)}`).join(' || ') +
+            '\nОстанні репліки наведені нижче повністю — читай запит студента в цьому контексті.',
         }
       : null;
     const sys = `${prompt}\n\nКОНТЕКСТ З БАЗИ ЗНАНЬ ЛПНУ:\n\n${buildContext(hits)}` +
       (liveContext
         ? `\n\nАКТУАЛЬНІ ДАНІ З ОФІЦІЙНИХ ДЖЕРЕЛ lpnu.ua (зібрано наживо сьогодні, ${new Date().toISOString().slice(0, 10)}):\n\n${liveContext.slice(0, 60000)}\n\nВідповідай на основі цього блоку, наводь конкретні дати й посилання.`
-        : '');
+        : '') + (voice ? '\n\n' + VOICE_INSTRUCTIONS : '');
     const messages: any[] = [
       { role: 'system', content: sys },
       ...(recapMsg ? [recapMsg] : []),
-      ...history,
+      ...recentHistory,
       { role: 'user', content: message },
     ];
     // Single-shot generation: live web data is already fetched deterministically
     // above (forced lookup) and injected into the system context, so the model does
     // NOT get tools — reasoning models like large-4 otherwise loop tool calls and
     // return thinking-only (empty) answers, wasting tokens.
-    const maxTokens = parseInt(c.env.LLM_MAX_TOKENS || '2048', 10);
+    const maxTokens = parseInt(env.LLM_MAX_TOKENS || '2048', 10);
+    if (streamAnswer) return streamAnswer(messages, maxTokens, sources, toolCalls, lang);
     try {
-      let res = await runChat(c.env, { maxTokens, messages });
+      let res = await runChat(env, { maxTokens, messages });
       if (!res.content) {
         // reasoning model answered with a thinking-only part — one plain retry
-        res = await runChat(c.env, {
+        res = await runChat(env, {
           maxTokens,
           messages: [...messages, { role: 'user', content: 'Дай відповідь студенту простим текстом, на основі наявного контексту.' }],
         });
       }
-      answer = res.content || '(порожня відповідь моделі)';
+      answer = res.content || (voice ? 'Спробуйте уточнити запитання.' : '(порожня відповідь моделі)');
     } catch (e) {
       // upstream LLM failure (quota/timeout/5xx) — graceful encrypted error, not a raw 500
       const why = String((e as any)?.message || e).slice(0, 160);
-      return respond({
-        answer: `⚠️ Не вдалося отримати відповідь від моделі (${why}). Спробуйте ще раз за хвилину — або уточніть запитання.`,
+      return {
+        answer: voice ? 'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.' :
+          `⚠️ Не вдалося отримати відповідь від моделі (${why}). Спробуйте ще раз за хвилину — або уточніть запитання.`,
         sources: [],
         toolCalls,
         lang,
-      });
+      };
     }
   }
+
+  // Hard allowlist filter BEFORE sealing: prompt rules are ~95%; this is the
+  // deterministic 100% — non-LPNU/Algotester URLs are dropped, secrets redacted.
+  // Only hostnames are logged, never user content (privacy policy).
+  const { answer: cleanAnswer, droppedHosts, redactedSecrets } = sanitizeAnswer(answer);
+  answer = cleanAnswer;
+  if (droppedHosts.length || redactedSecrets)
+    console.log(`sanitize: droppedHosts=${droppedHosts.join(',')} redactedSecrets=${redactedSecrets}`);
 
   // Cite only sources the answer actually references (inline URLs); if the model
   // cited nothing, fall back to the single strongest hit's source — never dump all.
   const cited = sources.filter((u) => answer.includes(u));
   const usedSources = cited.length ? cited : sources.slice(0, 1);
-  return respond({ answer, sources: usedSources, toolCalls, lang });
-});
+  return { answer, sources: usedSources, toolCalls, lang };
+}
 
 export default app;

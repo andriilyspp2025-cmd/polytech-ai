@@ -1,8 +1,10 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
+import LiveVoiceDialog from '../components/LiveVoiceDialog.astro';
 import 'katex/dist/katex.min.css';
 
-export const prerender = true; // static shell — auth is enforced by /api/* (cookie) and checked client-side below
+// Serve with the microphone and same-origin WebSocket permissions for this request.
+export const prerender = false;
 ---
 <MainLayout title="Чат" loggedIn={true}>
   <div class="chat-shell">
@@ -23,32 +25,69 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
         </div>
       </div>
 
-      <div id="typing" class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-
+      <div class="composer-wrap">
+      <div class="attach-chip" id="attach-chip" hidden>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <span id="attach-chip-name" class="chip-name"></span>
+        <button type="button" id="attach-remove" class="chip-x" aria-label="Видалити файл">✕</button>
+      </div>
+      <p id="attach-notice" class="attach-notice" hidden role="status"></p>
       <button class="to-bottom" id="to-bottom" type="button" aria-label="До останнього повідомлення" title="Вниз">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
 
+      <LiveVoiceDialog />
+      <p class="voice-chat-status" id="live-voice-chat-status" role="status" hidden></p>
+
       <form class="composer" id="chat-form" aria-label="Нове повідомлення">
+        <button class="attach" type="button" id="attach-btn" aria-label="Додати файл" title="Додати файл (текст, код, PDF, фото, .docx) — або перетягни файл у вікно">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <input type="file" id="attach-input" hidden accept=".txt,.md,.markdown,.csv,.tsv,.json,.log,.xml,.yml,.yaml,.ini,.py,.js,.mjs,.ts,.tsx,.jsx,.cpp,.cc,.c,.h,.hpp,.java,.cs,.sql,.html,.css,.go,.rs,.kt,.php,.sh,.bat,.m,.pdf,.docx,image/png,image/jpeg,image/webp,image/gif,image/heic" aria-label="Файл для аналізу">
         <textarea id="msg-input" name="message" placeholder="Запитання про навчання…" rows="1" autofocus aria-label="Повідомлення"></textarea>
         <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
+        </button>
+        <button class="rec" type="button" id="live-voice-toggle" aria-label="Live-режим" aria-controls="live-voice" aria-haspopup="dialog" aria-expanded="false" title="Голосова розмова">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg>
         </button>
         <button class="send" type="submit" aria-label="Надіслати" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
         </button>
       </form>
+      </div>
     </div>
   </div>
 
   <script>
-    import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, renderSafe } from '../lib/crypto';
-    import { renderMathInHtml } from '../lib/math';
+    import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, decryptTextV2Raw, renderSafe } from '../lib/crypto';
+    import { renderAnswerMath, wrapBareLatex } from '../lib/math';
+    import { enhanceCodeBlocks } from '../lib/code';
+    import { enhanceMermaid, preloadMermaid } from '../lib/mermaid';
+    import { readAttachment, composeWithAttachment, attachmentMarker, type Attachment } from '../lib/attach';
     import { fetchPqcKeys } from '../lib/pqc';
-    import { loadPrefs, savePrefs } from '../lib/prefs';
+    import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
+    import { initLiveVoice, type VoiceChatTurn } from '../lib/live-voice';
+
+    let voiceTurns = Promise.resolve();
+    const stopLiveVoice = initLiveVoice((turn) => {
+      voiceTurns = voiceTurns.then(() => appendVoiceTurn(turn)).catch(() => {});
+    });
 
     // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
-    fetch('/api/me').then((r) => r.json()).then((d) => { if (!d?.authenticated) { localStorage.removeItem('polytech-chat-v1'); location.replace('/login'); } }).catch(() => {});
+    const bounceToLogin = () => {
+      sessionStorage.removeItem('polytech_token');
+      localStorage.removeItem('polytech-chat-v1');
+      location.replace('/login?error=' + encodeURIComponent('Сесія закінчилася — увійдіть знову.'));
+    };
+    fetch('/api/me').then((r) => r.json()).then((d) => { if (!d?.authenticated) bounceToLogin(); }).catch(() => {});
+    // the tab may sit open past the session TTL — revalidate every minute and bounce
+    setInterval(() => {
+      fetch('/api/me', { headers: { 'Cache-Control': 'no-store' } })
+        .then((r) => r.json())
+        .then((d) => { if (!d?.authenticated) bounceToLogin(); })
+        .catch(() => {});
+    }, 60000);
 
     const messages = document.getElementById('messages')!;
     const input = document.getElementById('msg-input') as HTMLTextAreaElement;
@@ -56,8 +95,9 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
 
     // Danger termination: red banner, lock the chat, revoke the session client-side, redirect.
     async function handleTermination(el: HTMLElement, answer: string) {
+      stopLiveVoice();
       el.classList.add('danger');
-      el.innerHTML = await renderMathInHtml(renderSafe(answer));
+      el.innerHTML = await renderAnswerMath(wrapBareLatex(answer));
       bubbleText.set(el, answer);
       addActions(el);
       const overlay = document.createElement('div');
@@ -87,10 +127,11 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
           const r = await fetch('/api/token');
           const t = await r.json();
           if (t?.token) sessionStorage.setItem('polytech_token', t.token);
-          else { location.replace('/login'); return; } // server session really is gone
+          else { bounceToLogin(); return; } // server session really is gone
         } catch { /* offline — let the send path surface the error */ }
       }
       await restoreChat();
+      syncToBottom();
     })();
 
     // suggestion chips fill the input
@@ -109,6 +150,7 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
       input.style.height = 'auto';
       input.style.height = Math.min(input.scrollHeight, 96) + 'px';
       syncSend();
+    });
 
     // scroll-to-bottom arrow when deep in the chat
     const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
@@ -118,11 +160,170 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
     };
     messages.addEventListener('scroll', syncToBottom, { passive: true });
     toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
-    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
     });
     syncSend();
+
+    // Tooltips: one fixed-position element on <body>, positioned by JS above
+    // the hovered/focused [data-tip] element and clamped to the viewport. CSS
+    // ::after tooltips were tried twice and lost to the message bubbles'
+    // backdrop-filter stacking contexts (top edge clipped under the bubble).
+    const tipEl = document.createElement('div');
+    tipEl.className = 'app-tip';
+    tipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(tipEl);
+    let tipShownFor: HTMLElement | null = null;
+    const showTip = (el: HTMLElement) => {
+      const t = el.dataset.tip;
+      if (!t) return;
+      tipEl.textContent = t;
+      tipEl.classList.add('show');
+      const r = el.getBoundingClientRect();
+      tipEl.style.left = '0px';
+      tipEl.style.top = '0px'; // reset before measuring
+      const tw = tipEl.offsetWidth || 1;
+      const th = tipEl.offsetHeight || 1;
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.min(Math.max(8, left), window.innerWidth - tw - 8);
+      let top = r.top - th - 8; // prefer above
+      if (top < 8) top = r.bottom + 8; // no room → below
+      tipEl.style.left = `${Math.round(left)}px`;
+      tipEl.style.top = `${Math.round(top)}px`;
+    };
+    const hideTip = () => { tipEl.classList.remove('show'); tipShownFor = null; };
+    document.addEventListener('pointerover', (e) => {
+      const el = (e.target as HTMLElement).closest?.('[data-tip]') as HTMLElement | null;
+      if (el && el !== tipShownFor) { tipShownFor = el; showTip(el); }
+      else if (!el && tipShownFor) hideTip();
+    });
+    document.addEventListener('focusin', (e) => {
+      const el = (e.target as HTMLElement).closest?.('[data-tip]') as HTMLElement | null;
+      if (el) { tipShownFor = el; showTip(el); }
+    });
+    document.addEventListener('focusout', hideTip);
+    window.addEventListener('scroll', hideTip, { capture: true, passive: true });
+
+    // Printing: content of closed <details> never reaches the page — open every
+    // collapsible for the print job and restore the previous state afterwards.
+    {
+      const printState: boolean[] = [];
+      window.addEventListener('beforeprint', () => {
+        printState.length = 0;
+        document.querySelectorAll('#messages details').forEach((d) => {
+          printState.push((d as HTMLDetailsElement).open);
+          (d as HTMLDetailsElement).open = true;
+        });
+      });
+      window.addEventListener('afterprint', () => {
+        document.querySelectorAll('#messages details').forEach((d, idx) => {
+          if (idx < printState.length) (d as HTMLDetailsElement).open = printState[idx];
+        });
+      });
+    }
+
+    // File attachments: text/code/md/csv/json read as UTF-8; PDF text layer via
+    // pdf.js (lazy); images & scanned PDFs via the sealed /ocr endpoint; .docx
+    // via mammoth. All inside the encrypted envelope — zero retention.
+    const attachBtn = document.getElementById('attach-btn') as HTMLButtonElement;
+    const attachInput = document.getElementById('attach-input') as HTMLInputElement;
+    const attachChip = document.getElementById('attach-chip') as HTMLElement;
+    const attachChipName = document.getElementById('attach-chip-name') as HTMLElement;
+    const attachRemove = document.getElementById('attach-remove') as HTMLButtonElement;
+    const attachNotice = document.getElementById('attach-notice') as HTMLElement;
+    let pendingAttachment: Attachment | null = null;
+    let attachTimer: any = null;
+    const showAttachNotice = (text: string) => {
+      attachNotice.textContent = text;
+      attachNotice.hidden = false;
+      clearTimeout(attachTimer);
+      attachTimer = setTimeout(() => { attachNotice.hidden = true; }, 6000);
+    };
+
+    // base64 helper (chunked — String.fromCharCode chokes on big arrays)
+    const fileToB64 = async (f: File): Promise<string> => {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      let bin = '';
+      const CH = 0x8000;
+      for (let i = 0; i < buf.length; i += CH) bin += String.fromCharCode(...buf.subarray(i, i + CH));
+      return btoa(bin);
+    };
+    // sealed OCR transport: encrypt with the same PQC v2 envelope, decrypt the
+    // signed response; plaintext fallback for the preview (E2E-off) stack
+    const ocrTransport = async (f: File): Promise<string | string> => {
+      try {
+        const mime = f.type || (/\.\w+$/.test(f.name) ? guessMime(f.name) : 'application/octet-stream');
+        const payload = JSON.stringify({ name: f.name, mime, data: await fileToB64(f) });
+        if (pqcKeys) {
+          const sealed = await encryptTextV2(payload, pqcKeys);
+          const res = await fetch('/api/ocr', { method: 'POST', body: JSON.stringify({ enc: sealed.enc, pqc: sealed.pqc }) });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok) return String((j as any).error || `OCR HTTP ${res.status}`);
+          const plain = await decryptTextV2((j as any).enc, (j as any).sig, pqcKeys, { ct: sealed.pqc.ct, secret: sealed.secret });
+          return (JSON.parse(plain).text as string) ?? '';
+        }
+        const res = await fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) return String((j as any).error || `OCR HTTP ${res.status}`);
+        return String((j as any).text ?? '');
+      } catch (e: any) {
+        return `Не вдалося обробити файл: ${String(e?.message || e).slice(0, 120)}`;
+      }
+    };
+    const guessMime = (name: string): string => {
+      const ext = name.toLowerCase().split('.').pop() || '';
+      const map: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf' };
+      return map[ext] || 'application/octet-stream';
+    };
+
+    // shared handler for picker + drag&drop
+    const handleFile = async (f: File) => {
+      attachChip.hidden = false;
+      attachChipName.textContent = `${f.name} • обробляю…`;
+      try {
+        const r = await readAttachment(f, ocrTransport);
+        if (typeof r === 'string') { attachChip.hidden = true; showAttachNotice(r); return; }
+        pendingAttachment = r;
+        attachChipName.textContent = r.name + (r.truncated ? ' • обрізано до 20 000 символів' : '');
+        input.focus();
+      } catch (e: any) {
+        attachChip.hidden = true;
+        showAttachNotice(`Не вдалося обробити файл: ${String(e?.message || e).slice(0, 120)}`);
+      }
+    };
+    attachBtn.addEventListener('click', () => attachInput.click());
+    attachInput.addEventListener('change', async () => {
+      const f = attachInput.files?.[0];
+      attachInput.value = ''; // allow re-picking the same file
+      if (f) await handleFile(f);
+    });
+    attachRemove.addEventListener('click', () => {
+      pendingAttachment = null;
+      attachChip.hidden = true;
+    });
+
+    // drag & drop anywhere over the chat
+    let dragDepth = 0;
+    document.addEventListener('dragenter', (e) => {
+      if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+      e.preventDefault();
+      dragDepth++;
+      document.body.classList.add('dropping');
+    });
+    document.addEventListener('dragover', (e) => {
+      if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault();
+    });
+    document.addEventListener('dragleave', () => {
+      if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dropping'); }
+    });
+    document.addEventListener('drop', async (e) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      dragDepth = 0;
+      document.body.classList.remove('dropping');
+      const f = e.dataTransfer.files[0];
+      if (f) await handleFile(f);
+    });
 
     // Manual send flow: htmx attaches its submit listener directly on the form at
     // init (before this script), so a capture-phase interceptor cannot reliably
@@ -130,7 +331,13 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
     // awaiting async handlers. So we don't use hx-post at all: submit -> encrypt
     // in the browser -> fetch('/api/chat') -> insert the returned bubble -> decrypt.
     const form = document.getElementById('chat-form') as HTMLFormElement;
-    const typing = document.getElementById('typing')!;
+    // transient placeholder bubble shown in the message stream while the model thinks
+    const makeThinkingBubble = (): HTMLElement => {
+      const el = document.createElement('div');
+      el.className = 'msg ai thinking';
+      el.innerHTML = '<span class="typing-visual" aria-hidden="true">Думаю<span class="tdots"><i>.</i><i>.</i><i>.</i></span></span><span class="visually-hidden" role="status">Генерую відповідь…</span>';
+      return el;
+    };
     let sending = false;
     // In-memory conversation history (never persisted server-side — zero retention).
     // Sent to the worker as a second E2E-encrypted blob, so plaintext never leaves the browser.
@@ -141,23 +348,40 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
     // session lives; guarded by a hash of the session token so a different account on the same
     // browser never sees undecipherable blobs. Cleared on logout / account deletion / termination.
     const CHAT_KEY = 'polytech-chat-v1';
+    let saveRevision = 0;
     const sha256hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('');
     async function saveChat() {
+      const revision = ++saveRevision;
       try {
         const token = sessionStorage.getItem('polytech_token') || '';
         const els = Array.from(messages.querySelectorAll('.msg')) as HTMLElement[];
         const out: string[] = [];
         for (const el of els.slice(-40)) {
           if (el.hasAttribute('data-terminated')) continue;
-          if (el.dataset.enc) { out.push(el.outerHTML); continue; } // AI bubble: ciphertext already on it
+          if (el.dataset.enc) {
+            const snapshot = document.createElement('div');
+            snapshot.className = el.classList.contains('user') ? 'msg user' : 'msg ai';
+            for (const key of ['enc', 'v', 'sig', 'v2ct', 'v2sec']) {
+              const value = el.dataset[key];
+              if (value) snapshot.dataset[key] = value;
+            }
+            out.push(snapshot.outerHTML);
+            continue;
+          }
           if (el.classList.contains('user')) {
             const t = el.textContent || '';
             if (!t) continue;
             const encB64 = btoa(JSON.stringify(await encryptText(t))); // v1: key derives from the session token
             out.push(`<div class="msg user" data-enc="${encB64}">🔒 розшифровка…</div>`);
+          } else {
+            const answer = bubbleText.get(el);
+            if (!answer) continue;
+            const encB64 = btoa(JSON.stringify(await encryptText(JSON.stringify({ answer }))));
+            out.push(`<div class="msg ai" data-enc="${encB64}"></div>`);
           }
         }
-        localStorage.setItem(CHAT_KEY, JSON.stringify({ th: await sha256hex(token), bubbles: out }));
+        const th = await sha256hex(token);
+        if (revision === saveRevision) localStorage.setItem(CHAT_KEY, JSON.stringify({ th, bubbles: out }));
       } catch { /* quota/crypto failure — history just won't survive */ }
     }
     async function restoreChat() {
@@ -173,6 +397,11 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
         messages.insertAdjacentHTML('beforeend', (snap.bubbles as string[]).join(''));
         greet?.remove();
         await decryptBubbles(messages);
+        // restored bubbles may have been snapshotted BEFORE mermaid/highlight
+        // enhancement finished (data-dec makes decryptBubbles skip them), so run
+        // both enhancers over the whole log — idempotent (data-enhanced guards)
+        void enhanceMermaid(messages);
+        void enhanceCodeBlocks(messages);
         messages.scrollTop = messages.scrollHeight;
       } catch { try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ } }
     }
@@ -186,8 +415,8 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
       document.querySelectorAll<HTMLButtonElement>('[data-act="slow"]').forEach((b) => b.setAttribute('aria-pressed', String(slowOn)));
     };
     loadPrefs().then(applySlowPref);
-    // keep in sync when the toggle changes in the accessibility panel
-    window.addEventListener('polytech-prefs-changed', () => { loadPrefs().then(applySlowPref); });
+    // keep everything in sync in real time when the accessibility panel changes
+    window.addEventListener('polytech-prefs-changed', () => { loadPrefs().then((p) => { applyPrefs(p); applySlowPref(p); }); });
 
     function addActions(el: HTMLElement) {
       if (el.querySelector('.msg-actions')) return;
@@ -208,12 +437,12 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
       });
       const ic = (d: string, w = 16, h = 16) => `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       row.innerHTML = `
-        <button type="button" class="act" data-act="like" aria-label="Подобається" title="Подобається">${ic('<path d="M7 10v11"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 2 2.4l-1.4 6.9a2 2 0 0 1-2 1.6H7V10l4.2-6.3a1.8 1.8 0 0 1 3.3 1.2Z"/>')}</button>
-        <button type="button" class="act" data-act="dislike" aria-label="Не подобається" title="Не подобається">${ic('<path d="M17 14V3"/><path d="M9 18.1 10 14H4.5a2 2 0 0 1-2-2.4l1.4-6.9a2 2 0 0 1 2-1.6H17v11l-4.2 6.3a1.8 1.8 0 0 1-3.3-1.2Z"/>')}</button>
-        <button type="button" class="act" data-act="regen" aria-label="Згенерувати знову" title="Згенерувати знову">${ic('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>')}</button>
-        <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" title="Прочитати вголос"><span class="ic ic-speak">${ic('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>')}</span><span class="ic ic-pause">${ic('<path d="M8 5v14"/><path d="M16 5v14"/>')}</span><span class="spinner" aria-hidden="true"></span></button>
-        <button type="button" class="act" data-act="slow" aria-pressed="false" aria-label="Повільне озвучування (0,7×)" title="Повільне озвучування (0,7×)"><svg width="22" height="15" viewBox="0 0 256 175" fill="currentColor" aria-hidden="true"><use href="#svgrepo-307448"/></svg></button>
-        <button type="button" class="act" data-act="copy" aria-label="Скопіювати" title="Скопіювати">${ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')}</button>`;
+        <button type="button" class="act" data-act="like" aria-label="Подобається" data-tip="Подобається">${ic('<path d="M7 10v11"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 2 2.4l-1.4 6.9a2 2 0 0 1-2 1.6H7V10l4.2-6.3a1.8 1.8 0 0 1 3.3 1.2Z"/>')}</button>
+        <button type="button" class="act" data-act="dislike" aria-label="Не подобається" data-tip="Не подобається">${ic('<path d="M17 14V3"/><path d="M9 18.1 10 14H4.5a2 2 0 0 1-2-2.4l1.4-6.9a2 2 0 0 1 2-1.6H17v11l-4.2 6.3a1.8 1.8 0 0 1-3.3-1.2Z"/>')}</button>
+        <button type="button" class="act" data-act="regen" aria-label="Згенерувати знову" data-tip="Згенерувати знову">${ic('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>')}</button>
+        <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" data-tip="Прочитати вголос"><span class="ic ic-speak">${ic('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>')}</span><span class="ic ic-pause">${ic('<path d="M8 5v14"/><path d="M16 5v14"/>')}</span><span class="spinner" aria-hidden="true"></span></button>
+        <button type="button" class="act" data-act="slow" aria-pressed="false" aria-label="Повільне озвучування (0,7×)" data-tip="Повільне озвучування (0,7×)"><svg width="22" height="15" viewBox="0 0 256 175" fill="currentColor" aria-hidden="true"><use href="#svgrepo-307448"/></svg></button>
+        <button type="button" class="act" data-act="copy" aria-label="Скопіювати" data-tip="Скопіювати">${ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')}</button>`;
       el.appendChild(row);
     }
 
@@ -300,13 +529,14 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
     const fetchTtsChunk = async (chunk: string, signal: AbortSignal): Promise<Uint8Array> => {
       const enc = await encryptText(chunk);
       const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }), signal });
+      if (res.status === 401) { bounceToLogin(); throw new Error('session expired'); }
       const d: any = await res.json().catch(() => ({}));
-      if (!res.ok || !d.enc) throw new Error(d.error || 'tts failed');
+      if (!res.ok || !d.enc) throw new Error(d.error || `tts HTTP ${res.status}`);
       const payload = JSON.parse(await decryptText(d.enc));
       return Uint8Array.from(atob(payload.audio), (c) => c.charCodeAt(0));
     };
     const playAudio = (bin: Uint8Array, signal: AbortSignal, onTick?: (progress: number) => void) => new Promise<void>((resolve) => {
-      const url = URL.createObjectURL(new Blob([bin], { type: 'audio/mpeg' }));
+      const url = URL.createObjectURL(new Blob([new Uint8Array(bin)], { type: 'audio/mpeg' }));
       const audio = new Audio(url);
       audio.playbackRate = slowOn ? 0.7 : 1;
       speaking = audio;
@@ -464,7 +694,8 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
             const sourcesHtml = n
               ? `<details class="sources"><summary>Джерела (${n})</summary>${(payload.sources as string[]).map((s) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
               : '';
-            el.innerHTML = (await renderMathInHtml(renderSafe(ans))) + sourcesHtml;
+            el.innerHTML = (await renderAnswerMath(wrapBareLatex(ans))) + sourcesHtml;
+            void enhanceMermaid(el); void enhanceCodeBlocks(el);
           } else {
             el.textContent = ans;
           }
@@ -483,7 +714,8 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
               const v2ct2 = el.dataset.v2ct || '';
               const v2sec2 = el.dataset.v2sec ? Uint8Array.from(atob(el.dataset.v2sec), (c) => c.charCodeAt(0)) : new Uint8Array();
               const payload2 = JSON.parse(await decryptTextV2(blob2, encSig, pqcKeys, { ct: v2ct2, secret: v2sec2 }));
-              el.innerHTML = await renderMathInHtml(renderSafe(payload2.answer || ''));
+              el.innerHTML = await renderAnswerMath(wrapBareLatex(payload2.answer || ''));
+              void enhanceMermaid(el); void enhanceCodeBlocks(el);
               bubbleText.set(el, String(payload2.answer || ''));
               addActions(el);
               continue;
@@ -494,22 +726,56 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
       }
     }
 
+    async function appendVoiceTurn(turn: VoiceChatTurn) {
+      const follow = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 120;
+      greet?.remove();
+      const question = document.createElement('div');
+      question.className = 'msg user';
+      question.textContent = turn.question;
+      const answer = document.createElement('div');
+      answer.className = 'msg ai';
+      // Render each complete provider answer as one standard chat message.
+      answer.innerHTML = await renderAnswerMath(wrapBareLatex(turn.answer));
+      messages.append(question, answer);
+      if (follow) messages.scrollTop = messages.scrollHeight;
+      if (turn.terminated) {
+        await handleTermination(answer, turn.answer);
+        return;
+      }
+      bubbleText.set(answer, turn.answer);
+      addActions(answer);
+      hist.push({ role: 'user', content: turn.question }, { role: 'assistant', content: turn.answer });
+      if (hist.length > 8) hist.splice(0, hist.length - 8);
+      await saveChat();
+    }
+
     async function sendMsg(msg: string) {
       if (!msg || sending) return;
       sending = true;
       syncSend();
+      // Attachment v1: full file text is sealed into the message envelope; the
+      // bubble and the history keep only a short marker (the file is not re-sent
+      // on follow-ups — the вижимка/assistant answer carries what matters).
+      const att = pendingAttachment;
+      const sealedText = att ? composeWithAttachment(msg, att) : msg;
+      const bubbleLabel = att ? `${msg}\n${attachmentMarker(att)}` : msg; // NOT 'bubbleText' — that name is the WeakMap above
+      const histText = att ? `${msg} (студент додав файл: ${att.name})` : msg;
+      pendingAttachment = null;
+      attachChip.hidden = true;
       // show the user's bubble immediately and clear the input (plaintext never leaves the browser)
       greet?.remove();
       const div = document.createElement('div');
       div.className = 'msg user';
-      div.textContent = msg;
+      div.textContent = bubbleLabel;
       messages.appendChild(div);
       messages.scrollTop = messages.scrollHeight;
       input.value = '';
       input.style.height = 'auto';
-      typing.classList.add('on');
+      const thinking = makeThinkingBubble();
+      messages.appendChild(thinking);
+      messages.scrollTop = messages.scrollHeight;
       messages.setAttribute('aria-busy', 'true');
-      hist.push({ role: 'user', content: msg });
+      hist.push({ role: 'user', content: histText });
       if (hist.length > 8) hist.splice(0, hist.length - 8);
       const encHistoryFor = async (): Promise<string> => {
         const h = JSON.stringify(hist.slice(-8));
@@ -520,24 +786,126 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
         const fd = new FormData();
         fd.set('message', '');
         if (pqcKeys) {
-          const sealed = await encryptTextV2(msg, pqcKeys);
+          const sealed = await encryptTextV2(sealedText, pqcKeys);
           fd.set('enc', JSON.stringify(sealed.enc));
           fd.set('pqc', JSON.stringify(sealed.pqc));
           pendingV2 = { ct: sealed.pqc.ct, secret: sealed.secret };
         } else {
-          fd.set('enc', JSON.stringify(await encryptText(msg)));
+          fd.set('enc', JSON.stringify(await encryptText(sealedText)));
           pendingV2 = null;
         }
         fd.set('encHistory', await encHistoryFor());
+        if (pqcKeys) fd.set('stream', '1'); // SSE streaming (v2 only) — deltas render live
         let res = await fetch('/api/chat', { method: 'POST', body: fd });
-        let html = await res.text();
         if (res.status === 401) {
           // session expired/revoked server-side — don't pretend everything is fine
-          sessionStorage.removeItem('polytech_token');
-          localStorage.removeItem(CHAT_KEY);
-          location.replace('/login');
+          bounceToLogin();
           return;
         }
+        // STREAMED response: parse SSE, decrypt each sealed event with the SAME
+        // v2 secret as the request, render deltas live, swap in the final answer.
+        if ((res.headers.get('content-type') || '').includes('event-stream')) {
+          const el = thinking;
+          el.classList.remove('thinking');
+          el.classList.add('ai', 'streaming');
+          el.dataset.promoted = '1'; // the answer renders INTO this bubble — finally() must not remove it
+          let acc = '';
+          let lastPaint = 0;
+          let mmPreloaded = false; // download the mermaid chunk as soon as a fence appears in the stream
+          const paint = (force = false) => {
+            const now = Date.now();
+            if (!force && now - lastPaint < 120) return;
+            lastPaint = now;
+            el.innerHTML = renderSafe(acc) + '<span class="stream-caret" aria-hidden="true"></span>';
+            messages.scrollTop = messages.scrollHeight;
+          };
+          const reader = (res as any).body.getReader();
+          const dec = new TextDecoder();
+          let buf = '';
+          let finalPayload: any = null;
+          let finalEnc: any = null;
+          const handleEvent = async (raw: string) => {
+            const dataLine = raw.split('\n').find((l: string) => l.startsWith('data:'));
+            if (!dataLine) return;
+            let j: any;
+            try { j = JSON.parse(dataLine.slice(5).trim()); } catch { return; }
+            // deltas: AES-GCM sealed only (fast); final: sealed AND ML-DSA-65 signed
+            const plain = pqcKeys && j.enc
+              ? (j.sig ? await decryptTextV2(j.enc, j.sig, pqcKeys, pendingV2!) : await decryptTextV2Raw(j.enc, pendingV2!))
+              : JSON.stringify(j);
+            const p = JSON.parse(plain);
+            if (p.t === 'd') {
+              acc += p.x;
+              // the ~700KB mermaid chunk starts downloading the moment the
+              // stream reveals a diagram — it arrives during the remaining
+              // stream time, so finalize no longer waits for it
+              if (!mmPreloaded && acc.includes('```mermaid')) { mmPreloaded = true; preloadMermaid(); }
+              paint();
+            }
+            else if (p.t === 'final') { finalPayload = p; finalEnc = j; }
+            else if (p.t === 'err') { acc += `\n\n⚠️ ${p.m}`; paint(true); }
+          };
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let sep: number;
+            while ((sep = buf.indexOf('\n\n')) >= 0) {
+              const ev = buf.slice(0, sep);
+              buf = buf.slice(sep + 2);
+              await handleEvent(ev);
+            }
+          }
+          // EOF: the last event may sit in the buffer without a trailing blank
+          // line — never drop the final (sources!) event
+          if (buf.trim()) await handleEvent(buf);
+          if (finalPayload && finalEnc) {
+            // final sanitized answer — full render (math + code + sources), then
+            // bind the ciphertext like the non-stream path so the localStorage
+            // snapshot survives reloads and decryptBubbles skips it (data-dec).
+            // Wrapped separately: if ANY finalization step throws, the streamed
+            // answer stays on screen (never swap a good answer for an error).
+            try {
+            const ans = String(finalPayload.answer || acc || '');
+            const n = (finalPayload.sources || []).length;
+            const sourcesHtml = n
+              ? `<details class="sources"><summary>Джерела (${n})</summary>${(finalPayload.sources as string[]).map((s: string) => `<a href="${s}" target="_blank" rel="noopener noreferrer nofollow">${s}</a>`).join('')}</details>`
+              : '';
+            el.classList.remove('streaming');
+            el.innerHTML = (await renderAnswerMath(wrapBareLatex(ans))) + sourcesHtml;
+            void enhanceMermaid(el); void enhanceCodeBlocks(el);
+            bubbleText.set(el, ans);
+            el.dataset.enc = btoa(JSON.stringify(finalEnc.enc));
+            el.dataset.v = '2';
+            el.dataset.sig = String(finalEnc.sig || '');
+            el.dataset.dec = '1'; // already decrypted — decryptBubbles must skip it
+            el.dataset.v2ct = pendingV2!.ct;
+            el.dataset.v2sec = btoa(String.fromCharCode(...pendingV2!.secret));
+            if (finalPayload.terminated) handleTermination(el, ans);
+            if (ans) {
+              hist.push({ role: 'assistant', content: ans });
+              if (hist.length > 8) hist.splice(0, hist.length - 8);
+              addActions(el);
+            }
+            messages.scrollTop = messages.scrollHeight;
+            saveChat();
+            } catch (fe: any) {
+              console.error('finalize failed (streamed answer kept):', fe);
+              el.classList.remove('streaming');
+              el.innerHTML = renderSafe(acc) + '<p class="attach-notice">⚠️ відповідь отримано, але фінальне форматування не вдалося — текст збережено.</p>';
+            }
+          } else {
+            // stream ended without a final event — keep the partial answer visible
+            el.classList.remove('streaming');
+            el.innerHTML = renderSafe(acc || '(відповідь перервалася — спробуйте ще раз)');
+            messages.scrollTop = messages.scrollHeight;
+          }
+          pendingV2 = null;
+          return;
+        }
+        // non-stream path: consume the body as HTML here (the stream branch above
+        // must not touch it — reading text would consume the SSE body)
+        let html = await res.text();
         if (!res.ok && html.includes('Cannot decrypt')) {
           // server keypair rotated since page load — refetch keys, re-encrypt, resend once
           await refreshPqcKeys();
@@ -556,7 +924,17 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
           res = await fetch('/api/chat', { method: 'POST', body: fd2 });
           html = await res.text();
         }
+        if (!res.ok) {
+          // transient failure (429 rate limit, 5xx/CPU-limit error page, …) — retry once,
+          // then surface a visible error instead of inserting an HTML error page as a message
+          await new Promise((r) => setTimeout(r, 2500));
+          res = await fetch('/api/chat', { method: 'POST', body: fd });
+          html = await res.text();
+          if (res.status === 401) { bounceToLogin(); return; }
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         messages.insertAdjacentHTML('beforeend', html);
+        thinking.remove();
         // bind this response bubble to the v2 secret used for its request (if v2)
         const lastBubble = messages.lastElementChild as HTMLElement | null;
         if (pendingV2 && lastBubble?.dataset?.enc) {
@@ -567,15 +945,32 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
         messages.scrollTop = messages.scrollHeight;
         await decryptBubbles(messages);
         saveChat();
-      } catch {
-        if (hist[hist.length - 1]?.role === 'user' && hist[hist.length - 1]?.content === msg) hist.pop();
-        const err = document.createElement('div');
-        err.className = 'msg ai';
-        err.textContent = '⚠️ не вдалося надіслати (мережа або сесія). Спробуйте ще раз.';
-        messages.appendChild(err);
+      } catch (e: any) {
+        console.error('chat send failed:', e);
+        const isHttp = /^HTTP /.test(String(e?.message || ''));
+        // a promoted bubble already holds streamed answer text — NEVER destroy it;
+        // the error becomes a note under it, and the user's question stays in history
+        if (thinking.dataset.promoted && (thinking.textContent || '').trim() && thinking.isConnected) {
+          thinking.classList.remove('streaming');
+          const note = document.createElement('div');
+          note.className = 'msg ai';
+          note.textContent = isHttp
+            ? `⚠️ сервер перевантажений (${e.message}) — частину відповіди збережено.`
+            : `⚠️ відповідь перервалася (${String(e?.message || 'мережа').slice(0, 80)}) — збережено те, що встигло згенеруватись.`;
+          thinking.insertAdjacentElement('afterend', note);
+          messages.scrollTop = messages.scrollHeight;
+        } else {
+          if (hist[hist.length - 1]?.role === 'user' && hist[hist.length - 1]?.content === msg) hist.pop();
+          const err = document.createElement('div');
+          err.className = 'msg ai';
+          err.textContent = isHttp
+            ? `⚠️ сервер перевантажений (${e.message}) — спробуйте ще раз за хвилину.`
+            : '⚠️ не вдалося надіслати (мережа або сесія). Спробуйте ще раз.';
+          thinking.replaceWith(err);
+        }
       } finally {
         sending = false;
-        typing.classList.remove('on');
+        if (!thinking.dataset.promoted) thinking.remove(); // streamed answers render INTO the thinking bubble
         messages.removeAttribute('aria-busy');
         syncSend();
       }
@@ -615,6 +1010,7 @@ export const prerender = true; // static shell — auth is enforced by /api/* (c
             const enc = await encryptBytes(buf);
             const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enc }) });
             const d: any = await res.json().catch(() => ({}));
+            if (res.status === 401) { bounceToLogin(); return; }
             if (!res.ok || !d.enc) throw new Error(d.error || 'stt failed');
             const text = JSON.parse(new TextDecoder().decode(await decryptBytes(d.enc))).text || '';
             if (text) {

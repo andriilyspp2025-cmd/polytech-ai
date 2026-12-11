@@ -97,7 +97,7 @@ export async function savePrefs(p: Prefs): Promise<void> {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(p)));
       const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b)));
-      localStorage.setItem(LS_BLOB, JSON.stringify({ iv: b64(iv), ct: b64(ct) }));
+      localStorage.setItem(LS_BLOB, JSON.stringify({ iv: b64(iv.buffer), ct: b64(ct) }));
     }
     // 1-byte pre-paint hint — unless the user opted out of even that
     if (p.font === 'dyslexia' && !p.noHint) localStorage.setItem(LS_HINT, '1');
@@ -147,4 +147,7 @@ export function applyPrefs(p: Prefs): void {
   if (p.ruler) el.setAttribute('data-ruler', 'on'); else el.removeAttribute('data-ruler');
   if (p.simplify) el.setAttribute('data-simplify', 'on'); else el.removeAttribute('data-simplify');
   if (p.palette !== 'default') el.setAttribute('data-palette', p.palette); else el.removeAttribute('data-palette');
+  // non-visual prefs still get DOM state so every listener can react in real time
+  if (p.highlight) el.setAttribute('data-highlight', 'on'); else el.removeAttribute('data-highlight');
+  if (p.slowAudio) el.setAttribute('data-slow', 'on'); else el.removeAttribute('data-slow');
 }
