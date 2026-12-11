@@ -64,7 +64,7 @@ export const prerender = false;
     import { renderAnswerMath, wrapBareLatex } from '../lib/math';
     import { enhanceCodeBlocks } from '../lib/code';
     import { enhanceMermaid, preloadMermaid } from '../lib/mermaid';
-    import { readAttachment, composeWithAttachment, attachmentMarker, Attachment } from '../lib/attach';
+    import { readAttachment, composeWithAttachment, attachmentMarker, type Attachment } from '../lib/attach';
     import { fetchPqcKeys } from '../lib/pqc';
     import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
     import { initLiveVoice, type VoiceChatTurn } from '../lib/live-voice';
@@ -735,7 +735,7 @@ export const prerender = false;
       const answer = document.createElement('div');
       answer.className = 'msg ai';
       // Render each complete provider answer as one standard chat message.
-      answer.innerHTML = await renderMathInHtml(renderSafe(turn.answer));
+      answer.innerHTML = await renderAnswerMath(wrapBareLatex(turn.answer));
       messages.append(question, answer);
       if (follow) messages.scrollTop = messages.scrollHeight;
       if (turn.terminated) {
