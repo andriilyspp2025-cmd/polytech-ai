@@ -1,0 +1,77 @@
+---
+const actions = [
+  { action: 'schedule', label: 'Розклад' },
+  { action: 'pdf', label: 'Розібрати PDF' },
+  { action: 'voice', label: 'Голосова розмова' },
+  { action: 'history', label: 'Історія' },
+];
+const concepts = ['Редакційний', 'Пульт', 'Голос'];
+---
+<div class="concept-toolbar">
+  <nav class="concept-switch" aria-label="Вигляд чату">
+    {concepts.map((label, index) => (
+      <button type="button" data-concept-select={index + 1} aria-label={label}
+        title={label} aria-pressed={index === 0}>{String(index + 1).padStart(2, '0')}</button>
+    ))}
+  </nav>
+</div>
+
+<aside class="concept-rail" data-concept-only="1" aria-label="Навігація журналу">
+  <button type="button" class="index-trigger" data-open-panel="concept-index">Індекс <span aria-hidden="true">☷</span></button>
+  <div class="editorial-masthead"><span>Львівська політехніка</span><strong>Навчальний <br />чат</strong></div>
+</aside>
+
+<nav class="instrument-dock" data-concept-only="2" aria-label="Пульт керування">
+  <button type="button" data-open-panel="concept-palette">Команди <kbd>⌘/Ctrl K</kbd></button>
+  <button type="button" data-chat-action="voice">Голос</button>
+  <button type="button" data-chat-action="pdf">PDF</button>
+  <button type="button" data-chat-action="history">Історія</button>
+</nav>
+
+<section class="concept-instrument" data-concept-only="2" aria-label="Стан системи">
+  <h2>Пульт студента</h2>
+  <dl>
+    <div><dt>WebSocket</dt><dd data-voice-status>Вимкнено</dd></div>
+    <div><dt>Час підключення</dt><dd data-voice-latency>—</dd></div>
+    <div><dt>Чат і OCR</dt><dd data-chat-status aria-live="polite">Готово</dd></div>
+  </dl>
+</section>
+
+<section class="concept-spatial" data-concept-only="3" aria-label="Голосовий простір">
+  <div class="spatial-voice">
+    <button type="button" class="voice-stage" data-chat-action="voice" aria-label="Відкрити голосову розмову">
+      <span class="voice-form" aria-hidden="true"></span>
+      <span data-voice-status>Почати розмову</span>
+    </button>
+  </div>
+  <details class="spatial-actions">
+    <summary>Швидкі дії</summary>
+    <div>
+      {actions.filter(item => item.action !== 'voice').map(({ action, label }) =>
+        <button type="button" data-chat-action={action}>{label}</button>)}
+    </div>
+  </details>
+</section>
+
+<dialog class="concept-panel concept-sheet" id="concept-index" aria-labelledby="index-title">
+  <div class="concept-panel-head"><h2 id="index-title">Індекс</h2><form method="dialog"><button aria-label="Закрити індекс">×</button></form></div>
+  <ol>
+    {actions.map(({ action, label }) => <li><button type="button" data-chat-action={action}>{label}</button></li>)}
+  </ol>
+</dialog>
+
+<dialog class="concept-panel" id="concept-palette" aria-labelledby="palette-title">
+  <div class="concept-panel-head"><h2 id="palette-title">Команди</h2><form method="dialog"><button aria-label="Закрити команди">×</button></form></div>
+  <label for="concept-search">Знайти дію</label>
+  <input id="concept-search" type="search" autocomplete="off" autofocus />
+  <ul>
+    {actions.map(({ action, label }) => <li><button type="button" data-chat-action={action}>{label}</button></li>)}
+  </ul>
+  <p id="concept-search-empty" hidden>Дій із такою назвою немає.</p>
+</dialog>
+
+<dialog class="concept-panel" id="concept-history" aria-labelledby="history-title">
+  <div class="concept-panel-head"><h2 id="history-title">Історія цієї розмови</h2><form method="dialog"><button aria-label="Закрити історію">×</button></form></div>
+  <ol id="concept-history-list"></ol>
+  <p id="concept-history-empty">Тут з’являться ваші запитання.</p>
+</dialog>

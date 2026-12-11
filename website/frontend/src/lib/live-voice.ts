@@ -2,14 +2,16 @@ import { b64, deriveKeyV2, encapsulate, fetchPqcKeys } from './pqc';
 
 const SAMPLE_RATE = 24000;
 const MAX_PENDING_FRAMES = 8;
-const states = {
-  connecting: 'Підключення',
-  listening: 'Слухаю',
-  thinking: 'Думаю',
-  speaking: 'Говорю',
-};
-type State = keyof typeof states;
-type Transcript = { role: 'user' | 'assistant'; content: string; final: boolean };
+type State = 'connecting' | 'listening' | 'thinking' | 'speaking';
+export type VoiceState = State | 'idle';
+export type VoiceTelemetry = { state: VoiceState; amplitude: number; setupMs?: number };
+
+function amplitude(samples: Int16Array | Float32Array, scale: number) {
+  let squares = 0;
+  for (let i = 0; i < samples.length; i += 8) squares += (samples[i] / scale) ** 2;
+  return Math.min(1, Math.sqrt(squares / Math.max(1, Math.ceil(samples.length / 8))) * 3);
+}
+export type Transcript = { role: 'user' | 'assistant'; content: string; final: boolean };
 export type VoiceChatTurn = { question: string; answer: string; terminated?: boolean };
 type TurnNotice = ({ state: 'pending' | 'failed' } | (VoiceChatTurn & { state: 'complete' })) & { id: string };
 
@@ -53,6 +55,7 @@ class LiveVoiceSession {
     private readonly onTranscript: (entry: Transcript) => void = () => {},
     private readonly onCaptionsUnavailable: () => void = () => {},
     private readonly onChatTurn: (turn: VoiceChatTurn) => void = () => {},
+    private readonly onLevel: (level: number, source: 'mic' | 'output') => void = () => {},
   ) {}
 
   async start() {
@@ -90,7 +93,10 @@ class LiveVoiceSession {
       await this.context.audioWorklet.addModule('/live-voice-capture.js');
       if (this.closed) return;
       this.capture = new AudioWorkletNode(this.context, 'live-voice-capture', { numberOfOutputs: 0, channelCount: 1 });
-      this.capture.port.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => this.sendAudio(data);
+      this.capture.port.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+        this.onLevel(this.muted ? 0 : amplitude(new Int16Array(data), 32768), 'mic');
+        this.sendAudio(data);
+      };
       this.microphone = this.context.createMediaStreamSource(stream);
 
       const url = new URL('/api/live-voice', location.href);
@@ -226,6 +232,7 @@ class LiveVoiceSession {
     source.start(start);
     this.nextStart = start + buffer.duration;
     this.onState('speaking');
+    this.onLevel(amplitude(output, 1), 'output');
   }
 
   private clearPlayback() {
@@ -291,139 +298,4 @@ class LiveVoiceSession {
     this.onEnd(message);
   }
 }
-
-export function initLiveVoice(onChatTurn: (turn: VoiceChatTurn) => void) {
-  const panel = document.querySelector<HTMLDialogElement>('#live-voice')!;
-  const toggle = document.querySelector<HTMLButtonElement>('#live-voice-toggle')!;
-  const start = document.querySelector<HTMLButtonElement>('#live-voice-start')!;
-  const close = document.querySelector<HTMLButtonElement>('#live-voice-close')!;
-  const mute = document.querySelector<HTMLButtonElement>('#live-voice-mute')!;
-  const stop = document.querySelector<HTMLButtonElement>('#live-voice-stop')!;
-  const status = document.querySelector<HTMLElement>('#live-voice-status')!;
-  const scroll = document.querySelector<HTMLElement>('#live-voice-scroll')!;
-  const turns = document.querySelector<HTMLOListElement>('#live-voice-turns')!;
-  const empty = document.querySelector<HTMLElement>('#live-voice-empty')!;
-  const draft = document.querySelector<HTMLElement>('#live-voice-draft')!;
-  const interim = document.querySelector<HTMLElement>('#live-voice-interim')!;
-  const captions = document.querySelector<HTMLElement>('#live-voice-captions')!;
-  const chatStatus = document.querySelector<HTMLElement>('#live-voice-chat-status')!;
-  let session: LiveVoiceSession | undefined;
-  let state: State = 'connecting';
-  let pendingDivider = false;
-  let finishing = false;
-
-  function showStatus() {
-    const text = states[state] + (session?.muted ? ' · Мікрофон вимкнено' : '');
-    if (status.textContent !== text) status.textContent = text;
-    mute.disabled = state === 'connecting';
-    panel.dataset.state = state;
-    panel.toggleAttribute('data-muted', session?.muted === true);
-    const label = session?.muted ? 'Увімкнути мікрофон' : 'Вимкнути мікрофон';
-    mute.querySelector('span')!.textContent = label;
-    // Keep the accessible toggle name stable while its visible label offers the next action.
-    mute.setAttribute('aria-label', 'Вимкнути мікрофон');
-  }
-
-  function showTranscript(entry: Transcript) {
-    const follow = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 72;
-    empty.hidden = true;
-    if (!entry.final) {
-      interim.textContent = entry.content;
-      draft.hidden = false;
-    } else {
-      if (pendingDivider) {
-        const divider = document.createElement('li');
-        divider.className = 'voice-divider';
-        divider.textContent = 'Нова сесія';
-        turns.append(divider);
-        pendingDivider = false;
-      }
-      if (entry.role === 'user') {
-        draft.hidden = true;
-        interim.textContent = '';
-      }
-      const turn = document.createElement('li');
-      turn.className = 'voice-turn voice-turn-' + entry.role;
-      const speaker = document.createElement('span');
-      speaker.textContent = entry.role === 'user' ? 'Ви' : 'Polytech AI';
-      const text = document.createElement('p');
-      text.textContent = entry.content;
-      turn.append(speaker, text);
-      turns.append(turn);
-    }
-    if (follow) scroll.scrollTop = scroll.scrollHeight;
-  }
-
-  function startConversation() {
-    if (session) return;
-    pendingDivider = turns.children.length > 0;
-    captions.hidden = true;
-    chatStatus.hidden = true;
-    finishing = false;
-    state = 'connecting';
-    session = new LiveVoiceSession((next) => {
-      if (finishing) return;
-      state = next;
-      showStatus();
-    }, (message) => {
-      if (finishing) {
-        chatStatus.hidden = message === 'Голосову сесію завершено.';
-        chatStatus.textContent = chatStatus.hidden ? '' : message;
-      }
-      session = undefined;
-      finishing = false;
-      if (interim.textContent) {
-        // Keep what arrived before ending, even if Deepgram never finalized the turn.
-        showTranscript({ role: 'user', final: true, content: interim.textContent });
-      }
-      status.textContent = message;
-      delete panel.dataset.state;
-      panel.removeAttribute('data-muted');
-      const wasFocused = panel.contains(document.activeElement);
-      start.hidden = false;
-      mute.hidden = stop.hidden = true;
-      mute.setAttribute('aria-pressed', 'false');
-      if (wasFocused) start.focus();
-    }, showTranscript, () => { captions.hidden = false; }, onChatTurn);
-    start.hidden = true;
-    mute.hidden = stop.hidden = false;
-    showStatus();
-    stop.focus();
-    void session.start();
-  }
-
-  toggle.addEventListener('click', () => {
-    if (panel.open) return;
-    panel.showModal();
-    toggle.setAttribute('aria-expanded', 'true');
-    if (!turns.children.length && !status.textContent) startConversation();
-    else scroll.focus();
-  });
-  start.addEventListener('click', startConversation);
-  function finishConversation() {
-    if (!session || finishing) return;
-    finishing = true;
-    status.textContent = 'Завершую розмову. Повна відповідь з’явиться в чаті.';
-    chatStatus.textContent = status.textContent;
-    chatStatus.hidden = false;
-    delete panel.dataset.state;
-    mute.hidden = stop.hidden = true;
-    if (panel.open) close.focus();
-    session.finish();
-  }
-  close.addEventListener('click', () => panel.close());
-  panel.addEventListener('close', () => {
-    finishConversation();
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-  });
-  mute.addEventListener('click', () => {
-    if (!session) return;
-    session.setMuted(!session.muted);
-    mute.setAttribute('aria-pressed', String(session.muted));
-    showStatus();
-  });
-  stop.addEventListener('click', finishConversation);
-  window.addEventListener('pagehide', () => session?.stop());
-  return () => session?.stop();
-}
+export { LiveVoiceSession };

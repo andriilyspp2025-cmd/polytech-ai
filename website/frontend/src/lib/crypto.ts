@@ -93,18 +93,17 @@ export interface V2Sealed {
 
 export async function encryptTextV2(plaintext: string, keys: PqcKeys): Promise<V2Sealed> {
   const { ct, secret } = encapsulate(keys.kemPk);
-  const kemCtBytes = pb64.dec(ct);
-  const key = await deriveKeyV2(getToken(), secret, kemCtBytes);
+  return { enc: await encryptTextV2Raw(plaintext, { ct, secret }), pqc: { alg: KEM_ALG, ct }, secret };
+}
+
+export async function encryptTextV2Raw(plaintext: string, envelope: { ct: string; secret: Uint8Array }): Promise<EncBlob> {
+  const key = await deriveKeyV2(getToken(), envelope.secret, pb64.dec(envelope.ct));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
   const bytes = new Uint8Array(sealed);
   const ctBytes = bytes.slice(0, bytes.length - 16);
   const tag = bytes.slice(bytes.length - 16);
-  return {
-    enc: { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ctBytes.buffer) },
-    pqc: { alg: KEM_ALG, ct },
-    secret,
-  };
+  return { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ctBytes.buffer) };
 }
 
 export async function decryptTextV2(

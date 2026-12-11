@@ -1,13 +1,16 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import LiveVoiceDialog from '../components/LiveVoiceDialog.astro';
+import ChatConcepts from '../components/ChatConcepts.astro';
+import '../styles/chat-concepts.css';
 import 'katex/dist/katex.min.css';
 
 // Serve with the microphone and same-origin WebSocket permissions for this request.
 export const prerender = false;
 ---
 <MainLayout title="Чат" loggedIn={true}>
-  <div class="chat-shell">
+  <div class="chat-shell" id="chat-workspace" data-concept="1">
+    <ChatConcepts />
     <div class="chat-inner">
       <!-- Turtle slow icon. Source: https://www.svgrepo.com/svg/307448/turtle-slow-slowly/
      License: SVG Repo License — https://www.svgrepo.com/page/licensing/#SVG%20Repo -->
@@ -15,12 +18,12 @@ export const prerender = false;
       <div id="messages" role="log" aria-live="polite" aria-label="Історія діалогу">
         <div class="greet" id="greet">
           <div class="rule"></div>
-          <h2>Polytech AI</h2>
-          <p>Асистент студентів НУЛП. Запитуйте про навчання, розклад, іспити, стипендії, Erasmus+.</p>
+          <h2><span data-concept-only="1">Що з’ясовуємо?</span><span data-concept-only="2">Новий запит</span><span data-concept-only="3">Продовжіть текстом</span></h2>
+          <p>Розклад, документи й навчання у Львівській політехніці.</p>
           <div class="chips">
-            <button class="chip" type="button">Коли сесія?</button>
-            <button class="chip" type="button">Як отримати стипендію?</button>
-            <button class="chip" type="button">Куди поїхати по Erasmus+?</button>
+            <button class="chip" type="button" data-chat-action="schedule">Розклад занять</button>
+            <button class="chip" type="button" data-chat-action="pdf">Розібрати PDF</button>
+            <button class="chip" type="button" data-chat-action="voice">Голосова розмова</button>
           </div>
         </div>
       </div>
@@ -60,19 +63,26 @@ export const prerender = false;
   </div>
 
   <script>
-    import { encryptText, decryptText, encryptBytes, decryptBytes, encryptTextV2, decryptTextV2, decryptTextV2Raw, renderSafe } from '../lib/crypto';
+    import { encryptText, decryptText, encryptBytes, decryptBytes, decryptTextV2, renderSafe } from '../lib/crypto';
     import { renderAnswerMath, wrapBareLatex } from '../lib/math';
     import { enhanceCodeBlocks } from '../lib/code';
     import { enhanceMermaid, preloadMermaid } from '../lib/mermaid';
     import { readAttachment, composeWithAttachment, attachmentMarker, type Attachment } from '../lib/attach';
-    import { fetchPqcKeys } from '../lib/pqc';
+    import { fetchPqcKeys, type PqcKeys } from '../lib/pqc';
+    import { requestChat, readChatStream } from '../lib/chat-client';
+    import { CHAT_KEY, createChatHistory } from '../lib/chat-history';
+    import { requestOcr } from '../lib/ocr';
+    import { initChatConcepts } from '../lib/chat-concepts';
     import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
-    import { initLiveVoice, type VoiceChatTurn } from '../lib/live-voice';
+    import { initLiveVoice } from '../lib/live-voice-dialog';
+    import type { VoiceChatTurn } from '../lib/live-voice';
 
+    const publishChatActivity = (text: string) => window.dispatchEvent(new CustomEvent('chat-activity', { detail: text }));
+    initChatConcepts();
     let voiceTurns = Promise.resolve();
     const stopLiveVoice = initLiveVoice((turn) => {
       voiceTurns = voiceTurns.then(() => appendVoiceTurn(turn)).catch(() => {});
-    });
+    }, (detail) => window.dispatchEvent(new CustomEvent('voice-telemetry', { detail })));
 
     // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
     const bounceToLogin = () => {
@@ -114,9 +124,18 @@ export const prerender = false;
 
     // Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed responses).
     // Falls back to v1 (HKDF + AES-GCM) if the server exposes no PQC keys.
-    let pqcKeys: any = null;
+    let pqcKeys: PqcKeys | null = null;
     let pendingV2: { ct: string; secret: Uint8Array } | null = null;
     async function refreshPqcKeys() { pqcKeys = await fetchPqcKeys(true); }
+    // scroll-to-bottom arrow when deep in the chat
+    const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
+    const syncToBottom = () => {
+      const deep = messages.scrollHeight - messages.scrollTop - messages.clientHeight > 240;
+      toBottom.classList.toggle('show', deep);
+    };
+    messages.addEventListener('scroll', syncToBottom, { passive: true });
+    toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
+
     // wait for PQC keys before restoring, so v2 bubbles decrypt on the first pass
     (async () => {
       try { pqcKeys = await fetchPqcKeys(); } catch { /* v1 fallback */ }
@@ -135,7 +154,7 @@ export const prerender = false;
     })();
 
     // suggestion chips fill the input
-    document.querySelectorAll('.chip').forEach((b) =>
+    document.querySelectorAll('.chip:not([data-chat-action])').forEach((b) =>
       b.addEventListener('click', () => {
         input.value = (b as HTMLButtonElement).textContent || '';
         input.dispatchEvent(new Event('input', { bubbles: true })); // enables the send button
@@ -152,14 +171,6 @@ export const prerender = false;
       syncSend();
     });
 
-    // scroll-to-bottom arrow when deep in the chat
-    const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
-    const syncToBottom = () => {
-      const deep = messages.scrollHeight - messages.scrollTop - messages.clientHeight > 240;
-      toBottom.classList.toggle('show', deep);
-    };
-    messages.addEventListener('scroll', syncToBottom, { passive: true });
-    toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (input.value.trim()) (document.getElementById('chat-form') as HTMLFormElement).requestSubmit(); }
     });
@@ -232,6 +243,8 @@ export const prerender = false;
     const attachRemove = document.getElementById('attach-remove') as HTMLButtonElement;
     const attachNotice = document.getElementById('attach-notice') as HTMLElement;
     let pendingAttachment: Attachment | null = null;
+    let attachmentRevision = 0;
+    let readingAttachment = false;
     let attachTimer: any = null;
     const showAttachNotice = (text: string) => {
       attachNotice.textContent = text;
@@ -240,55 +253,38 @@ export const prerender = false;
       attachTimer = setTimeout(() => { attachNotice.hidden = true; }, 6000);
     };
 
-    // base64 helper (chunked — String.fromCharCode chokes on big arrays)
-    const fileToB64 = async (f: File): Promise<string> => {
-      const buf = new Uint8Array(await f.arrayBuffer());
-      let bin = '';
-      const CH = 0x8000;
-      for (let i = 0; i < buf.length; i += CH) bin += String.fromCharCode(...buf.subarray(i, i + CH));
-      return btoa(bin);
-    };
-    // sealed OCR transport: encrypt with the same PQC v2 envelope, decrypt the
-    // signed response; plaintext fallback for the preview (E2E-off) stack
-    const ocrTransport = async (f: File): Promise<string | string> => {
-      try {
-        const mime = f.type || (/\.\w+$/.test(f.name) ? guessMime(f.name) : 'application/octet-stream');
-        const payload = JSON.stringify({ name: f.name, mime, data: await fileToB64(f) });
-        if (pqcKeys) {
-          const sealed = await encryptTextV2(payload, pqcKeys);
-          const res = await fetch('/api/ocr', { method: 'POST', body: JSON.stringify({ enc: sealed.enc, pqc: sealed.pqc }) });
-          const j = await res.json().catch(() => ({}));
-          if (!res.ok) return String((j as any).error || `OCR HTTP ${res.status}`);
-          const plain = await decryptTextV2((j as any).enc, (j as any).sig, pqcKeys, { ct: sealed.pqc.ct, secret: sealed.secret });
-          return (JSON.parse(plain).text as string) ?? '';
-        }
-        const res = await fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok) return String((j as any).error || `OCR HTTP ${res.status}`);
-        return String((j as any).text ?? '');
-      } catch (e: any) {
-        return `Не вдалося обробити файл: ${String(e?.message || e).slice(0, 120)}`;
-      }
-    };
-    const guessMime = (name: string): string => {
-      const ext = name.toLowerCase().split('.').pop() || '';
-      const map: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf' };
-      return map[ext] || 'application/octet-stream';
+    const ocrTransport = (file: File) => {
+      if (!pqcKeys) throw new Error('OCR потребує захищеного з’єднання. Оновіть сторінку.');
+      return requestOcr(file, pqcKeys);
     };
 
     // shared handler for picker + drag&drop
     const handleFile = async (f: File) => {
+      if (readingAttachment) return;
+      const revision = ++attachmentRevision;
+      readingAttachment = true;
+      pendingAttachment = null;
       attachChip.hidden = false;
       attachChipName.textContent = `${f.name} • обробляю…`;
       try {
-        const r = await readAttachment(f, ocrTransport);
+        const r = await readAttachment(f, ocrTransport, (status) => {
+          if (revision !== attachmentRevision) return;
+          const label = status === 'ocr-pdf' ? 'PDF потребує OCR' : 'Розпізнаю зображення';
+          attachChipName.textContent = f.name + ' · ' + label;
+          publishChatActivity(label);
+        });
+        if (revision !== attachmentRevision) return;
         if (typeof r === 'string') { attachChip.hidden = true; showAttachNotice(r); return; }
         pendingAttachment = r;
         attachChipName.textContent = r.name + (r.truncated ? ' • обрізано до 20 000 символів' : '');
         input.focus();
       } catch (e: any) {
+        if (revision !== attachmentRevision) return;
         attachChip.hidden = true;
         showAttachNotice(`Не вдалося обробити файл: ${String(e?.message || e).slice(0, 120)}`);
+      } finally {
+        readingAttachment = false;
+        publishChatActivity('');
       }
     };
     attachBtn.addEventListener('click', () => attachInput.click());
@@ -298,6 +294,7 @@ export const prerender = false;
       if (f) await handleFile(f);
     });
     attachRemove.addEventListener('click', () => {
+      attachmentRevision++;
       pendingAttachment = null;
       attachChip.hidden = true;
     });
@@ -347,54 +344,13 @@ export const prerender = false;
     // encrypted with the session key before storing). Survives tab close for as long as the
     // session lives; guarded by a hash of the session token so a different account on the same
     // browser never sees undecipherable blobs. Cleared on logout / account deletion / termination.
-    const CHAT_KEY = 'polytech-chat-v1';
-    let saveRevision = 0;
-    const sha256hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('');
-    async function saveChat() {
-      const revision = ++saveRevision;
-      try {
-        const token = sessionStorage.getItem('polytech_token') || '';
-        const els = Array.from(messages.querySelectorAll('.msg')) as HTMLElement[];
-        const out: string[] = [];
-        for (const el of els.slice(-40)) {
-          if (el.hasAttribute('data-terminated')) continue;
-          if (el.dataset.enc) {
-            const snapshot = document.createElement('div');
-            snapshot.className = el.classList.contains('user') ? 'msg user' : 'msg ai';
-            for (const key of ['enc', 'v', 'sig', 'v2ct', 'v2sec']) {
-              const value = el.dataset[key];
-              if (value) snapshot.dataset[key] = value;
-            }
-            out.push(snapshot.outerHTML);
-            continue;
-          }
-          if (el.classList.contains('user')) {
-            const t = el.textContent || '';
-            if (!t) continue;
-            const encB64 = btoa(JSON.stringify(await encryptText(t))); // v1: key derives from the session token
-            out.push(`<div class="msg user" data-enc="${encB64}">🔒 розшифровка…</div>`);
-          } else {
-            const answer = bubbleText.get(el);
-            if (!answer) continue;
-            const encB64 = btoa(JSON.stringify(await encryptText(JSON.stringify({ answer }))));
-            out.push(`<div class="msg ai" data-enc="${encB64}"></div>`);
-          }
-        }
-        const th = await sha256hex(token);
-        if (revision === saveRevision) localStorage.setItem(CHAT_KEY, JSON.stringify({ th, bubbles: out }));
-      } catch { /* quota/crypto failure — history just won't survive */ }
-    }
+    const { save: saveHistory, restore: readHistory } = createChatHistory();
+    const saveChat = () => saveHistory(Array.from(messages.querySelectorAll<HTMLElement>('.msg')), bubbleText);
     async function restoreChat() {
       try {
-        const raw = localStorage.getItem(CHAT_KEY);
-        if (!raw) return;
-        const snap = JSON.parse(raw);
-        const token = sessionStorage.getItem('polytech_token') || '';
-        if (!snap?.bubbles || (await sha256hex(token)) !== snap.th) {
-          localStorage.removeItem(CHAT_KEY); // different/expired session — ciphertext is useless to it
-          return;
-        }
-        messages.insertAdjacentHTML('beforeend', (snap.bubbles as string[]).join(''));
+        const bubbles = await readHistory();
+        if (!bubbles.length) return;
+        messages.append(...bubbles);
         greet?.remove();
         await decryptBubbles(messages);
         // restored bubbles may have been snapshotted BEFORE mermaid/highlight
@@ -757,6 +713,7 @@ export const prerender = false;
       // bubble and the history keep only a short marker (the file is not re-sent
       // on follow-ups — the вижимка/assistant answer carries what matters).
       const att = pendingAttachment;
+      attachmentRevision++;
       const sealedText = att ? composeWithAttachment(msg, att) : msg;
       const bubbleLabel = att ? `${msg}\n${attachmentMarker(att)}` : msg; // NOT 'bubbleText' — that name is the WeakMap above
       const histText = att ? `${msg} (студент додав файл: ${att.name})` : msg;
@@ -775,28 +732,13 @@ export const prerender = false;
       messages.appendChild(thinking);
       messages.scrollTop = messages.scrollHeight;
       messages.setAttribute('aria-busy', 'true');
+      publishChatActivity('Шукаю в базі знань');
+      const previousTurns = hist.slice(-8);
       hist.push({ role: 'user', content: histText });
       if (hist.length > 8) hist.splice(0, hist.length - 8);
-      const encHistoryFor = async (): Promise<string> => {
-        const h = JSON.stringify(hist.slice(-8));
-        if (pqcKeys) return JSON.stringify((await encryptTextV2(h, pqcKeys)).enc);
-        return JSON.stringify(await encryptText(h));
-      };
       try {
-        const fd = new FormData();
-        fd.set('message', '');
-        if (pqcKeys) {
-          const sealed = await encryptTextV2(sealedText, pqcKeys);
-          fd.set('enc', JSON.stringify(sealed.enc));
-          fd.set('pqc', JSON.stringify(sealed.pqc));
-          pendingV2 = { ct: sealed.pqc.ct, secret: sealed.secret };
-        } else {
-          fd.set('enc', JSON.stringify(await encryptText(sealedText)));
-          pendingV2 = null;
-        }
-        fd.set('encHistory', await encHistoryFor());
-        if (pqcKeys) fd.set('stream', '1'); // SSE streaming (v2 only) — deltas render live
-        let res = await fetch('/api/chat', { method: 'POST', body: fd });
+        let { response: res, envelope } = await requestChat(sealedText, previousTurns, pqcKeys, true);
+        pendingV2 = envelope;
         if (res.status === 401) {
           // session expired/revoked server-side — don't pretend everything is fine
           bounceToLogin();
@@ -819,46 +761,16 @@ export const prerender = false;
             el.innerHTML = renderSafe(acc) + '<span class="stream-caret" aria-hidden="true"></span>';
             messages.scrollTop = messages.scrollHeight;
           };
-          const reader = (res as any).body.getReader();
-          const dec = new TextDecoder();
-          let buf = '';
-          let finalPayload: any = null;
-          let finalEnc: any = null;
-          const handleEvent = async (raw: string) => {
-            const dataLine = raw.split('\n').find((l: string) => l.startsWith('data:'));
-            if (!dataLine) return;
-            let j: any;
-            try { j = JSON.parse(dataLine.slice(5).trim()); } catch { return; }
-            // deltas: AES-GCM sealed only (fast); final: sealed AND ML-DSA-65 signed
-            const plain = pqcKeys && j.enc
-              ? (j.sig ? await decryptTextV2(j.enc, j.sig, pqcKeys, pendingV2!) : await decryptTextV2Raw(j.enc, pendingV2!))
-              : JSON.stringify(j);
-            const p = JSON.parse(plain);
-            if (p.t === 'd') {
-              acc += p.x;
-              // the ~700KB mermaid chunk starts downloading the moment the
-              // stream reveals a diagram — it arrives during the remaining
-              // stream time, so finalize no longer waits for it
+          const { payload: finalPayload, envelope: finalEnc } = await readChatStream(res, pqcKeys, envelope, (event) => {
+            if (event.t === 'd') {
+              acc += event.x;
               if (!mmPreloaded && acc.includes('```mermaid')) { mmPreloaded = true; preloadMermaid(); }
               paint();
+            } else {
+              acc += '\n\n⚠️ ' + event.m;
+              paint(true);
             }
-            else if (p.t === 'final') { finalPayload = p; finalEnc = j; }
-            else if (p.t === 'err') { acc += `\n\n⚠️ ${p.m}`; paint(true); }
-          };
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buf += dec.decode(value, { stream: true });
-            let sep: number;
-            while ((sep = buf.indexOf('\n\n')) >= 0) {
-              const ev = buf.slice(0, sep);
-              buf = buf.slice(sep + 2);
-              await handleEvent(ev);
-            }
-          }
-          // EOF: the last event may sit in the buffer without a trailing blank
-          // line — never drop the final (sources!) event
-          if (buf.trim()) await handleEvent(buf);
+          });
           if (finalPayload && finalEnc) {
             // final sanitized answer — full render (math + code + sources), then
             // bind the ciphertext like the non-stream path so the localStorage
@@ -909,29 +821,17 @@ export const prerender = false;
         if (!res.ok && html.includes('Cannot decrypt')) {
           // server keypair rotated since page load — refetch keys, re-encrypt, resend once
           await refreshPqcKeys();
-          const fd2 = new FormData();
-          fd2.set('message', '');
-          if (pqcKeys) {
-            const s2 = await encryptTextV2(msg, pqcKeys);
-            fd2.set('enc', JSON.stringify(s2.enc));
-            fd2.set('pqc', JSON.stringify(s2.pqc));
-            pendingV2 = { ct: s2.pqc.ct, secret: s2.secret };
-          } else {
-            fd2.set('enc', JSON.stringify(await encryptText(msg)));
-            pendingV2 = null;
-          }
-          fd2.set('encHistory', await encHistoryFor());
-          res = await fetch('/api/chat', { method: 'POST', body: fd2 });
+          ({ response: res, envelope } = await requestChat(sealedText, previousTurns, pqcKeys));
+          pendingV2 = envelope;
           html = await res.text();
         }
-        if (!res.ok) {
-          // transient failure (429 rate limit, 5xx/CPU-limit error page, …) — retry once,
-          // then surface a visible error instead of inserting an HTML error page as a message
-          await new Promise((r) => setTimeout(r, 2500));
-          res = await fetch('/api/chat', { method: 'POST', body: fd });
+        if (res.status === 429 || res.status >= 500) {
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          ({ response: res, envelope } = await requestChat(sealedText, previousTurns, pqcKeys));
+          pendingV2 = envelope;
           html = await res.text();
-          if (res.status === 401) { bounceToLogin(); return; }
         }
+        if (res.status === 401) { bounceToLogin(); return; }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         messages.insertAdjacentHTML('beforeend', html);
         thinking.remove();
@@ -972,6 +872,7 @@ export const prerender = false;
         sending = false;
         if (!thinking.dataset.promoted) thinking.remove(); // streamed answers render INTO the thinking bubble
         messages.removeAttribute('aria-busy');
+        publishChatActivity('');
         syncSend();
       }
     }
