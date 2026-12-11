@@ -26,3 +26,6 @@ EXPOSE_DEVCODE = "true"
 # or Resend:
 # RESEND_API = "re_..."               # note: onboarding@resend.dev delivers only to the account email
 # MAIL_FROM = "Polytech AI <onboarding@resend.dev>"
+
+# For OCR on scanned PDFs and images, even when chat uses another provider.
+# MISTRAL_API_KEY = ""
