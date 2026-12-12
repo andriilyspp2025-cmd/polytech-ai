@@ -83,7 +83,6 @@ export const prerender = false;
     const stopLiveVoice = initLiveVoice((turn) => {
       voiceTurns = voiceTurns.then(() => appendVoiceTurn(turn)).catch(() => {});
     }, (detail) => window.dispatchEvent(new CustomEvent('voice-telemetry', { detail })));
-
     // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
     const bounceToLogin = () => {
       sessionStorage.removeItem('polytech_token');

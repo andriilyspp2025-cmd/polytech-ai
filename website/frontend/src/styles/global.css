@@ -371,7 +371,6 @@ html[data-simplify="on"] .mermaid-block { display: none; } /* simplify mode: tex
 @media (prefers-reduced-motion: reduce) { .tdots i { animation: none; opacity: 1; transform: none; } }
 html[data-motion="reduced"] .tdots i { animation: none !important; opacity: 1; transform: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-
 /* composer: the elevated glass element; navy send = the accent moment */
 .chat-inner { position: relative; }
 /* dots + input share one sticky wrapper, so the dots always flow right above the composer */
