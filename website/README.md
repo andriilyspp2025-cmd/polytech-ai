@@ -167,3 +167,15 @@ Hono Worker. Worker відкриває WebSocket до Deepgram, а запити 
 проєкту Deepgram відповідають вимозі нульового зберігання Polytech AI.
 Сервер не зберігає аудіо або транскрипти Live-режиму, а клієнт вмикає
 постквантове шифрування аудіопотоку до API Worker.
+
+## Автоматичний деплой форку
+
+Workers Builds підключається до `andriilyspp2025-cmd/polytech-ai` на Worker
+`polytech-ai-voice-test`. Основна гілка — `main`, кореневий каталог — `/`.
+Команда збірки: `sh website/cloudflare/build-fork.sh`. Команда деплою:
+`sh website/cloudflare/deploy-fork.sh`. Вимкніть збірки з інших гілок.
+Команда спочатку оновлює API Worker, тоді фронтенд. Токен Workers Builds має
+мати доступ до обох Worker в акаунті власника форку.
+
+Для ручного запуску виконайте ті самі дві команди в Bash після входу
+в Wrangler. Секрети Deepgram, OCR і LLM задаються в API Worker.
