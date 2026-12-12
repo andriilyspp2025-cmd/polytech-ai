@@ -87,14 +87,12 @@ A Sunfire security review (40/40 changed files, 13 findings) was run and **all f
 
 `cloudflare/STRATEGY.md` — dev/deploy strategy (wrangler, miniflare local, preview per PR, Neon+Hyperdrive Postgres, Cloudflare Access for @lpnu.ua, Workers AI for the LLM, R2 for the KB index, KV for rate limits). `cloudflare/worker/` — deployable Hono Worker; test-deployed with `wrangler dev --local` (all checks green) and `wrangler deploy --dry-run`.
 
-## Три інтерфейси чату
+## Робочий простір чату
 
-Відкрийте `/chat?theme=1` для редакційного вигляду з індексом, `/chat?theme=2`
-для пульта з телеметрією і палітрою дій (`Ctrl/⌘ + K`), або `/chat?theme=3`
-для голосового простору. Перемикач `01 / 02 / 03` оновлює адресу й зберігає
-вибір у браузері. Перемикання працює в межах того самого діалогу.
+У шапці чату є історія запитань і перемикач «Системна / Світла / Темна». Вибір
+зберігається у браузері. Налаштування доступності мають пріоритет над темою.
 
-У всіх трьох виглядах надішліть текстовий запит, прикріпіть PDF та відкрийте
+Щоб перевірити чат, надішліть текстовий запит, прикріпіть PDF та відкрийте
 Live. Для перевірки OCR візьміть PDF зі сканом або сторінкою з менше ніж
 50 символами текстового шару. Біля поля вводу має з’явитися статус OCR.
 Текстовий PDF із читабельним шаром обробляється локально через PDF.js.
