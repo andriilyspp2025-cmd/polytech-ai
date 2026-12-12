@@ -53,6 +53,11 @@ def build_index(kb_dir: str | None = None, index_path: str | None = None,
             "sources": c.sources,
             "heading": c.heading,
             "text": c.text,
+            "has_table": c.has_table,
+            "extractor": c.extractor,
+            "quality": c.quality,
+            "page": c.page,
+            "updated": c.updated,
         }
         for c in all_chunks
     ]

@@ -86,3 +86,84 @@ A Sunfire security review (40/40 changed files, 13 findings) was run and **all f
 ## Cloudflare
 
 `cloudflare/STRATEGY.md` — dev/deploy strategy (wrangler, miniflare local, preview per PR, Neon+Hyperdrive Postgres, Cloudflare Access for @lpnu.ua, Workers AI for the LLM, R2 for the KB index, KV for rate limits). `cloudflare/worker/` — deployable Hono Worker; test-deployed with `wrangler dev --local` (all checks green) and `wrangler deploy --dry-run`.
+
+## Три інтерфейси чату
+
+Відкрийте `/chat?theme=1` для редакційного вигляду з індексом, `/chat?theme=2`
+для пульта з телеметрією і палітрою дій (`Ctrl/⌘ + K`), або `/chat?theme=3`
+для голосового простору. Перемикач `01 / 02 / 03` оновлює адресу й зберігає
+вибір у браузері. Перемикання працює в межах того самого діалогу.
+
+У всіх трьох виглядах надішліть текстовий запит, прикріпіть PDF та відкрийте
+Live. Для перевірки OCR візьміть PDF зі сканом або сторінкою з менше ніж
+50 символами текстового шару. Біля поля вводу має з’явитися статус OCR.
+Текстовий PDF із читабельним шаром обробляється локально через PDF.js.
+Скан або пошкоджений шар надсилається через зашифрований маршрут `/api/ocr`
+до Mistral OCR. Повторне завантаження файлу з тим самим SHA-256 у цій вкладці
+використає раніше розпізнаний текст із пам’яті. Для OCR задайте
+`MISTRAL_API_KEY` у `website/cloudflare/worker/.dev.vars` або як секрет API
+Worker. Модель текстового чату можна конфігурувати окремо.
+
+Щоб перевірити Live, у тому самому API Worker задайте `DEEPGRAM_API_KEY` і
+`DEEPGRAM_THINK_URL` за інструкцією нижче. Дозвольте мікрофон у браузері,
+скажіть запит і завершіть Live, поки асистент відповідає. У відкритому чаті
+мають з’явитися запит і повна відповідь.
+
+Фронтенд запускає `npm run check` і `npm run build` у `website/frontend`;
+команди працюють і в PowerShell.
+
+## Live-режим Deepgram
+
+Голосовий режим використовує Cloudflare-версію Astro та прив’язку `API` до
+Hono Worker. Worker відкриває WebSocket до Deepgram, а запити Think повертаються
+до того ж генератора відповідей, що обслуговує текстовий чат, з його LLM,
+пошуком у базі знань і правилами безпеки. Deepgram отримує короткочасний
+підписаний доступ лише до маршруту Think.
+
+Вікно розмови показує проміжне розпізнавання мовлення та завершені репліки
+обох сторін. Проміжні субтитри надходять через окремий потік Deepgram Nova-3.
+У звичайному чаті кожен голосовий запит з’являється разом із повною відповіддю
+окремою парою повідомлень. Якщо завершити голосовий режим під час відповіді,
+мікрофон та озвучення зупиняються, а відкритий чат дочікується повного тексту.
+Вікно Live продовжує показувати субтитри окремо.
+
+1. Скопіюйте `website/cloudflare/worker/.dev.vars.example` у
+   `website/cloudflare/worker/.dev.vars`. У ньому задайте `DEEPGRAM_API_KEY`,
+   `DEEPGRAM_THINK_URL` та, за потреби, `DEEPGRAM_TTS_MODEL`. За замовчуванням
+   використовується український голос `flux-solomiya-uk` (Flux TTS Early Access).
+   Для перевірки аудіо без викликів LLM увімкніть `MOCK="1"`.
+2. Для локальної перевірки спрямуйте HTTPS-тунель на `http://127.0.0.1:8787`.
+   Задайте `DEEPGRAM_THINK_URL` як повну зовнішню адресу API Worker з шляхом
+   `/voice/live/think`, наприклад `https://<адреса-тунелю>/voice/live/think`.
+   Оновіть адресу та перезапустіть API Worker, якщо URL тунелю змінився.
+3. Запустіть API Worker в одному терміналі, з кореня репозиторію:
+
+   ```bash
+   cd website/cloudflare/worker
+   npm ci
+   npm run dev -- --local --port 8787
+   ```
+
+4. Зберіть і запустіть фронтенд іншим терміналом (команди для Bash), також з
+   кореня репозиторію. Wrangler має показати прив’язку API як `connected`.
+
+   ```bash
+   cd website/frontend
+   npm ci
+   npm run build
+   node ../cloudflare/worker/node_modules/wrangler/bin/wrangler.js dev --local --port 4321
+   ```
+
+5. Відкрийте `http://localhost:4321/chat`, увійдіть із тестовою адресою
+   `@lpnu.ua`, відкрийте Live-режим і дозвольте браузеру доступ до мікрофона.
+   Запитайте про стипендію українською й заговоріть, поки асистент відповідає:
+   відтворення має припинитися. Перевірте, що вимкнення мікрофона блокує нові
+   репліки, а завершення сесії звільняє мікрофон.
+
+Для розгортання задайте `DEEPGRAM_API_KEY` як Wrangler secret API Worker.
+Задайте `DEEPGRAM_THINK_URL` як зовнішній HTTPS-маршрут
+`/voice/live/think` **того самого** середовища API. Перед увімкненням
+для реальних користувачів перевірте, що налаштування зберігання даних вашого
+проєкту Deepgram відповідають вимозі нульового зберігання Polytech AI.
+Сервер не зберігає аудіо або транскрипти Live-режиму, а клієнт вмикає
+постквантове шифрування аудіопотоку до API Worker.

@@ -93,18 +93,17 @@ export interface V2Sealed {
 
 export async function encryptTextV2(plaintext: string, keys: PqcKeys): Promise<V2Sealed> {
   const { ct, secret } = encapsulate(keys.kemPk);
-  const kemCtBytes = pb64.dec(ct);
-  const key = await deriveKeyV2(getToken(), secret, kemCtBytes);
+  return { enc: await encryptTextV2Raw(plaintext, { ct, secret }), pqc: { alg: KEM_ALG, ct }, secret };
+}
+
+export async function encryptTextV2Raw(plaintext: string, envelope: { ct: string; secret: Uint8Array }): Promise<EncBlob> {
+  const key = await deriveKeyV2(getToken(), envelope.secret, pb64.dec(envelope.ct));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
   const bytes = new Uint8Array(sealed);
   const ctBytes = bytes.slice(0, bytes.length - 16);
   const tag = bytes.slice(bytes.length - 16);
-  return {
-    enc: { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ctBytes.buffer) },
-    pqc: { alg: KEM_ALG, ct },
-    secret,
-  };
+  return { iv: b64.enc(iv.buffer), tag: b64.enc(tag.buffer), ct: b64.enc(ctBytes.buffer) };
 }
 
 export async function decryptTextV2(
@@ -115,6 +114,25 @@ export async function decryptTextV2(
 ): Promise<string> {
   const data = canonicalEncBlob(blob.iv, blob.tag, blob.ct);
   if (!verifyCanonical(keys.sigPk, data, sig)) throw new Error('ML-DSA-65 signature verification failed');
+  const key = await deriveKeyV2(getToken(), pending.secret, pb64.dec(pending.ct));
+  const ct = new Uint8Array(b64.dec(blob.ct));
+  const tag = new Uint8Array(b64.dec(blob.tag));
+  const sealed = new Uint8Array(ct.length + tag.length);
+  sealed.set(ct, 0);
+  sealed.set(tag, ct.length);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64.dec(blob.iv)) }, key, sealed.buffer);
+  return new TextDecoder().decode(plain);
+}
+
+/** Streamed DELTA events: AES-GCM sealed with the same v2 session key but not
+ *  ML-DSA-signed (the signature is reserved for the final event — one heavy
+ *  signature per answer, not hundreds, keeps the worker inside the CPU budget).
+ *  Integrity still holds: GCM auth tags reject any tampered event, and the key
+ *  exists only for this client's ML-KEM encapsulation + session token. */
+export async function decryptTextV2Raw(
+  blob: EncBlob,
+  pending: { ct: string; secret: Uint8Array },
+): Promise<string> {
   const key = await deriveKeyV2(getToken(), pending.secret, pb64.dec(pending.ct));
   const ct = new Uint8Array(b64.dec(blob.ct));
   const tag = new Uint8Array(b64.dec(blob.tag));

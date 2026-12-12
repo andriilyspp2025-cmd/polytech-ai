@@ -53,6 +53,17 @@ python3 rag/eval/run_eval.py
 тоді `embedding.backend=auto` автоматично підхопить multilingual MiniLM.
 Або вкажіть OpenAI-compatible embeddings endpoint: `POLYTECH_EMBED_BASE_URL=http://localhost:11434/v1` і `embedding.backend="http"`.
 
+## Голосовий Live-режим
+
+Live-режим працює у вебзастосунку Astro з API Worker Cloudflare. Увійдіть під
+обліковим записом `@lpnu.ua`, відкрийте чат і натисніть «Live-режим» біля поля
+введення, потім «Почати розмову». Дозвольте доступ до мікрофона. Щоб перевірити
+перебивання, заговоріть, поки асистент відповідає. Кнопки «Вимкнути мікрофон» і
+«Завершити» керують поточною сесією.
+
+Локальний запуск і конфігурація `DEEPGRAM_API_KEY`, `DEEPGRAM_THINK_URL` та
+опційної `DEEPGRAM_TTS_MODEL` описані в [інструкції для вебзастосунку](website/README.md#live-режим-deepgram).
+
 ## Конфігурація — `config/polytech.json`
 
 | Секція | Що налаштовує |
@@ -134,3 +145,7 @@ python3 rag/eval/run_eval.py   # додайте питання у rag/eval/eval_
 - [ ] Дистиляція/донавчання: збирати (з згоди!) анонимизовані пари Q&A для fine-tune LoRA поверх базової моделі
 - [ ] Мультимовність: повний EN-parallel KB
 - [ ] Інтеграція з student.lpnu.ua / VNS (персональний розклад, дедлайни) через офіційні API
+
+### Вигляд чату та розпізнавання PDF
+
+Перемикайте редакційний вигляд, пульт і голосовий простір за допомогою `01 / 02 / 03` у чаті. Збірка, локальний запуск, Deepgram і OCR описані в [інструкції для сайту](website/README.md).

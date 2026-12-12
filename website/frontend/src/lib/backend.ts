@@ -2,7 +2,7 @@
  * Runs only in Astro server code. Prefers the Cloudflare service binding
  * (env.API) when present; falls back to the public BACKEND_URL. */
 
-const BACKEND_URL = (import.meta.env.BACKEND_URL || process.env.BACKEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+const BACKEND_URL = (import.meta.env.BACKEND_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 export { BACKEND_URL };
 
@@ -49,6 +49,28 @@ export async function backendChat(
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
+}
+
+/** Raw (unparsed) /chat call — used for SSE streaming passthrough. */
+export async function backendChatRaw(
+  token: string,
+  enc: string,
+  pqc: string,
+  encHistory: string | undefined,
+  fetcher?: any,
+): Promise<Response> {
+  const body: any = { enc: JSON.parse(enc), stream: true };
+  if (pqc) body.pqc = JSON.parse(pqc);
+  if (encHistory) body.encHistory = JSON.parse(encHistory);
+  return apiFetch(fetcher, '/chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      'Cache-Control': 'no-store',
+    },
+    body: JSON.stringify(body),
+  });
 }
 
 /** Server public PQC keys (ML-KEM-768 KEM + ML-DSA-65 signature) for the E2E v2 handshake. */

@@ -7,6 +7,11 @@
 # and never exposes the code.
 EXPOSE_DEVCODE = "true"
 
+# Voice Agent API and the public HTTPS callback on this API Worker.
+# DEEPGRAM_API_KEY = ""
+# DEEPGRAM_THINK_URL = "https://your-tunnel.example/voice/live/think"
+# DEEPGRAM_TTS_MODEL = "flux-solomiya-uk"
+
 # Mock LLM answers without any external calls (fast UI testing):
 # MOCK = "1"
 
@@ -21,3 +26,6 @@ EXPOSE_DEVCODE = "true"
 # or Resend:
 # RESEND_API = "re_..."               # note: onboarding@resend.dev delivers only to the account email
 # MAIL_FROM = "Polytech AI <onboarding@resend.dev>"
+
+# For OCR on scanned PDFs and images, even when chat uses another provider.
+# MISTRAL_API_KEY = ""
