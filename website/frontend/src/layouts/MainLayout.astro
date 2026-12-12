@@ -7,8 +7,9 @@ interface Props {
   /** Never pass tokens here — only a boolean login state. */
   loggedIn?: boolean;
   description?: string;
+  workspace?: boolean;
 }
-const { title, loggedIn, description } = Astro.props;
+const { title, description, workspace = false } = Astro.props;
 ---
 <html lang="uk">
   <head>
@@ -27,6 +28,12 @@ const { title, loggedIn, description } = Astro.props;
     <link rel="preload" href="/fonts/e-Ukraine-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
+    <script is:inline>
+      try {
+        const preference = localStorage.getItem('polytech-color-scheme');
+        if (preference === 'light' || preference === 'dark') document.documentElement.dataset.siteTheme = preference;
+      } catch {}
+    </script>
     <script>
       // Apply the dyslexia-friendly font before first paint (avoids a font flash).
       // 1-byte hint only — disclosed in the Privacy Policy; the a11y panel's
@@ -35,7 +42,7 @@ const { title, loggedIn, description } = Astro.props;
     </script>
     <script>
       // Standalone dyslexia-font (Aa) toggle — stored in the encrypted prefs blob.
-      import { loadPrefs, savePrefs, resyncPrefs } from '../lib/prefs';
+      import { savePrefs, resyncPrefs } from '../lib/prefs';
       const ft = document.getElementById('font-toggle');
       if (ft) {
         let p = await resyncPrefs();
@@ -59,18 +66,19 @@ const { title, loggedIn, description } = Astro.props;
       }
     </script>
   </head>
-  <body>
+  <body class:list={{ "chat-workspace-page": workspace }}>
     <a class="skip-link" href="#main">Перейти до вмісту</a>
     <header class="site">
       <div class="container">
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
         <nav class="top" aria-label="Основна навігація">
+          <slot name="workspace-nav" />
           <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання (дислексія)" title="Шрифт Inclusion UKR (дислексія)">Aa<span class="font-toggle-label">Дислексія</span></button>
           <button type="button" id="a11y-toggle" class="font-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y-panel" aria-label="Доступність" title="Доступність">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
         </button>
-                    <a href="/chat">Чат</a>
-          <a href="/account">Акаунт</a>
+          {!workspace && <a href="/chat">Чат</a>}
+          <a class="account-link" href="/account" aria-label="Акаунт" title="Акаунт">{workspace ? <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg> : "Акаунт"}</a>
           <a class="btn small" id="nav-login" href="/login">Увійти</a>
           <a class="btn small" id="nav-logout" href="/api/logout" hidden onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); localStorage.removeItem('polytech-chat-v1'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">Вийти</a>
         </nav>
@@ -99,7 +107,7 @@ const { title, loggedIn, description } = Astro.props;
     <main id="main">
       <slot />
     </main>
-    <footer class="site">
+    {!workspace && <footer class="site">
       <div class="container">
         <span>Polytech AI - помічник для студентів НУЛП</span>
         <nav>
@@ -108,7 +116,7 @@ const { title, loggedIn, description } = Astro.props;
           <a href="/terms">Умови використання сервісу</a>
         </nav>
       </div>
-    </footer>
+    </footer>}
     <A11yPanel />
     <div id="reading-ruler" aria-hidden="true"></div>
   </body>
