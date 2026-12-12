@@ -1,86 +1,63 @@
 ---
-/** Accessibility panel: button in the header + dialog with all preference controls.
- *  Preferences are stored encrypted (see src/lib/prefs.ts). */
+const reading = [
+  ['contrast', 'Висока контрастність'], ['motion', 'Зменшити рух'],
+  ['spacing', 'Ширші інтервали між літерами й словами'], ['ruler', 'Читацька лінійка'],
+  ['simplify', 'Спрощений режим читання'],
+];
 ---
-<div id="a11y-panel" role="dialog" aria-modal="false" aria-label="Налаштування доступності" hidden>
-  <div class="a11y-head">
-    <h2>Доступність</h2>
-    <button type="button" id="a11y-close" class="a11y-close" aria-label="Закрити панель доступності" title="Закрити">✕</button>
-  </div>
-
-  <div class="a11y-row">
-    <span id="pf-size-label">Розмір тексту</span>
-    <div class="seg" role="group" aria-labelledby="pf-size-label">
-      <button type="button" data-size="100">100%</button>
-      <button type="button" data-size="112">112%</button>
-      <button type="button" data-size="125">125%</button>
-      <button type="button" data-size="150">150%</button>
-      <button type="button" data-size="175">175%</button>
-      <button type="button" data-size="200">200%</button>
+<dialog id="a11y-panel" aria-labelledby="a11y-title">
+  <header><h2 id="a11y-title">Доступність</h2>
+    <form method="dialog"><button id="a11y-close" aria-label="Закрити панель доступності">×</button></form>
+  </header>
+  <section>
+    <h3>Розмір тексту</h3>
+    <div class="seg" role="group" aria-label="Розмір тексту">
+      {[100,112,125,150,175,200].map(size => <button type="button" data-size={size}>{size}<span class="percent">%</span></button>)}
     </div>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-contrast">Висока контрастність</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-contrast" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-motion">Зменшити рух (анімації)</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-motion" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-spacing">Ширші інтервали між літерами й словами</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-spacing" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-ruler">Читацька лінійка (слідує за курсором)</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-ruler" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-simplify">Спрощений режим читання</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-simplify" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <span id="pf-pal-label">Палітра</span>
-    <div class="seg" role="group" aria-labelledby="pf-pal-label">
-      <button type="button" data-pal="default">Стандартна</button>
-      <button type="button" data-pal="sepia">Сепія</button>
-      <button type="button" data-pal="darkhc">Темна контрастна</button>
-      <button type="button" data-pal="cool">Холодна</button>
-      <button type="button" data-pal="gray">Відтінки сірого</button>
+    {reading.map(([id, label]) => <div class="a11y-row">
+      <label for={'pf-' + id}>{label}</label>
+      <button type="button" role="switch" aria-checked="false" id={'pf-' + id} class="switch"></button>
+    </div>)}
+    <h3>Палітра</h3>
+    <div class="seg" role="group" aria-label="Палітра">
+      {['Стандартна','Сепія','Темна контрастна','Холодна','Відтінки сірого'].map((label,i) =>
+        <button type="button" data-pal={['default','sepia','darkhc','cool','gray'][i]}><i aria-hidden="true"></i>{label}</button>)}
     </div>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-highlight">Підсвічувати слова при озвучуванні</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-highlight" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-slow">Повільне озвучування (0,7×)</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-slow" class="switch"></button>
-  </div>
-
-  <div class="a11y-row">
-    <label for="pf-nohint">Анонімізувати й підказку шрифту Aa (без 1 байта в localStorage)</label>
-    <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
-  </div>
-  <div class="a11y-row">
+  </section>
+  <section>
+    <h3>Озвучування</h3>
+    <div class="a11y-row">
+      <label for="pf-rate">Швидкість</label>
+      <select id="pf-rate">{[0.7,1,1.25,1.5].map(rate => <option value={rate}>{String(rate).replace('.', ',')}×</option>)}</select>
+    </div>
+    <div class="a11y-row">
+      <label for="pf-highlight">Підсвічувати слова</label>
+      <button type="button" role="switch" aria-checked="false" id="pf-highlight" class="switch"></button>
+    </div>
+  </section>
+  <section>
+    <h3>Приватність</h3>
+    <div class="a11y-row">
+      <label for="pf-nohint">Не зберігати підказку про шрифт Aa</label>
+      <button type="button" role="switch" aria-checked="false" id="pf-nohint" class="switch"></button>
+    </div>
+    <details>
+      <summary>Як зберігаються налаштування?</summary>
+      <p>Браузер шифрує налаштування доступності за допомогою AES-256-GCM у localStorage. Ключ лишається в IndexedDB на цьому пристрої.</p>
+      <p>Щоб застосувати шрифт для дислексії ще до завантаження сторінки, браузер окремо зберігає один незашифрований байт. Якщо вимкнути підказку, шрифт може змінитися під час завантаження.</p>
+      <a href="/privacy">Приватність</a> · <a href="/accessibility">Усі можливості</a>
+    </details>
     <button type="button" id="pf-reset" class="reset-btn">Скинути налаштування доступності</button>
-  </div>
-  <p class="a11y-note">Шрифт для дислексії вмикається кнопкою <b>Aa</b> у шапці. Усі налашування зберігаються у localStorage <b>зашифрованими</b> (AES-256-GCM; ключ — в IndexedDB, не покидає пристрій). <b>Єдиний виняток</b> — 1-байтова підказка для шрифту Aa: вона <b>не шифрується</b> і містить лише факт «шрифт увімкнено», щоб застосувати його до першого кадру. Перемикач нижче прибирає і цей байт (буде коротка зміна шрифту при завантаженні). Деталі — у <a href="/privacy">Політиці приватності</a> та на сторінці <a href="/accessibility">«Доступність»</a>.</p>
-</div>
+  </section>
+</dialog>
 
 <script>
+  import { reveal } from '../lib/theme';
+  const rate = document.querySelector<HTMLSelectElement>('#pf-rate')!;
   import { savePrefs, resyncPrefs, applyPrefs, clearPrefs, defaultPrefs, type Prefs } from '../lib/prefs';
 
   const toggle = document.getElementById('a11y-toggle') as HTMLButtonElement;
-  const panel = document.getElementById('a11y-panel') as HTMLElement;
+  const panel = document.getElementById('a11y-panel') as HTMLDialogElement;
   if (toggle && panel) {
     let prefs: Prefs | null = null;
 
@@ -94,32 +71,33 @@
       sw('pf-ruler', prefs.ruler);
       sw('pf-simplify', prefs.simplify);
       sw('pf-highlight', prefs.highlight);
-      sw('pf-slow', prefs.slowAudio);
+      rate.value = String(prefs.audioRate);
       sw('pf-nohint', prefs.noHint);
-      panel.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => {
-        const on = b.dataset.size ? Number(b.dataset.size) === prefs!.fontSizePct : b.dataset.pal === prefs!.palette;
-        b.classList.toggle('sel', on);
+      const theme = document.documentElement.dataset.siteTheme || 'system';
+      document.querySelectorAll<HTMLButtonElement>('[data-size], [data-pal], [data-theme]').forEach(b => {
+        const on = b.dataset.size ? Number(b.dataset.size) === prefs!.fontSizePct
+          : b.dataset.theme ? b.dataset.theme === theme : b.dataset.pal === prefs!.palette;
         b.setAttribute('aria-pressed', String(on));
       });
-      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint || prefs.palette !== 'default' || prefs.highlight || prefs.slowAudio));
+      toggle.setAttribute('aria-pressed', String(prefs.contrast === 'high' || prefs.fontSizePct !== 100 || prefs.motion === 'reduced' || prefs.spacing || prefs.ruler || prefs.simplify || prefs.noHint || prefs.palette !== 'default' || prefs.highlight || prefs.audioRate !== 1));
     };
-    const commit = async () => { if (prefs) { await savePrefs(prefs); sync(); } };
-
-    const open = () => { panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); (panel.querySelector('button') as HTMLButtonElement)?.focus(); };
-    const close = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); };
-    toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
-    document.getElementById('a11y-close')?.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (panel.hidden) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'Tab') {
-        const f = panel.querySelectorAll<HTMLElement>('button, a[href]');
-        const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
+    const commit = async () => { if (prefs) { sync(); await savePrefs(prefs); } };
+    toggle.addEventListener('click', () => {
+      panel.showModal();
+      panel.scrollTop = 0;
+      toggle.setAttribute('aria-expanded', 'true');
     });
-    document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target as Node) && e.target !== toggle && !toggle.contains(e.target as Node)) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); } });
+    panel.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+    panel.addEventListener('click', event => {
+      if (event.target !== panel) return;
+      const r = panel.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) panel.close();
+    });
+    rate.addEventListener('change', () => {
+      if (!prefs) return;
+      prefs.audioRate = Number(rate.value) as Prefs['audioRate'];
+      void commit();
+    });
 
     const bindSwitch = (id: string, get: (p: Prefs) => boolean, set: (p: Prefs, v: boolean) => void) => {
       document.getElementById(id)?.addEventListener('click', async () => {
@@ -134,13 +112,22 @@
     bindSwitch('pf-ruler', (p) => p.ruler, (p, v) => { p.ruler = v; });
     bindSwitch('pf-simplify', (p) => p.simplify, (p, v) => { p.simplify = v; });
     bindSwitch('pf-highlight', (p) => p.highlight, (p, v) => { p.highlight = v; });
-    bindSwitch('pf-slow', (p) => p.slowAudio, (p, v) => { p.slowAudio = v; });
     bindSwitch('pf-nohint', (p) => p.noHint, (p, v) => { p.noHint = v; });
-    panel.querySelectorAll<HTMLButtonElement>('.seg button[data-pal]').forEach((b) => {
-      b.addEventListener('click', async () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-pal], [data-theme]').forEach(b => {
+      b.addEventListener('click', event => {
         if (!prefs) return;
-        prefs.palette = b.dataset.pal as Prefs['palette'];
-        await commit();
+        const theme = b.dataset.theme;
+        reveal(event, () => {
+          if (!prefs) return;
+          if (theme) {
+            if (theme === 'system') delete document.documentElement.dataset.siteTheme;
+            else document.documentElement.dataset.siteTheme = theme;
+            try { localStorage.setItem('polytech-color-scheme', theme); } catch { /* private mode */ }
+          } else {
+            prefs.palette = b.dataset.pal as Prefs['palette'];
+          }
+          void commit();
+        });
       });
     });
     panel.querySelectorAll<HTMLButtonElement>('.seg button[data-size]').forEach((b) => {
@@ -176,36 +163,44 @@
 </script>
 
 <style>
-  #a11y-panel { font-size: 1rem; position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 400; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 12px 32px rgba(0,0,0,.35), 0 0 0 100vmax color-mix(in srgb, var(--paper) 45%, transparent); padding: 1.2em; }
-  #a11y-panel h2 { font-size: 1.05em; margin: 0; }
-  /* sticky header: the close button stays reachable while the panel scrolls */
-  .a11y-head { position: sticky; top: -1.2em; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -1.2em -1.2em 12px; padding: 1.2em 1.2em 10px; background: var(--panel); border-bottom: 1px solid var(--border); }
-  .a11y-close { position: relative; flex: none; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--ink); font-size: 0.95em; line-height: 1; cursor: pointer; display: grid; place-items: center; }
-  .a11y-close:hover, .a11y-close:focus-visible { background: color-mix(in srgb, var(--ai-bubble) 70%, transparent); border-color: var(--accent); color: var(--accent); }
-  .a11y-close:hover::after, .a11y-close:focus-visible::after {
-    content: attr(title); position: absolute; top: calc(100% + 6px); right: 0;
-    background: var(--ink); color: var(--paper); border: 1px solid var(--border);
-    font-size: 0.72rem; line-height: 1.3; padding: 4px 8px; border-radius: 6px;
-    white-space: nowrap; pointer-events: none; z-index: 5;
+  #a11y-panel {
+    width: min(500px, 94vw); max-width: none; max-height: 88dvh; padding: 0;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 20px; scrollbar-width: none; overscroll-behavior: contain;
+    font-size: .94rem; line-height: 1.45; overflow-wrap: anywhere;
   }
-  .a11y-row { display: flex; align-items: center; justify-content: space-between; gap: 0.7em 1em; padding: 0.75em 0; border-top: 1px solid var(--border); font-size: 1em; flex-wrap: wrap; }
-  .a11y-row:has(.seg) { flex-direction: column; align-items: stretch; }
-  .a11y-row:has(.seg) .seg { width: 100%; }
-  .a11y-row:has(.seg) .seg button { flex: 1; }
-  .a11y-row:first-of-type { border-top: 0; }
-  .a11y-row label { flex: 1; }
-  .switch { flex: none; width: 3em; height: 1.7em; border-radius: 999px; border: 1.5px solid var(--muted); background: var(--panel); position: relative; cursor: pointer; padding: 0; }
-  .switch::after { content: ''; position: absolute; top: 0.12em; left: 0.12em; width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--ink); transition: left .15s, background .15s; }
-  .switch[aria-checked="true"] { background: var(--navy); border-color: var(--navy); }
-  .switch[aria-checked="true"]::after { left: 1.5em; background: var(--navy-ink); }
-  @media (prefers-color-scheme: dark) { .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); } .switch[aria-checked="true"]::after { background: var(--on-accent); } }
-  .seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-  .seg button { border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 6px; padding: 0.3em 0.6em; font-size: 0.9em; cursor: pointer; font-family: inherit; }
-  .seg button.sel { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
-  @media (prefers-color-scheme: dark) { .seg button.sel { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } }
-  .a11y-note { font-size: 0.85em; color: var(--muted); line-height: 1.5; margin: 10px 0 0; }
-  .reset-btn { width: 100%; border: 1px solid var(--border); background: var(--ai-bubble); color: var(--ink); border-radius: 8px; padding: 0.6em 0.75em; font-size: 0.9em; font-family: inherit; cursor: pointer; }
-  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .reset-btn.danger-text { border-color: var(--err-ink); color: var(--err-ink); font-weight: 700; }
-  .a11y-note a { color: inherit; text-decoration: underline; padding: 0; background: none; border-radius: 0; font-weight: 600; }
+  #a11y-panel::-webkit-scrollbar { display:none }
+  #a11y-panel::backdrop { background: rgb(6 9 14 / .42); backdrop-filter: blur(6px); }
+  header, section { padding: 18px clamp(16px, 4vw, 28px); }
+  header, .a11y-row { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  header { position:sticky; top:0; z-index:1; background:var(--panel); padding-block:12px; }
+  h2 { margin:0; font-size:1.12rem; font-weight:550; }
+  h3 { margin:0 0 10px; color:var(--muted); font-size:.86rem; font-weight:600; }
+  section { border-top:1px solid var(--border); }
+  .a11y-row { min-height:46px; padding-block:6px; flex-wrap:wrap; }
+  label { flex:1; cursor:pointer; font:inherit; margin:0; }
+  button, select { font:inherit; border:1px solid var(--border); border-radius:9px; background:var(--paper); color:inherit; cursor:pointer; }
+  #a11y-close { width:40px; height:40px; font-size:24px; border:0; }
+  button:hover, select:hover { border-color:var(--accent); }
+  .switch { width:44px; height:26px; border-radius:14px; background:var(--muted); border:0; padding:3px; transition:background .2s; }
+  .switch::after { content:''; display:block; width:20px; height:20px; background:var(--panel); border-radius:50%; transition:transform .32s cubic-bezier(.2,1.4,.4,1); }
+  .switch[aria-checked=true] { background:var(--accent); }
+  .switch[aria-checked=true]::after { transform:translateX(18px); background:var(--on-accent); }
+  .seg { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; }
+  .seg button, select { flex:auto; padding:8px; font-size:.87rem; min-height:40px; }
+  select { flex:0 0 auto; }
+  .seg button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
+  [data-pal] { display:flex; align-items:center; justify-content:center; gap:6px; }
+  .seg i { width:18px; height:18px; flex:none; border-radius:5px; }
+  .a11y-row + h3 { margin-top:18px; }
+  details { margin-block:14px; color:var(--muted); font-size:.88rem; }
+  summary { cursor:pointer; }
+  #pf-reset { width:100%; padding:12px; font-size:.88rem; }
+  .danger-text { color:var(--err-ink); }
+  .percent { font-family: 'Inter Variable', sans-serif; }
+  @media (max-width: 420px) {
+    #a11y-panel header h2 { font-size: min(1.12rem, 6.5vw); }
+    #a11y-panel .a11y-row label { font-size: min(1rem, 7.4vw); hyphens:auto; }
+    #a11y-panel .seg button { font-size:min(.88rem, 6.8vw); }
+  }
 </style>

@@ -1,19 +1,21 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 
+import Landing from '../components/Landing.astro';
 export const prerender = true; // static shell; if a session exists the client script below bounces to /chat
 const error = Astro.url.searchParams.get('error');
 ---
 <MainLayout title="Вхід">
+  <Landing login>
   <div class="panel login-wrap">
     <h1>Вхід</h1>
-    <p class="sub">Надішлемо код підтвердження на вашу корпоративну пошту <b>@lpnu.ua</b>.</p>
+    <p class="sub">Введіть адресу <b>@lpnu.ua</b>, щоб отримати код входу.</p>
     {error && <div class="alert">{error}</div>}
     <div class="alert" id="js-error" style="display:none"></div>
     <div class="alert ok" id="js-info" style="display:none"></div>
 
     <form id="login-form">
-      <label for="email">Email</label>
+      <label for="email">Університетська пошта</label>
       <input id="email" name="email" type="email" placeholder="you@lpnu.ua" required autocomplete="username" />
       <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Надіслати код</button></div>
     </form>
@@ -24,8 +26,9 @@ const error = Astro.url.searchParams.get('error');
       <div style="margin-top:18px"><button class="btn" type="submit" style="width:100%">Увійти</button></div>
     </form>
 
-    <p class="hint">Доступ лише для акаунтів @lpnu.ua. Деталі обробки даних — у <a href="/privacy">Політиці приватності</a>.</p>
+    <p class="hint"><a href="/privacy">Як ми обробляємо дані</a></p>
   </div>
+  </Landing>
   <script>
     // Prerendered page: if a valid session already exists, go straight to the chat.
     fetch('/api/me').then((r) => r.json()).then((d) => { if (d?.authenticated) location.replace('/chat'); }).catch(() => {});

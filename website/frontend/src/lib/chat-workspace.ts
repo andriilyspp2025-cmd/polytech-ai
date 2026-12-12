@@ -1,37 +1,35 @@
 import type { VoiceTelemetry } from './live-voice';
 
-export function initChatWorkspace() {
-  const root = document.documentElement;
-  const picker = document.querySelector<HTMLSelectElement>('#chat-theme-select')!;
-  picker.value = root.dataset.siteTheme ?? 'system';
-  picker.addEventListener('change', () => {
-    if (picker.value === 'system') delete root.dataset.siteTheme;
-    else root.dataset.siteTheme = picker.value;
-    try { localStorage.setItem('polytech-color-scheme', picker.value); } catch { /* storage unavailable */ }
-  });
-
+export function initChatWorkspace(titles: () => Promise<string[]>, select: (index?: number) => void) {
   const history = document.querySelector<HTMLDialogElement>('#chat-history-panel')!;
   const list = document.querySelector<HTMLOListElement>('#chat-history-list')!;
   const empty = document.querySelector<HTMLElement>('#chat-history-empty')!;
-  document.getElementById('chat-history-open')!.addEventListener('click', () => {
-    const questions = [...document.querySelectorAll<HTMLElement>('#messages .msg.user')];
+  document.querySelectorAll('[data-new-chat]').forEach(btn => btn.addEventListener('click', () => {
+    history.close();
+    select();
+  }));
+  document.getElementById('chat-history-open')!.addEventListener('click', async () => {
     list.replaceChildren();
-    empty.hidden = questions.length > 0;
-    for (const question of questions) {
+    const current = document.querySelector<HTMLElement>('#messages .msg.user');
+    const add = (title: string, index?: number) => {
       const item = document.createElement('li');
       const link = document.createElement('button');
       link.type = 'button';
-      link.textContent = question.textContent?.trim().slice(0, 160) || 'Запитання';
+      link.textContent = title;
+      if (index === undefined) link.setAttribute('aria-current', 'true');
       link.addEventListener('click', () => {
         history.close();
-        question.scrollIntoView({ block: 'center' });
-        question.tabIndex = -1;
-        question.focus({ preventScroll: true });
+        if (index !== undefined) select(index);
+        else current?.scrollIntoView({ block: 'center' });
       });
       item.append(link);
       list.append(item);
-    }
+    };
+    if (current) add(current.textContent?.trim().slice(0, 120) || 'Поточний чат');
+    empty.hidden = true;
     history.showModal();
+    (await titles()).forEach(add);
+    empty.hidden = !!list.childElementCount;
   });
   history.addEventListener('click', (event) => {
     if (event.target !== history) return;

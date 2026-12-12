@@ -22,7 +22,7 @@ export interface Prefs {
   simplify: boolean;
   palette: 'default'|'sepia'|'darkhc'|'cool'|'gray';
   highlight: boolean;
-  slowAudio: boolean;
+  audioRate: 0.7 | 1 | 1.25 | 1.5;
   /** Do not store even the 1-byte pre-paint font hint. */
   noHint: boolean;
 }
@@ -39,7 +39,7 @@ export function defaultPrefs(): Prefs {
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) motion = 'reduced';
   } catch { /* ignore */ }
-  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, palette: 'default', highlight: false, slowAudio: false, noHint: false };
+  return { v: 1, font: 'default', fontSizePct: 100, contrast: 'default', motion, spacing: false, ruler: false, simplify: false, palette: 'default', highlight: false, audioRate: 1, noHint: false };
 }
 
 async function getKey(): Promise<CryptoKey | null> {
@@ -83,8 +83,10 @@ export async function loadPrefs(): Promise<Prefs> {
     const key = await getKey();
     if (!key) return d;
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: Uint8Array.from(atob(blob.iv), (c) => c.charCodeAt(0)) }, key, Uint8Array.from(atob(blob.ct), (c) => c.charCodeAt(0)));
-    const parsed = JSON.parse(td.decode(pt)) as Partial<Prefs>;
-    return { ...d, ...parsed, v: 1 };
+    const parsed = JSON.parse(td.decode(pt)) as Partial<Prefs> & { slowAudio?: boolean };
+    const { slowAudio, ...settings } = parsed;
+    settings.audioRate ??= slowAudio ? 0.7 : 1;
+    return { ...d, ...settings, v: 1 };
   } catch {
     return d; // corrupted/unreadable → defaults (never crash the page)
   }
@@ -149,5 +151,6 @@ export function applyPrefs(p: Prefs): void {
   if (p.palette !== 'default') el.setAttribute('data-palette', p.palette); else el.removeAttribute('data-palette');
   // non-visual prefs still get DOM state so every listener can react in real time
   if (p.highlight) el.setAttribute('data-highlight', 'on'); else el.removeAttribute('data-highlight');
-  if (p.slowAudio) el.setAttribute('data-slow', 'on'); else el.removeAttribute('data-slow');
+  el.dataset.audioRate = String(p.audioRate);
+  if (p.audioRate === 0.7) el.setAttribute('data-slow', 'on'); else el.removeAttribute('data-slow');
 }

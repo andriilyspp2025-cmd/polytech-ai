@@ -48,6 +48,8 @@ class LiveVoiceSession {
   private finishing = false;
   private muteRevision = 0;
   muted = false;
+  paused = false;
+  private interrupted = false;
 
   constructor(
     private readonly onState: (state: State) => void,
@@ -107,6 +109,7 @@ class LiveVoiceSession {
         if (typeof data !== 'string') {
           const generation = this.generation;
           const sequence = this.outputSequence++;
+          if (this.interrupted) return;
           this.output = this.output.then(async () => {
             if (this.closed || this.finishing || !this.key || this.generation !== generation) return;
             const pcm = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frameIv(2, sequence) }, this.key, data);
@@ -133,6 +136,7 @@ class LiveVoiceSession {
             this.onState('listening');
             break;
           case 'AgentThinking':
+            this.interrupted = false;
             this.onState('thinking');
             break;
           case 'Transcript':
@@ -156,10 +160,12 @@ class LiveVoiceSession {
             this.onCaptionsUnavailable();
             break;
           case 'UserStartedSpeaking':
+            this.interrupted = false;
             this.clearPlayback();
             this.onState('listening');
             break;
           case 'AgentAudioDone': {
+            this.interrupted = false;
             const generation = this.generation;
             this.output = this.output.then(() => {
               if (this.closed || generation !== this.generation) return;
@@ -188,14 +194,30 @@ class LiveVoiceSession {
     }
   }
 
+  interrupt() {
+    this.interrupted = true;
+    this.clearPlayback();
+    this.setMuted(false);
+    this.onState('listening');
+  }
+
+  setPaused(paused: boolean) {
+    this.paused = paused;
+    this.setMuted(this.muted);
+    const operation = paused ? this.context?.suspend() : this.context?.resume();
+    void operation?.catch(() => {
+      if (!this.closed && !this.finishing) this.stop('Не вдалося змінити стан аудіо. Запустіть розмову знову.');
+    });
+  }
+
   setMuted(muted: boolean) {
     this.muted = muted;
     this.muteRevision++;
-    this.stream?.getAudioTracks().forEach((track) => { track.enabled = !muted; });
+    this.stream?.getAudioTracks().forEach((track) => { track.enabled = !muted && !this.paused; });
   }
 
   private sendAudio(pcm: ArrayBuffer) {
-    if (!this.ready || this.muted || this.closed || this.pendingFrames >= MAX_PENDING_FRAMES) return;
+    if (!this.ready || this.muted || this.paused || this.closed || this.pendingFrames >= MAX_PENDING_FRAMES) return;
     const revision = this.muteRevision;
     this.pendingFrames++;
     this.input = this.input.then(async () => {

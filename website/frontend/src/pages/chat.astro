@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import LiveVoiceDialog from '../components/LiveVoiceDialog.astro';
+import LiveVoiceBar from '../components/LiveVoiceBar.astro';
 import '../styles/chat-workspace.css';
 import 'katex/dist/katex.min.css';
 
@@ -9,26 +9,24 @@ export const prerender = false;
 ---
 <MainLayout title="Чат" workspace>
   <Fragment slot="workspace-nav">
-    <button id="chat-history-open" type="button" class="workspace-nav-button" aria-label="Історія чату" aria-haspopup="dialog" aria-controls="chat-history-panel" title="Історія чату">
+    <button id="chat-history-open" data-auth hidden type="button" class="workspace-nav-button" aria-label="Історія чату" aria-haspopup="dialog" aria-controls="chat-history-panel" title="Історія чату">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.7M3.5 6v5h5M12 7.8v4.5l3 1.7"/></svg>
     </button>
-    <label class="chat-theme" title="Тема оформлення">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8 20h8m-4-3v3"/></svg>
-      <select id="chat-theme-select" aria-label="Тема оформлення">
-        <option value="system">Системна</option><option value="light">Світла</option><option value="dark">Темна</option>
-      </select>
-    </label>
+    <button type="button" class="workspace-nav-button" data-new-chat data-auth hidden aria-label="Новий чат" title="Новий чат">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7m-4-6h6m-3-3v6"/>
+      </svg>
+    </button>
   </Fragment>
   <div class="chat-shell" id="chat-workspace">
     <dialog id="chat-history-panel" aria-labelledby="chat-history-title">
       <header><h2 id="chat-history-title">Історія чату</h2><form method="dialog"><button type="submit" aria-label="Закрити історію">×</button></form></header>
-      <p id="chat-history-empty">Тут з’являться ваші запитання.</p>
+      <button type="button" data-new-chat>+ Новий чат</button>
+      <p id="chat-history-empty">Після першого запитання тут з’явиться ваш діалог.</p>
       <ol id="chat-history-list"></ol>
+      <p class="history-note">До 20 діалогів на цьому пристрої. Після виходу з акаунта історія зникне.</p>
     </dialog>
     <div class="chat-inner">
-      <!-- Turtle slow icon. Source: https://www.svgrepo.com/svg/307448/turtle-slow-slowly/
-     License: SVG Repo License — https://www.svgrepo.com/page/licensing/#SVG%20Repo -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="svgrepo-307448" fill="currentColor" version="1.2" baseProfile="tiny" viewBox="0 0 256 175" xml:space="preserve"><path d="M185,29.7v0.2l15-12.6c-11.4-6.1-23.9-9.5-37.5-9.5s-26.2,3.4-37.1,9.3l15,12.6L185,29.7L185,29.7z M105.1,93.2  c-24.7,0-45,20.3-45,45v4.5l0,0c0.2,9.5,7.9,17,17.4,17s17.2-7.5,17.4-17l0,0v-4.5c0-5.7,4.5-10.1,10.1-10.1  c9.7,0,17.6-7.9,17.6-17.6S114.8,93.2,105.1,93.2z M221.9,92.8c-9.7,0-17.6,7.9-17.6,17.6v32.4l0,0c0.4,9.3,7.9,16.8,17.4,16.8  s17-7.5,17.4-16.8l0,0v-32.7C239.3,100.5,231.4,92.8,221.9,92.8z M252.7,101.9c0-4.3-1.4-8.5-3.4-12c-2.2,1.6-4.7,2.6-7.7,2.6  c4.1,4.9,6.5,11,6.5,17.6v5.5C251.3,111.8,252.7,107,252.7,101.9z M131.7,110.6c0,5.7-1.8,10.7-4.7,15c11.6,2.6,23.5,4.1,35.7,4.1  c11.4,0,22.1-1.2,32.7-3.4v-16c0-6.5,2.4-12.6,6.3-17h-76.5C129,98,131.7,103.9,131.7,110.6z M125,93.4L125,93.4c0.2,0,0-0.2,0-0.2  V93.4z M245.8,79.6c0-2.4-2-4.7-4.5-4.7h-0.6c-3.4-21.7-15.4-40.6-32.7-52.5l-17.6,14.8c9.7,11.4,16.4,24.1,20.3,37.9h-9.5  c-4.3-13-11.4-25.6-21.5-35.9h-32.9c-10.1,10.5-17,22.7-21.5,35.9h-9.5c3.9-13.4,10.3-26,19.9-36.9l-18.5-15.6  c-17,12.2-29.4,30.8-32.7,52.5h-1.2c-2.4,0-4.5,2-4.5,4.5c0,2.4,2,4.5,4.5,4.5h157.8C243.8,84.1,245.8,82,245.8,79.6z M81.6,89.5  c-4.9-0.6-8.9-4.7-8.9-9.9v-8.9c0-18.7-15-33.9-33.9-33.9c-18.7,0-33.9,15-33.9,33.9v8.9c0,4.9,4.1,8.9,8.9,8.9h24.5  c2.2,11.4,8.5,20.7,17.6,27.4C61.1,104.3,70.2,95.2,81.6,89.5z M24.2,64.4c-3,0-5.7-2.4-5.7-5.7c0-3,2.4-5.7,5.7-5.7  s5.7,2.4,5.7,5.7C29.8,61.9,27.4,64.4,24.2,64.4z"/></symbol></svg>
       <div id="messages" role="log" aria-live="polite" aria-label="Історія діалогу">
         <div class="greet" id="greet">
           <h1>Що хочете з’ясувати?</h1>
@@ -52,7 +50,7 @@ export const prerender = false;
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
 
-      <LiveVoiceDialog />
+      <LiveVoiceBar />
       <p class="voice-chat-status" id="live-voice-chat-status" role="status" hidden></p>
 
       <form class="composer" id="chat-form" aria-label="Нове повідомлення">
@@ -64,7 +62,7 @@ export const prerender = false;
         <button class="rec" type="button" id="rec-btn" aria-label="Голосовий ввід" title="Диктуйте запитання">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
         </button>
-        <button class="rec live-trigger" type="button" id="live-voice-toggle" aria-label="Live-режим" aria-controls="live-voice" aria-haspopup="dialog" aria-expanded="false" title="Голосова розмова">
+        <button class="rec live-trigger" type="button" id="live-voice-toggle" aria-label="Live-режим" aria-controls="live-voice" aria-expanded="false" title="Голосова розмова">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span>Live Voice</span>
         </button>
         <button class="send" type="submit" aria-label="Надіслати" disabled>
@@ -86,14 +84,18 @@ export const prerender = false;
     import { CHAT_KEY, createChatHistory } from '../lib/chat-history';
     import { requestOcr } from '../lib/ocr';
     import { initChatWorkspace } from '../lib/chat-workspace';
-    import { loadPrefs, savePrefs, applyPrefs } from '../lib/prefs';
-    import { initLiveVoice } from '../lib/live-voice-dialog';
+    import { loadPrefs, savePrefs } from '../lib/prefs';
+    import { initLiveVoice } from '../lib/live-voice-bar';
     import type { VoiceChatTurn } from '../lib/live-voice';
 
-    const updateVoiceScene = initChatWorkspace();
+    const { save: saveHistory, restore: readHistory, switchChat, titles } = createChatHistory();
+    const updateVoiceScene = initChatWorkspace(titles, selectChat);
+    let revision = 0;
+    let switching = false;
     let voiceTurns = Promise.resolve();
     const stopLiveVoice = initLiveVoice((turn) => {
-      voiceTurns = voiceTurns.then(() => appendVoiceTurn(turn)).catch(() => {});
+      const id = revision;
+      voiceTurns = voiceTurns.then(() => id === revision ? appendVoiceTurn(turn) : undefined).catch(() => {});
     }, updateVoiceScene);
     // Static page: bounce to /login if there is no valid session (API routes stay guarded server-side).
     const bounceToLogin = () => {
@@ -136,7 +138,7 @@ export const prerender = false;
     // Post-quantum E2E v2 (ML-KEM-768 + AES-256-GCM, ML-DSA-65-signed responses).
     // Falls back to v1 (HKDF + AES-GCM) if the server exposes no PQC keys.
     let pqcKeys: PqcKeys | null = null;
-    let pendingV2: { ct: string; secret: Uint8Array } | null = null;
+
     async function refreshPqcKeys() { pqcKeys = await fetchPqcKeys(true); }
     // scroll-to-bottom arrow when deep in the chat
     const toBottom = document.getElementById('to-bottom') as HTMLButtonElement;
@@ -148,7 +150,7 @@ export const prerender = false;
     toBottom.addEventListener('click', () => { messages.scrollTop = messages.scrollHeight; syncToBottom(); });
 
     // wait for PQC keys before restoring, so v2 bubbles decrypt on the first pass
-    (async () => {
+    const ready = (async () => {
       try { pqcKeys = await fetchPqcKeys(); } catch { /* v1 fallback */ }
       // tab reopened: cookie session alive but sessionStorage token gone → re-issue it,
       // otherwise every encrypted send would fail while the UI looks logged in
@@ -175,7 +177,12 @@ export const prerender = false;
 
     // autosize textarea + enable send only when there is text; Enter submits, Shift+Enter newline
     const sendBtn = document.querySelector('.composer .send') as HTMLButtonElement;
-    const syncSend = () => { sendBtn.disabled = !input.value.trim(); };
+    let sending = false;
+    const liveButton = document.querySelector<HTMLButtonElement>('#live-voice-toggle')!;
+    const syncSend = () => {
+      sendBtn.disabled = sending || !input.value.trim();
+      if (!liveButton.hasAttribute('data-finishing')) liveButton.disabled = sending;
+    };
     input.addEventListener('input', () => {
       input.style.height = 'auto';
       input.style.height = Math.min(input.scrollHeight, 96) + 'px';
@@ -344,7 +351,6 @@ export const prerender = false;
       el.innerHTML = '<span class="typing-visual" aria-hidden="true">Думаю<span class="tdots"><i>.</i><i>.</i><i>.</i></span></span><span class="visually-hidden" role="status">Генерую відповідь…</span>';
       return el;
     };
-    let sending = false;
     // In-memory conversation history (never persisted server-side — zero retention).
     // Sent to the worker as a second E2E-encrypted blob, so plaintext never leaves the browser.
     const hist: { role: string; content: string }[] = [];
@@ -353,8 +359,40 @@ export const prerender = false;
     // encrypted with the session key before storing). Survives tab close for as long as the
     // session lives; guarded by a hash of the session token so a different account on the same
     // browser never sees undecipherable blobs. Cleared on logout / account deletion / termination.
-    const { save: saveHistory, restore: readHistory } = createChatHistory();
+
     const saveChat = () => saveHistory(Array.from(messages.querySelectorAll<HTMLElement>('.msg')), bubbleText);
+    async function selectChat(index?: number) {
+      if (switching) return;
+      switching = true;
+      await ready;
+      revision++;
+      attachmentRevision++;
+      stopSpeaking();
+      stopLiveVoice();
+      if (mediaRec?.state === 'recording') mediaRec.stop();
+      try {
+        await voiceTurns;
+        await saveChat();
+        const restored = switchChat(index);
+        hist.length = 0;
+        pendingAttachment = null;
+        attachInput.value = input.value = '';
+        input.style.height = 'auto';
+        attachNotice.hidden = attachChip.hidden = true;
+        document.getElementById('live-voice-chat-status')!.hidden = true;
+        messages.removeAttribute('aria-busy');
+        messages.replaceChildren(...restored);
+        if (!restored.length && greet) messages.append(greet);
+        await decryptBubbles(messages);
+        messages.scrollTop = messages.scrollHeight;
+        syncToBottom();
+        input.focus();
+      } finally {
+        switching = sending = false;
+        syncSend();
+      }
+    }
+
     async function restoreChat() {
       try {
         const bubbles = await readHistory();
@@ -371,17 +409,16 @@ export const prerender = false;
       } catch { try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ } }
     }
 
-    // Decrypt any ciphertext bubbles under root (each exactly once) + handle termination.
     // decrypted plaintext of each AI bubble (client-side only, for copy/TTS)
     const bubbleText = new WeakMap<HTMLElement, string>();
-    const applySlowPref = (p: Awaited<ReturnType<typeof loadPrefs>>) => {
-      slowOn = p.slowAudio;
-      if (speaking instanceof HTMLAudioElement) speaking.playbackRate = slowOn ? 0.7 : 1;
-      document.querySelectorAll<HTMLButtonElement>('[data-act="slow"]').forEach((b) => b.setAttribute('aria-pressed', String(slowOn)));
+    let audioRate = 1;
+    const applyAudioRate = (p: Awaited<ReturnType<typeof loadPrefs>>) => {
+      audioRate = p.audioRate;
+      if (speaking instanceof HTMLAudioElement) speaking.playbackRate = audioRate;
+      messages.querySelectorAll<HTMLSelectElement>('.audio-rate').forEach(select => select.value = String(audioRate));
     };
-    loadPrefs().then(applySlowPref);
-    // keep everything in sync in real time when the accessibility panel changes
-    window.addEventListener('polytech-prefs-changed', () => { loadPrefs().then((p) => { applyPrefs(p); applySlowPref(p); }); });
+    loadPrefs().then(applyAudioRate);
+    window.addEventListener('polytech-prefs-changed', () => { loadPrefs().then(applyAudioRate); });
 
     function addActions(el: HTMLElement) {
       if (el.querySelector('.msg-actions')) return;
@@ -402,17 +439,25 @@ export const prerender = false;
       });
       const ic = (d: string, w = 16, h = 16) => `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       row.innerHTML = `
-        <button type="button" class="act" data-act="like" aria-label="Подобається" data-tip="Подобається">${ic('<path d="M7 10v11"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 2 2.4l-1.4 6.9a2 2 0 0 1-2 1.6H7V10l4.2-6.3a1.8 1.8 0 0 1 3.3 1.2Z"/>')}</button>
-        <button type="button" class="act" data-act="dislike" aria-label="Не подобається" data-tip="Не подобається">${ic('<path d="M17 14V3"/><path d="M9 18.1 10 14H4.5a2 2 0 0 1-2-2.4l1.4-6.9a2 2 0 0 1 2-1.6H17v11l-4.2 6.3a1.8 1.8 0 0 1-3.3-1.2Z"/>')}</button>
         <button type="button" class="act" data-act="regen" aria-label="Згенерувати знову" data-tip="Згенерувати знову">${ic('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>')}</button>
         <button type="button" class="act" data-act="speak" aria-label="Прочитати вголос" data-tip="Прочитати вголос"><span class="ic ic-speak">${ic('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>')}</span><span class="ic ic-pause">${ic('<path d="M8 5v14"/><path d="M16 5v14"/>')}</span><span class="spinner" aria-hidden="true"></span></button>
-        <button type="button" class="act" data-act="slow" aria-pressed="false" aria-label="Повільне озвучування (0,7×)" data-tip="Повільне озвучування (0,7×)"><svg width="22" height="15" viewBox="0 0 256 175" fill="currentColor" aria-hidden="true"><use href="#svgrepo-307448"/></svg></button>
+        <select class="audio-rate" aria-label="Швидкість озвучування" title="Швидкість озвучування">
+          <option value="0.7">0,7×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option>
+        </select>
         <button type="button" class="act" data-act="copy" aria-label="Скопіювати" data-tip="Скопіювати">${ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')}</button>`;
+      const select = row.querySelector('select')!;
+      select.value = String(audioRate);
+      select.addEventListener('change', async () => {
+        const prefs = await loadPrefs();
+        prefs.audioRate = Number(select.value) as typeof prefs.audioRate;
+        applyAudioRate(prefs);
+        await savePrefs(prefs);
+      });
       el.appendChild(row);
     }
 
     let speaking: SpeechSynthesisUtterance | HTMLAudioElement | null = null;
-    let slowOn = false;
+
     let ttsBusy = false;               // a TTS request/playback is in flight — ignore extra presses
     let ttsAbort: AbortController | null = null;
     const stopSpeaking = () => {
@@ -503,7 +548,7 @@ export const prerender = false;
     const playAudio = (bin: Uint8Array, signal: AbortSignal, onTick?: (progress: number) => void) => new Promise<void>((resolve) => {
       const url = URL.createObjectURL(new Blob([new Uint8Array(bin)], { type: 'audio/mpeg' }));
       const audio = new Audio(url);
-      audio.playbackRate = slowOn ? 0.7 : 1;
+      audio.playbackRate = audioRate;
       speaking = audio;
       let settled = false;
       const done = () => { if (settled) return; settled = true; speaking = null; audio.ontimeupdate = null; URL.revokeObjectURL(url); resolve(); };
@@ -575,7 +620,7 @@ export const prerender = false;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'uk-UA';
-      u.rate = slowOn ? 0.7 : 1;
+      u.rate = audioRate;
       const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith('uk'));
       if (v) u.voice = v;
       u.onend = () => { speaking = null; btn.classList.remove('on'); };
@@ -585,22 +630,11 @@ export const prerender = false;
     };
     messages.addEventListener('click', async (e) => {
       const btn = (e.target as HTMLElement).closest?.('.act') as HTMLButtonElement | null;
-      if (!btn) return;
+      if (!btn || (form.hidden && btn.dataset.act !== 'copy')) return;
       const bubble = btn.closest('.msg') as HTMLElement;
       const text = bubbleText.get(bubble) || bubble.textContent || '';
       const act = btn.dataset.act;
-      if (act === 'like' || act === 'dislike') {
-        const on = btn.classList.toggle('on');
-        btn.setAttribute('aria-pressed', String(on));
-        const other = btn.parentElement!.querySelector(`[data-act="${act === 'like' ? 'dislike' : 'like'}"]`) as HTMLButtonElement;
-        other?.classList.remove('on');
-      } else if (act === 'slow') {
-        slowOn = !slowOn;
-        btn.setAttribute('aria-pressed', String(slowOn));
-        loadPrefs().then(async (p) => { p.slowAudio = slowOn; await savePrefs(p); });
-        if (speaking instanceof HTMLAudioElement) speaking.playbackRate = slowOn ? 0.7 : 1;
-        document.querySelectorAll<HTMLButtonElement>('[data-act="slow"]').forEach((b) => b.setAttribute('aria-pressed', String(slowOn)));
-      } else if (act === 'copy') {
+      if (act === 'copy') {
         try { await navigator.clipboard.writeText(text); btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 600); } catch { /* clipboard unavailable */ }
       } else if (act === 'speak') {
         if (speaking instanceof HTMLAudioElement) {
@@ -620,7 +654,9 @@ export const prerender = false;
         if (ttsBusy) return;                                                        // loading → ignore extra presses
         await speakVoxtral(btn, spokenText(bubble, text), bubble);
       } else if (act === 'regen') {
-        const lastUser = [...hist].reverse().find((h) => h.role === 'user')?.content;
+        let user = bubble.previousElementSibling;
+        while (user && !user.matches('.msg.user')) user = user.previousElementSibling;
+        const lastUser = user?.textContent;
         if (lastUser) await sendMsg(lastUser);
       }
     });
@@ -666,7 +702,7 @@ export const prerender = false;
           }
           bubbleText.set(el, ans);
           if (role === 'assistant') addActions(el);
-          if (ans) {
+          if (ans && el.isConnected) {
             hist.push({ role, content: ans });
             if (hist.length > 8) hist.splice(0, hist.length - 8);
           }
@@ -701,7 +737,8 @@ export const prerender = false;
       answer.className = 'msg ai';
       // Render each complete provider answer as one standard chat message.
       answer.innerHTML = await renderAnswerMath(wrapBareLatex(turn.answer));
-      messages.append(question, answer);
+      messages.insertBefore(question, messages.querySelector('.voice-draft'));
+      question.after(answer);
       if (follow) messages.scrollTop = messages.scrollHeight;
       if (turn.terminated) {
         await handleTermination(answer, turn.answer);
@@ -715,7 +752,10 @@ export const prerender = false;
     }
 
     async function sendMsg(msg: string) {
-      if (!msg || sending) return;
+      await ready;
+      if (!msg || sending || switching || form.hidden) return;
+      const id = revision;
+      let pendingV2: { ct: string; secret: Uint8Array } | null = null;
       sending = true;
       syncSend();
       // Attachment v1: full file text is sealed into the message envelope; the
@@ -746,6 +786,7 @@ export const prerender = false;
       if (hist.length > 8) hist.splice(0, hist.length - 8);
       try {
         let { response: res, envelope } = await requestChat(sealedText, previousTurns, pqcKeys, true);
+        if (id !== revision) return;
         pendingV2 = envelope;
         if (res.status === 401) {
           // session expired/revoked server-side — don't pretend everything is fine
@@ -770,6 +811,7 @@ export const prerender = false;
             messages.scrollTop = messages.scrollHeight;
           };
           const { payload: finalPayload, envelope: finalEnc } = await readChatStream(res, pqcKeys, envelope, (event) => {
+            if (id !== revision) return;
             if (event.t === 'd') {
               acc += event.x;
               if (!mmPreloaded && acc.includes('```mermaid')) { mmPreloaded = true; preloadMermaid(); }
@@ -779,6 +821,7 @@ export const prerender = false;
               paint(true);
             }
           });
+          if (id !== revision) return;
           if (finalPayload && finalEnc) {
             // final sanitized answer — full render (math + code + sources), then
             // bind the ciphertext like the non-stream path so the localStorage
@@ -793,6 +836,7 @@ export const prerender = false;
               : '';
             el.classList.remove('streaming');
             el.innerHTML = (await renderAnswerMath(wrapBareLatex(ans))) + sourcesHtml;
+            if (id !== revision) return;
             void enhanceMermaid(el); void enhanceCodeBlocks(el);
             bubbleText.set(el, ans);
             el.dataset.enc = btoa(JSON.stringify(finalEnc.enc));
@@ -841,6 +885,7 @@ export const prerender = false;
         }
         if (res.status === 401) { bounceToLogin(); return; }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (id !== revision) return;
         messages.insertAdjacentHTML('beforeend', html);
         thinking.remove();
         // bind this response bubble to the v2 secret used for its request (if v2)
@@ -854,6 +899,7 @@ export const prerender = false;
         await decryptBubbles(messages);
         saveChat();
       } catch (e: any) {
+        if (id !== revision) return;
         console.error('chat send failed:', e);
         const isHttp = /^HTTP /.test(String(e?.message || ''));
         // a promoted bubble already holds streamed answer text — NEVER destroy it;
@@ -877,10 +923,12 @@ export const prerender = false;
           thinking.replaceWith(err);
         }
       } finally {
-        sending = false;
-        if (!thinking.dataset.promoted) thinking.remove(); // streamed answers render INTO the thinking bubble
-        messages.removeAttribute('aria-busy');
-        syncSend();
+        if (id === revision) {
+          sending = false;
+          if (!thinking.dataset.promoted) thinking.remove();
+          messages.removeAttribute('aria-busy');
+          syncSend();
+        }
       }
     }
 
@@ -897,12 +945,14 @@ export const prerender = false;
     let recChunks: Blob[] = [];
     let recording = false;
     async function toggleRec() {
+      const id = revision;
       if (recording) {
         mediaRec?.stop();
         return;
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (id !== revision) { stream.getTracks().forEach(t => t.stop()); return; }
         recChunks = [];
         const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m));
         mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -911,6 +961,7 @@ export const prerender = false;
           stream.getTracks().forEach((t) => t.stop());
           recording = false;
           recBtn.classList.remove('recording');
+          if (id !== revision || form.hidden) return;
           recBtn.disabled = true;
           try {
             const blob = new Blob(recChunks, { type: mediaRec!.mimeType || 'audio/webm' });
@@ -921,7 +972,7 @@ export const prerender = false;
             if (res.status === 401) { bounceToLogin(); return; }
             if (!res.ok || !d.enc) throw new Error(d.error || 'stt failed');
             const text = JSON.parse(new TextDecoder().decode(await decryptBytes(d.enc))).text || '';
-            if (text) {
+            if (id === revision && !form.hidden && text) {
               input.value = text;
               input.dispatchEvent(new Event('input', { bubbles: true }));
               input.focus();
@@ -949,5 +1000,9 @@ export const prerender = false;
       }
     }
     recBtn.addEventListener('click', toggleRec);
+    liveButton.addEventListener('click', () => {
+      stopSpeaking();
+      if (mediaRec?.state === 'recording') mediaRec.stop();
+    }, { capture: true });
   </script>
 </MainLayout>

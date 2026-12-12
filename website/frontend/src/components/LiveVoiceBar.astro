@@ -1,0 +1,30 @@
+<section id="live-voice" hidden aria-label="Голосова розмова">
+  <div class="voice-controls">
+    <button type="button" id="live-voice-mute" aria-pressed="false" aria-label="Вимкнути мікрофон">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>
+        <path class="mic-slash" d="M3 3l18 18"/>
+      </svg>
+      <span>Мікрофон</span>
+    </button>
+    <button type="button" class="voice-scene" id="live-voice-ring" aria-label="Пауза">
+      <svg width="220" height="180" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+        <g class="voice-waves">
+          <path class="voice-wave" d="M110 20C147 15 180 46 178 84C185 121 150 158 113 157C72 163 43 129 43 91C39 48 73 22 110 20Z" stroke="currentColor" stroke-width="2.2" />
+          <path class="voice-wave" d="M110 27C147 29 175 51 170 88C174 122 146 151 110 151C74 150 45 123 50 88C46 55 75 25 110 27Z" stroke="currentColor" stroke-width="1.35" stroke-opacity=".64" />
+          <path class="voice-wave" d="M108 15C153 17 187 51 183 91C188 134 150 164 110 164C69 167 35 129 37 87C34 45 69 16 108 15Z" stroke="currentColor" stroke-width="1.15" stroke-opacity=".48" />
+        </g>
+      </svg>
+
+      <svg class="ring-action" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+        <path class="interrupt" d="M5 10v4m4-9v14m4-16v18m4-14v10m4-7v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path class="resume" d="M6 3l15 9-15 9z"/>
+      </svg>
+    </button>
+    <button type="button" id="live-voice-stop">Завершити</button>
+  </div>
+  <p id="live-voice-status" role="status"></p>
+  <p id="live-voice-captions" role="status" hidden>Проміжні субтитри недоступні. Репліки з’являться після паузи.</p>
+  <p class="disclosure">Аудіо обробляє Deepgram</p>
+</section>

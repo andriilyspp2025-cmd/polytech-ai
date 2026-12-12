@@ -1,27 +1,10 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getSessionToken } from '../lib/backend';
+import Landing from '../components/Landing.astro';
 export const prerender = true; // static shell; nav login state is fixed client-side via /api/me
-const loggedIn = !!getSessionToken(Astro);
+
 ---
-<MainLayout title="Головна" loggedIn={loggedIn}>
+<MainLayout title="Головна">
   {Astro.url.searchParams.get('deleted') === '1' && <div class="alert ok" style="max-width:560px;margin:18px auto 0">Акаунт і всі пов'язані дані видалено.</div>}
-  <section class="hero container">
-    <div class="rule"></div>
-    <h1>Polytech AI</h1>
-    <p class="lead">Асистент студентів НУЛП: розклад, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету. Доступ лише для @lpnu.ua.</p>
-    <a class="btn" id="hero-cta" href="/login">Увійти через @lpnu.ua</a>
-    <script>
-      // Static page — sync the hero CTA with the real session state.
-      fetch('/api/me').then((r) => r.json()).then((d) => {
-        const cta = document.getElementById('hero-cta');
-        if (cta && d?.authenticated) { cta.setAttribute('href', '/chat'); cta.textContent = 'До чату →'; }
-      }).catch(() => {});
-    </script>
-    <div class="hero-points">
-      <span><i></i>Відповіді з бази знань lpnu.ua</span>
-      <span><i></i>Академічна доброчесність</span>
-      <span><i></i>Приватність за замовчуванням</span>
-    </div>
-  </section>
+  <Landing />
 </MainLayout>
