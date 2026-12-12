@@ -149,6 +149,13 @@ html[data-contrast=high] #messages { mask-image: none; }
 #live-voice[data-state="speaking"] .voice-wave { animation-duration: 1.9s; }
 @keyframes voice-breathe { from { transform: rotate(-7deg) scale(.93); opacity: .45; } to { transform: rotate(13deg) scale(1.06); opacity: .92; } }
 
+@media (max-width: 768px), (any-pointer: coarse) {
+  #chat-workspace .msg-actions :is(button, select),
+  #chat-workspace .composer-wrap :is(.composer button, .chip-x, .to-bottom, .voice-controls button) {
+    min-width: 44px; min-height: 44px;
+  }
+  #chat-workspace .attach-chip { padding-block: 0; padding-right: 0; }
+}
 @media (max-width: 560px) {
   #live-voice { padding-inline: 6px; }
   #live-voice-mute span { display: none; }

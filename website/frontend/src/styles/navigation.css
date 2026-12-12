@@ -63,13 +63,19 @@ button:active:not(:disabled), .btn:active { transform: scale(.98); }
 }
 @media (max-width: 480px) {
   header.site .wordmark { font-size: .84rem; }
-  header.site nav.top :is(.font-toggle,.workspace-nav-button,.account-link) { min-width: 38px; padding: 0 5px; }
+  header.site nav.top :is(.font-toggle,.workspace-nav-button,.account-link) { padding: 0 5px; }
   header.site nav.top .btn.small { font-size: .76rem; padding-inline: 8px; }
   .chat-workspace-page header.site .container { display: grid; }
   .chat-workspace-page nav.top { display: contents; }
   .chat-workspace-page header.site .container { grid-template-columns: repeat(6, 1fr); justify-items: center; }
   .chat-workspace-page .logo { grid-column: 1/5; justify-self: start; }
   .chat-workspace-page nav.top .btn.small { grid-area: 1 / 5 / 2 / 7; justify-self: end; }
+}
+@media (max-width: 768px), (any-pointer: coarse) {
+  header.site .logo, header.site nav.top :is(.font-toggle, .workspace-nav-button, a) {
+    min-width: 44px; min-height: 44px;
+  }
+  header.site nav.top a { display: inline-flex; align-items: center; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
