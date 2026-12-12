@@ -1,0 +1,30 @@
+---
+const modes = [['system', 'Системна'], ['light', 'Світла'], ['dark', 'Темна']];
+const palettes = [['default', 'Стандартна'], ['sepia', 'Сепія'], ['darkhc', 'Темна контрастна'], ['cool', 'Холодна'], ['gray', 'Відтінки сірого']];
+---
+<button type="button" id="theme-toggle" class="font-toggle" popovertarget="theme-picker" title="Тема й палітра" aria-label="Тема й палітра">
+  <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.75"/><path d="M12 3.25a8.75 8.75 0 0 1 0 17.5Z" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+<div popover="auto" id="theme-picker" aria-label="Оформлення">
+  <h2>Тема</h2>
+  <div class="swatches" role="group" aria-label="Базова тема">
+    {modes.map(([key, label]) => <button type="button" data-theme={key}><i aria-hidden="true"></i>{label}</button>)}
+  </div>
+  <h2>Палітра доступності</h2>
+  <div class="swatches" role="group" aria-label="Палітра доступності">
+    {palettes.map(([key, label]) => <button type="button" data-pal={key}><i aria-hidden="true"></i>{label}</button>)}
+  </div>
+</div>
+<script>
+  const picker = document.querySelector<HTMLElement>('#theme-picker')!;
+  const trigger = document.querySelector<HTMLElement>('#theme-toggle')!;
+  const place = () => {
+    const rect = trigger.getBoundingClientRect();
+    picker.style.right = Math.max(10, Math.min(innerWidth - rect.right - 40, innerWidth - Math.min(355, innerWidth * .94) - 8)) + 'px';
+    picker.style.top = Math.min(rect.bottom + 10, innerHeight / 3) + 'px';
+  };
+  picker.addEventListener('beforetoggle', place);
+  window.addEventListener('resize', place);
+</script>

@@ -1,0 +1,72 @@
+---
+interface Props { login?: boolean }
+const { login = false } = Astro.props;
+const Title = login ? 'div' : 'h1';
+---
+<section class:list={['landing', { login }]}>
+  <div class="stage">
+    <canvas id="gravity" aria-hidden="true"></canvas>
+    <div class="intro">
+      <Title class="title" aria-label="Polytech AI">
+        <span>Polytech</span> <span id="pixel-type">AI<canvas aria-hidden="true"></canvas></span>
+      </Title>
+      {!login && <>
+        <p>Ваш помічник у Львівській політехніці</p>
+        <a class="btn" id="hero-cta" href="/login">
+          <span>Увійти через @lpnu.ua</span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </>}
+    </div>
+    <slot/>
+  </div>
+  {!login && <div class="notes">
+    <div><h2>[ 01 · БАЗА LPNU.UA ]</h2><p>Відповіді з офіційних джерел університету та ваших PDF.</p></div>
+    <div><h2>[ 02 · LIVE-ГОЛОС ]</h2><p>Говоріть українською й отримуйте відповіді в реальному часі.</p></div>
+    <div><h2>[ 03 · ПРИВАТНІСТЬ ]</h2><p>Доступ лише для @lpnu.ua. Історія чатів лишається у вашому браузері.</p></div>
+  </div>}
+</section>
+<script>
+  import { initLanding } from '../lib/landing';
+  initLanding();
+</script>
+<style>
+  .landing { display: flex; flex: 1; flex-direction: column; }
+  .stage { display: grid; align-content: center; justify-items: center; flex: 1; grid-template-columns: minmax(0,1fr); position: relative; isolation: isolate; padding: clamp(64px,12vh,156px) 16px; }
+  #gravity { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; color: var(--accent); }
+  .intro { text-align: center; min-width: 0; }
+  .title {
+    font: 600 clamp(min(2rem,9vw), 8.6vw, 7.7rem)/1.18 'Unbounded Variable', sans-serif;
+    letter-spacing: -.042em; margin: 0 auto; text-wrap: balance;
+  }
+  .title > span:first-child { display: inline-block; animation: settle .72s cubic-bezier(.16,1,.3,1); }
+  @keyframes settle { from { opacity:0; transform: translateY(10px); } }
+  #pixel-type { position:relative; display:inline-block; color:var(--accent); }
+  #pixel-type canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .intro p { margin: 16px auto 36px; color: var(--muted); font-size: clamp(1rem,1.6vw,1.25rem); letter-spacing:-.015em; text-wrap: balance; }
+  #hero-cta {
+    display:inline-flex; align-items:center; justify-content:center; gap:20px;
+    border-radius: 14px; padding: 15px 23px; font-size: 1rem; font-weight: 550;
+    background: var(--accent); color:var(--on-accent); box-shadow:inset 0 1px 0 rgb(255 255 255 / .15),0 6px 18px color-mix(in srgb,var(--accent) 14%,transparent);
+  }
+  #hero-cta svg { transition: transform .32s cubic-bezier(.16,1,.3,1); flex:none; }
+  #hero-cta:hover svg { transform: translateX(4px); }
+  .notes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,5vw,76px); width:min(1080px, 94%); padding:0 20px clamp(36px,7vh,80px); margin:auto; }
+  .notes div { border-top:1px solid var(--border); padding-top: 20px; overflow-wrap:anywhere; }
+  .notes h2 { font: 550 .8rem/1.5 'JetBrains Mono Variable',monospace; color:var(--accent); margin:0; letter-spacing:.035em; }
+  .notes p { margin:10px 0 0; line-height:1.55; font-size:1rem; text-wrap:pretty; }
+  .login .stage { padding-block:40px; gap:26px; grid-template-columns:minmax(0,1fr); }
+  .login .title { font-size:clamp(min(1.8rem,9vw), 6vw, 3.4rem); }
+  .login :global(.login-wrap) { margin:0; width:100%; max-width:420px; padding:clamp(18px,4vw,32px); background:var(--panel); border-radius:20px; }
+  .login :global(.btn) { background:var(--accent); color:var(--on-accent); border-radius:10px; }
+  .login :global(.hint) { margin-bottom:0; }
+  :global(html[data-font=dyslexia]) :is(.title, .notes h2) { font-family: inherit; letter-spacing:inherit; }
+  :global(html[data-spacing=wide]) .title { letter-spacing:inherit; }
+  :global(html[data-simplify=on]) #gravity { display:none; }
+  @media (max-width:700px) {
+    .notes { grid-template-columns: 1fr; padding-inline:12px; gap:16px; }
+    .notes div { padding-top:14px; }
+    .notes p { margin-top:5px; font-size:.94rem; }
+    .stage { padding-block:clamp(60px,11vh,100px); }
+  }
+</style>

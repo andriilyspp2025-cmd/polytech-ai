@@ -1,5 +1,10 @@
 ---
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import '../styles/navigation.css';
+import ThemePicker from '../components/ThemePicker.astro';
 import A11yPanel from '../components/A11yPanel.astro';
 
 interface Props {
@@ -23,11 +28,6 @@ const { title, description, workspace = false } = Astro.props;
     <link rel="mask-icon" href="/favicon.svg" color="#0b1f3a" />
     <meta name="theme-color" content="#0b1f3a" />
     <meta name="description" content={description ?? 'Polytech AI - помічник для студентів НУЛП: розклад, сесія, іспити, стипендії, гуртожитки, Erasmus+ — з офіційних джерел університету. Доступ лише для @lpnu.ua.'} />
-    <link rel="preload" href="/fonts/e-UkraineHead-Bold.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/e-UkraineHead-Medium.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/e-Ukraine-Regular.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/e-Ukraine-Medium.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/e-Ukraine-Light.otf" as="font" type="font/otf" crossorigin />
     <script is:inline>
       try {
         const preference = localStorage.getItem('polytech-color-scheme');
@@ -73,18 +73,26 @@ const { title, description, workspace = false } = Astro.props;
         <a class="logo" href="/"><span class="wordmark">Polytech AI</span></a>
         <nav class="top" aria-label="Основна навігація">
           <slot name="workspace-nav" />
-          <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання (дислексія)" title="Шрифт Inclusion UKR (дислексія)">Aa<span class="font-toggle-label">Дислексія</span></button>
+          {!workspace && <a href="/chat" data-auth hidden>Чат</a>}
+          <ThemePicker />
+          <button type="button" id="font-toggle" class="font-toggle" aria-pressed="false" aria-label="Шрифт Inclusion UKR для легшого читання (дислексія)" title="Дислексія · шрифт Inclusion UKR">Aa<span class="font-toggle-label">Дислексія</span></button>
           <button type="button" id="a11y-toggle" class="font-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y-panel" aria-label="Доступність" title="Доступність">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="7.6" r="1.7" fill="currentColor" stroke="none"/><path d="M7.2 10.2c3.2.9 6.4.9 9.6 0"/><path d="M12 11.6v3.2"/><path d="m12 14.8-2.4 4"/><path d="m12 14.8 2.4 4"/></svg>
         </button>
-          {!workspace && <a href="/chat">Чат</a>}
-          <a class="account-link" href="/account" aria-label="Акаунт" title="Акаунт">{workspace ? <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg> : "Акаунт"}</a>
+          <a hidden data-auth class="account-link" href="/account" aria-label="Акаунт" title="Акаунт">{workspace ? <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg> : "Акаунт"}</a>
           <a class="btn small" id="nav-login" href="/login">Увійти</a>
-          <a class="btn small" id="nav-logout" href="/api/logout" hidden onclick="event.preventDefault(); sessionStorage.removeItem('polytech_token'); localStorage.removeItem('polytech-chat-v1'); fetch('/api/logout',{method:'POST'}).then(()=>location.href='/');">Вийти</a>
+          <a class="btn small" id="nav-logout" href="/api/logout" hidden>Вийти</a>
         </nav>
       </div>
     </header>
     <script>
+      document.getElementById('nav-logout')?.addEventListener('click', async event => {
+        event.preventDefault();
+        sessionStorage.removeItem('polytech_token');
+        localStorage.removeItem('polytech-chat-v1');
+        await fetch('/api/logout', { method: 'POST' });
+        location.href = '/';
+      });
       // Pages are static, so the nav auth state is synced client-side on every page.
       fetch('/api/me').then((r) => r.json()).then(async (d) => {
         const login = document.getElementById('nav-login');
@@ -93,6 +101,12 @@ const { title, description, workspace = false } = Astro.props;
         const on = !!d?.authenticated;
         login.hidden = on;
         logout.hidden = !on;
+        document.querySelectorAll<HTMLElement>('[data-auth]').forEach(el => el.hidden = !on);
+        const cta = document.querySelector<HTMLAnchorElement>('#hero-cta');
+        if (on && cta) {
+          cta.href = '/chat';
+          cta.querySelector('span')!.textContent = 'Перейти до чату';
+        }
         // tab was closed → sessionStorage token is gone but the cookie session is alive:
         // re-issue the token so E2E encryption keeps working instead of silently failing
         if (on && !sessionStorage.getItem('polytech_token')) {

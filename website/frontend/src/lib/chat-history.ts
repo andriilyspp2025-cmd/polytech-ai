@@ -1,9 +1,17 @@
-import { encryptText } from './crypto';
+import { decryptText, encryptText } from './crypto';
 
 export const CHAT_KEY = 'polytech-chat-v1';
 
 export function createChatHistory() {
   let saveRevision = 0;
+  let archived: string[][] = [];
+  let current: string[] = [];
+  let sessionHash = '';
+  function persist() {
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify({ th: sessionHash, bubbles: current, archived }));
+    } catch { /* keep the session in memory when storage is full */ }
+  }
   const sha256hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('');
   async function save(els: HTMLElement[], bubbleText: WeakMap<HTMLElement, string>) {
     const revision = ++saveRevision;
@@ -35,18 +43,28 @@ export function createChatHistory() {
         }
       }
       const th = await sha256hex(token);
-      if (revision === saveRevision) localStorage.setItem(CHAT_KEY, JSON.stringify({ th, bubbles: out }));
+      if (!token || revision !== saveRevision || token !== sessionStorage.getItem('polytech_token')) return;
+      sessionHash = th;
+      current = out;
+      persist();
     } catch { /* quota/crypto failure — history just won't survive */ }
   }
 
   async function restore(): Promise<HTMLElement[]> {
     const raw = localStorage.getItem(CHAT_KEY);
     if (!raw) return [];
-    const { th, bubbles } = JSON.parse(raw);
+    const { th, bubbles, archived: previous } = JSON.parse(raw);
     if (!Array.isArray(bubbles) || th !== await sha256hex(sessionStorage.getItem('polytech_token') || '')) {
       localStorage.removeItem(CHAT_KEY);
       return [];
     }
+    sessionHash = th;
+    archived = Array.isArray(previous) ? previous.filter(Array.isArray).slice(0, 19) : [];
+    current = bubbles;
+    return unpack(current);
+  }
+
+  function unpack(bubbles: string[]): HTMLElement[] {
     return bubbles.slice(-40).flatMap((markup: unknown) => {
       if (typeof markup !== 'string') return [];
       const template = document.createElement('template');
@@ -63,5 +81,25 @@ export function createChatHistory() {
     });
   }
 
-  return { save, restore };
+  function switchChat(index?: number) {
+    saveRevision++;
+    const selected = index === undefined ? [] : archived.splice(index, 1)[0] ?? [];
+    if (current.length) archived.unshift(current);
+    archived = archived.slice(0, 19);
+    current = selected;
+    if (sessionHash) persist();
+    return unpack(current);
+  }
+
+  async function titles() {
+    return Promise.all(archived.map(async (items, i) => {
+      try {
+        const first = unpack(items).find(el => el.classList.contains('user'));
+        if (first) return (await decryptText(JSON.parse(atob(first.dataset.enc!)))).slice(0, 120);
+      } catch { /* the snapshot may be unreadable */ }
+      return 'Діалог ' + (i + 1);
+    }));
+  }
+
+  return { save, restore, switchChat, titles };
 }
